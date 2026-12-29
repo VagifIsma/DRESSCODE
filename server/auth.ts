@@ -1,3 +1,4 @@
+import { googleIdentity } from './google'
 import { protections, seal, unseal, storageKey } from './protection'
 import { randomBytes, scrypt, timingSafeEqual, createHash, randomUUID } from 'node:crypto'
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
@@ -151,6 +152,53 @@ export function accounts(app: FastifyInstance, db: DB, origin?: string, erasureL
       record.password_hash,
     )
     if (!user) throw new RequestError(401, 'Sign in again.')
+    await issue(req, reply, user.id)
+    await alertLogin(db, user.id).catch(() => guard.audit(user.id, 'Login email delivery failed'))
+    return { ...user, vault: JSON.parse(unseal(user.id, user.vault, key)) }
+  })
+  const google = googleIdentity(db, origin)
+  app.post('/api/google/nonce', limit, google.challenge)
+  app.post('/api/google/link', limit, async (req) => {
+    const { id } = await identify(req)
+    const { password, remove } = z
+      .object({ password: authBody.shape.password, remove: z.boolean() })
+      .parse(req.body)
+    const [record] = await db.read<Credentials>('SELECT password_hash FROM accounts WHERE id=?', id)
+    if (!record || !(await matches(password, record.password_hash))) throw google.denied()
+    const challenge = await guard.verify(req, id, remove ? 'google-remove' : 'google-link')
+    if (challenge) return challenge
+    if (remove) await db.write('DELETE FROM google_accounts WHERE owner=?', id)
+    else {
+      const proof = await google.proof(req.body)
+      await proof.consume()
+      const ok = await db.write(
+        'INSERT INTO google_accounts(owner,subject) SELECT id,? FROM accounts WHERE id=? AND password_hash=? ON CONFLICT DO NOTHING',
+        proof.subject,
+        id,
+        record.password_hash,
+      )
+      if (!ok)
+        throw new RequestError(409, 'An account is already linked. Disconnect it before linking again.')
+    }
+    await guard.audit(id, remove ? 'Google disconnected' : 'Google connected')
+    return { ok: true }
+  })
+  app.post('/api/google/login', limit, async (req, reply) => {
+    const proof = await google.proof(req.body)
+    const [link] = await db.read<{ owner: string }>(
+      'SELECT owner FROM google_accounts WHERE subject=?',
+      proof.subject,
+    )
+    if (!link) throw google.denied()
+    const challenge = await guard.verify(req, link.owner, 'google-login')
+    if (challenge) return challenge
+    await proof.consume()
+    const [user] = await db.read<Account>(
+      'SELECT a.id,a.login,a.vault,a.revision FROM accounts a JOIN google_accounts g ON g.owner=a.id WHERE g.subject=? AND a.id=?',
+      proof.subject,
+      link.owner,
+    )
+    if (!user) throw google.denied()
     await issue(req, reply, user.id)
     await alertLogin(db, user.id).catch(() => guard.audit(user.id, 'Login email delivery failed'))
     return { ...user, vault: JSON.parse(unseal(user.id, user.vault, key)) }

@@ -8,6 +8,8 @@ const schema = [
     id TEXT PRIMARY KEY, login TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL,
     vault TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 1, updated BIGINT NOT NULL
  )`,
+  'CREATE TABLE IF NOT EXISTS google_accounts(owner TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,subject TEXT NOT NULL UNIQUE)',
+  'CREATE TABLE IF NOT EXISTS google_nonces(nonce TEXT PRIMARY KEY,expires BIGINT NOT NULL)',
   `CREATE TABLE IF NOT EXISTS sessions (
    digest TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
    expires BIGINT NOT NULL

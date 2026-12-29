@@ -224,6 +224,7 @@ export function protections(
           digest(code.trim()),
         ],
         ['UPDATE accounts SET password_hash=? WHERE id=?', hash, user.id],
+        ['DELETE FROM google_accounts WHERE owner=?', user.id],
         ['DELETE FROM sessions WHERE owner=?', user.id],
         ['DELETE FROM security_challenges WHERE owner=?', user.id],
       ))

@@ -12,7 +12,7 @@ test('shipped text, source files, guides and fixtures stay free of Cyrillic char
   ])
   const issues: string[] = []
   for (const path of files) {
-    if (!statSync(path).isFile() || /\.(webp|png|jpg|onnx|jar|woff2|wasm)$/i.test(path)) continue
+    if (!statSync(path).isFile() || /\.(webp|png|gif|jpg|onnx|jar|woff2|wasm)$/i.test(path)) continue
     const text = readFileSync(path, 'utf8')
     // Include escaped Unicode in script and JSON literals.
     const decoded = text.replace(/\\u(?:\{([a-f\d]{1,6})\}|([a-f\d]{4}))/gi, (raw, long, short) => {

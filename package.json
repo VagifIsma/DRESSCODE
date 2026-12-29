@@ -58,6 +58,7 @@
     "fastify": "^5.12.10",
     "idb": "^8.0.4",
     "image-size": "^2.4.0",
+    "jose": "6.3.1",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.96.0",
     "onnxruntime-web": "^1.31.1",

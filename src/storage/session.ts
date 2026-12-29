@@ -359,7 +359,7 @@ export function useSession() {
     }
   }, [patch, ready, account])
   async function authenticate(
-    kind: 'login' | 'register',
+    kind: 'login' | 'register' | 'google/login',
     login: string,
     password: string,
     move: boolean,
@@ -376,15 +376,17 @@ export function useSession() {
       if (issue) throw Error(issue)
     }
     if (previous.key === 'guest') await finishLogout()
-    const first = await api<Remote | import('./verify').Challenge>(kind, 'POST', {
-      login,
-      password,
-      invite: kind === 'register' ? invite : undefined,
-    })
+    const payload =
+      kind === 'google/login'
+        ? await (await import('./google')).googleProof()
+        : {
+            login,
+            password,
+            invite: kind === 'register' ? invite : undefined,
+          }
+    const first = await api<Remote | import('./verify').Challenge>(kind, 'POST', payload)
     const authenticated =
-      'ticket' in first
-        ? await (await import('./verify')).respond<Remote>(kind, { login, password }, first)
-        : first
+      'ticket' in first ? await (await import('./verify')).respond<Remote>(kind, payload, first) : first
     const result = await remoteCache(authenticated).catch(async (err) => {
       await api('logout', 'POST', undefined, authenticated.id).catch(() => {})
       throw err

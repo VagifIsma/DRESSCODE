@@ -1,0 +1,55 @@
+services:
+  database:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: wardrobe
+      POSTGRES_USER: wardrobe
+      POSTGRES_PASSWORD: ${DC_DB_PASSWORD:?Set a random hex password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wardrobe -d wardrobe"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://wardrobe:${DC_DB_PASSWORD}@database:5432/wardrobe
+      PUBLIC_ORIGIN: https://${DC_DOMAIN:?Set a public hostname}
+      ERASURE_LOG: /state/erased.jsonl
+      DRESSCODE_VAULT_KEY: ${DRESSCODE_VAULT_KEY:?Set a 64-character hex secret}
+      DRESSCODE_GOOGLE_CLIENT_ID: ${DRESSCODE_GOOGLE_CLIENT_ID:-}
+      DRESSCODE_ADMINS: ${DRESSCODE_ADMINS:-}
+      DRESSCODE_INVITE_ONLY: ${DRESSCODE_INVITE_ONLY:-0}
+      OPEN_METEO_API_KEY: ${OPEN_METEO_API_KEY:-}
+    volumes:
+      - erasures:/state
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4173/api/health',{headers:{'x-dresscode':'1'}}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    command: ["caddy","reverse-proxy","--from","${DC_DOMAIN}","--to","app:4173"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - certificates:/data
+      - proxyconfig:/config
+volumes:
+  pgdata:
+  erasures:
+  certificates:
+  proxyconfig:

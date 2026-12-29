@@ -1,0 +1,36 @@
+name: Backend check
+on:
+  workflow_dispatch:
+  push:
+    branches: [wardrobe-studio]
+    paths: ['server/**','Dockerfile','compose.yaml','.github/workflows/backend.yml']
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --include=dev --no-audit
+      - name: Start an isolated PostgreSQL stack
+        run: |
+          echo "DC_DB_PASSWORD=$(openssl rand -hex 32)" > .env
+          echo "DRESSCODE_VAULT_KEY=$(openssl rand -hex 32)" >> .env
+          echo "DC_DOMAIN=example.invalid" >> .env
+          docker compose up -d --build --wait app
+          docker compose exec -T app node -e "fetch('http://127.0.0.1:4173/api/health',{headers:{'x-dresscode':'1'}}).then(async r=>{if(!(await r.json()).ok)process.exit(1)})"
+      - name: PostgreSQL integration check
+        run: |
+          set -a
+          source .env
+          set +a
+          ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$(docker compose ps -q database)")
+          DC_TEST_POSTGRES="postgresql://wardrobe:$DC_DB_PASSWORD@$ip:5432/wardrobe" node --import tsx --test tests/google.test.ts
+      - if: failure()
+        run: docker compose logs --tail=35 app

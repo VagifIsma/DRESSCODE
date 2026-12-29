@@ -1,3 +1,4 @@
+import { supportsGoogle, linkGoogle } from '../storage/google'
 import { Security, RecoverAccount } from './Security'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import {
@@ -53,8 +54,27 @@ export function Account() {
       ? Math.ceil(bytes / 1024) + ' KB'
       : (bytes / MiB).toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' MB'
   }, [hasData, signed, v])
+  const [googlePassword, enterGooglePassword] = useState('')
   const [invite, enterInvite] = useState('')
   const registering = mode === 'register'
+  async function googleAction(action: 'login' | 'link' | 'remove') {
+    set(true)
+    warn('')
+    try {
+      if (action === 'login') {
+        await session.authenticate('google/login', login, '', move)
+        go('profile')
+      } else {
+        await linkGoogle(cache!.key, googlePassword, action === 'remove')
+        enterGooglePassword('')
+        notify(action === 'link' ? 'Google connected' : 'Google disconnected')
+      }
+    } catch (e) {
+      warn(getError(e))
+    } finally {
+      set(false)
+    }
+  }
   async function authenticate() {
     set(true)
     warn('')
@@ -160,6 +180,38 @@ export function Account() {
               <details className="more-fields">
                 <summary>Security and devices</summary>
                 <Security owner={cache.key} />
+                {supportsGoogle() && (
+                  <details>
+                    <summary>Google sign-in</summary>
+                    <p>
+                      Confirm your account password to connect Google. Your password still works after
+                      linking.
+                    </p>
+                    <label className="field">
+                      Current account password
+                      <input
+                        type="password"
+                        autoComplete="current-password"
+                        value={googlePassword}
+                        onChange={(e) => enterGooglePassword(e.target.value)}
+                      />
+                    </label>
+                    <button
+                      className="outline"
+                      disabled={busy || !googlePassword}
+                      onClick={() => void googleAction('link')}
+                    >
+                      Connect Google
+                    </button>
+                    <button
+                      className="outline"
+                      disabled={busy || !googlePassword}
+                      onClick={() => void googleAction('remove')}
+                    >
+                      Disconnect Google
+                    </button>
+                  </details>
+                )}
               </details>
             )}
             {cache && sync !== 'expired' && (
@@ -321,6 +373,14 @@ export function Account() {
                 <ArrowRight size={19} />
               </button>
             </form>
+            {!registering && supportsGoogle() && (
+              <>
+                <button className="outline" disabled={busy} onClick={() => void googleAction('login')}>
+                  Sign in with Google
+                </button>
+                <p>First register with a password and connect Google in Security and devices.</p>
+              </>
+            )}
             {!registering && <RecoverAccount />}
           </>
         )}
