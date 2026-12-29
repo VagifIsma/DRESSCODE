@@ -4,6 +4,8 @@ import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
 import { z } from 'zod'
 import { imageSize } from 'image-size'
 import { erase } from './erasure'
+import { alertLogin, registerGate } from './operations'
+import { privateBox, sealed } from '../src/domain/envelope'
 import { fresh, vaultSchema, type Vault } from '../src/domain/model'
 import type { Account, Credentials, DB } from './db'
 
@@ -113,6 +115,7 @@ export function accounts(app: FastifyInstance, db: DB, origin?: string, erasureL
     { config: { rateLimit: { max: 6, timeWindow: '1 minute' } } },
     async (req, reply) => {
       const { login, password } = authBody.parse(req.body)
+      await registerGate(db, req)
       const salt = randomBytes(16).toString('hex')
       const hash = salt + ':' + (await derive(password, salt)).toString('hex')
       const id = randomUUID(),
@@ -149,6 +152,7 @@ export function accounts(app: FastifyInstance, db: DB, origin?: string, erasureL
     )
     if (!user) throw new RequestError(401, 'Sign in again.')
     await issue(req, reply, user.id)
+    await alertLogin(db, user.id).catch(() => guard.audit(user.id, 'Login email delivery failed'))
     return { ...user, vault: JSON.parse(unseal(user.id, user.vault, key)) }
   })
   app.get('/api/session', async (req) => identify(req, false))
@@ -173,13 +177,23 @@ export function accounts(app: FastifyInstance, db: DB, origin?: string, erasureL
   })
   app.put(
     '/api/vault',
-    { bodyLimit: 36 * 1024 * 1024, config: { rateLimit: { max: 45, timeWindow: '1 minute' } } },
+    { bodyLimit: 50 * 1024 * 1024, config: { rateLimit: { max: 45, timeWindow: '1 minute' } } },
     async (req) => {
       const user = await identify(req)
       const { revision, vault } = z
-        .object({ revision: z.int().positive(), vault: vaultSchema })
+        .object({ revision: z.int().positive(), vault: z.union([sealed, vaultSchema]) })
         .parse(req.body)
-      checkPhotos(vault)
+      if (!privateBox(vault)) {
+        if (Buffer.byteLength(JSON.stringify(vault)) > 36 * 1024 * 1024)
+          throw new RequestError(413, 'Sync limit exceeded.')
+        checkPhotos(vault)
+        const [prior] = await db.read<{ vault: string }>(
+          'SELECT vault FROM accounts WHERE id=?',
+          user.id,
+        )
+        if (!prior || privateBox(JSON.parse(unseal(user.id, prior.vault, key))))
+          throw new RequestError(409, 'Unlock and sync the encrypted version first.')
+      }
       const encoded = JSON.stringify(vault)
       const ok = await db.write(
         'UPDATE accounts SET vault=?,revision=revision+1,updated=? WHERE id=? AND revision=?',

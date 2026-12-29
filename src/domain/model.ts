@@ -166,6 +166,21 @@ export const profileSchema = z.object({
     .array(z.object({ key: id, like: z.boolean(), at: z.number() }))
     .max(180)
     .optional(),
+  adviserMode: enumOf(modes).optional(),
+  palette: z.array(enumOf(colors)).max(8).optional(),
+  watches: z
+    .array(
+      z.object({
+        key: z.string().max(256),
+        country: z.string().length(2),
+        currency: z.string().length(3),
+        title: z.string().max(80),
+        price: z.number().positive(),
+        region: z.string().max(80).optional(),
+      }),
+    )
+    .max(50)
+    .optional(),
   hiddenOffers: z.array(id).max(500),
   hiddenStyles: z.array(id).max(64).optional(),
 })

@@ -10,7 +10,13 @@ Open **Outfits → Studio**. The week planner uses the clothes you own, an occas
 
 **Local fashion** opens a separate edition for the saved weather city. Use a one-time location lookup or search for another city. Archived runway reporting, dated editorial tips, optional community color counts and personal suggestions have separate labels. The on-device language model can expand the report in supported browsers with an installed model. The written stylist works without it. Read [how the local edition works](docs/OPERATION.md#regional-editions).
 
+- **Ask stylist** keeps the occasion as you refine a look. Ask for a warmer outfit or another fabric. Pick a color from a photo locally and choose whether to remember your palette. Recording a recommended look as worn helps rank future suggestions in similar weather.
+- **Fashion atlas** compares up to three cities. Use the weekly recap, inspect regional samples and plan for a destination with your own weather and venue details. The atlas labels dated editorial material separately from member data. It withholds projections until there is enough history.
+
 ## Sharing and shopping
+
+- In **Friends, private sharing & polls**, share your member code, approve followers and hold a seven-day vote between two illustrated looks. Mutual followers can message and exchange a small selection of illustrated clothes. The server can read messages. Members can organize inspiration into private collections and see verified stylist badges.
+- Under a requested offer, open **Compare prices & watch offers**. Review sizing evidence, possible duplicates and combinations before buying. Price drops appear when you revisit the relevant market. Inventory comes from participating stores.
 
 - Save an outfit with the heart in **Today**. Open **Outfits → Community → Share a favorite** and check the illustration. Only **Publish to community** shares it with other accounts on this server. Other members see template illustrations, colors and a generated alias. Photos, login, measurements, personal titles and notes stay out of the feed.
 - **Try this look** opens the member’s illustrations in your own fitting room. Your wardrobe is unchanged.
@@ -22,6 +28,8 @@ Open **Outfits → Studio**. The week planner uses the clothes you own, an occas
 ## Protect an account
 
 Open **Profile → Account and sign out → Security and devices**. Save the one-time recovery code before enabling the platform passkey. Login then requires the password and a device check. A device may use biometrics or a PIN. Use **Profile → Data and privacy → Encrypted backup** for a password-protected export. Plain JSON exports remain available. Server-side vault encryption needs a separately managed key. See [operator settings](docs/OPERATION.md#account-protection).
+
+**Enable end-to-end encryption** protects a signed-in wardrobe with a separate passphrase. Keep it safe. Resetting the account password cannot recover it. The server still handles social data. Optional login emails and paid, consent-based photo rendering require operator configuration. See [security and deployment checks](docs/SECURITY-READINESS.md).
 
 ## Open Dress Code
 
@@ -102,6 +110,6 @@ Use `npm run dev` for live reload. Run `npm run lint` and `npm test`. Build and 
 
 Baku stores need connectivity. Public Wolt stock describes orders through that service. Only store data can confirm physical branch availability. The preview includes no advertising agreements. Personal styling works independently of shopping.
 
-Raw body photos are discarded. Check experimental estimates with a tape measure. The app does not infer age or weight. Local rules interpret English day descriptions. No hosted chatbot or external photo classifier is required.
+Local body measurement scans discard raw photos. A separate optional render sends the selected adult photo and garment to FASHN after explicit consent. Check experimental estimates with a tape measure. The app does not infer age or weight. Local rules interpret English day descriptions. No hosted chatbot or external photo classifier is required.
 
 Read the [product plan](PLAN.md) or open its [offline HTML edition](DRESSCODE.html). The HTML file is a reading copy. Start the server to use the app.

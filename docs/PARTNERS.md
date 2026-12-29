@@ -12,6 +12,12 @@ For each distinct template the client tries its lowest-priced eligible variant. 
 
 The result shows one sponsored item and up to three combinations. Hiding a campaign does not automatically replace its offer. **Reset search** allows a new explicit search. The checkout link rechecks the variant against the feed. Inventory examples are for testing only.
 
+## Comparing offers
+
+Add optional CSV columns `brand`, `productCode`, `chestRange`, `waistRange` and `hipsRange`. Supply the brand's body measurements in centimeters for each size, for example `87-92`. Use a consistent product code across branches. Identical labels require both brand and product code. Other matches by template are alternatives. The client checks the same market, size system, size label and currency. Missing chart data may fall back to a previously saved size for that brand and garment category.
+
+Watching a variant saves its current price under the member's profile. A lower price is shown in the app when a matching feed is loaded. Keep partner, branch and variant IDs stable. Hidden or unavailable offers are excluded. The combination counter checks up to 2,000 possible base looks and indicates when the result is partial.
+
 ## Regional inventory
 
 Add optional `country` and `region` columns to the CSV. Use a two-letter country code and the region and city names shown in Map, for example `TR,Istanbul,Istanbul` for country, region and city. Use a distinct branch ID for each physical location across all countries for the same partner. Legacy files without country default to AZ. A row without a region is discoverable under **All regions**.

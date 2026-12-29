@@ -52,6 +52,7 @@ export function Account() {
       ? Math.ceil(bytes / 1024) + ' KB'
       : (bytes / MiB).toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' MB'
   }, [hasData, signed, v])
+  const [invite, enterInvite] = useState('')
   const registering = mode === 'register'
   async function authenticate() {
     set(true)
@@ -59,7 +60,7 @@ export function Account() {
     try {
       if (!/^[a-z0-9_.-]{3,36}$/i.test(login.trim()))
         throw Error('Use 3–36 letters (A–Z), numbers, periods, underscores or hyphens.')
-      await session.authenticate(mode, login.trim().toLowerCase(), password, move)
+      await session.authenticate(mode, login.trim().toLowerCase(), password, move, invite)
       go('profile')
       notify(registering ? 'Account created' : 'Signed in')
     } catch (e) {
@@ -253,6 +254,15 @@ export function Account() {
                 void authenticate()
               }}
             >
+              {registering && (
+                <details>
+                  <summary>Have an invitation?</summary>
+                  <label className="field">
+                    Invitation code
+                    <input value={invite} onChange={(e) => enterInvite(e.target.value)} />
+                  </label>
+                </details>
+              )}
               <label className="field">
                 Username
                 <input

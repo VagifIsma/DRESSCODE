@@ -42,6 +42,27 @@ export async function readBackup(file: File, password = '') {
     else if (file.size > BACKUP_LIMIT) throw Error()
     const v = vaultSchema.parse(raw)
     if (v.items.length !== new Set(v.items.map((i) => i.id)).size) throw Error()
+    // Re-encode legacy images at the browser boundary to discard EXIF/GPS and text metadata.
+    if (v.items.some((g) => g.photo || g.views?.length)) {
+      const { decode, toPhoto } = await import('../vision/process')
+      async function clean(url: string) {
+        const [header, data] = url.split(',')
+        const binary = atob(data)
+        if (
+          header === 'data:image/webp;base64' &&
+          binary.startsWith('RIFF') &&
+          binary.slice(8, 12) === 'WEBP' &&
+          !/EXIF|XMP |ICCP/.test(binary)
+        )
+          return url
+        const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0))
+        return toPhoto(await decode(new Blob([bytes], { type: header.slice(5, -7) })))
+      }
+      for (const g of v.items) {
+        if (g.photo) g.photo = await clean(g.photo)
+        if (g.views) for (let i = 0; i < g.views.length; i++) g.views[i] = await clean(g.views[i])
+      }
+    }
     return v
   } catch {
     if (encrypted)

@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { lazy, Suspense, useState, useMemo } from 'react'
 import {
   condition,
   displayDate,
@@ -16,7 +16,11 @@ import { Chips, Collage } from './common'
 import LocalFashion from './LocalFashion'
 import '../styles/studio.css'
 
+const Adviser = lazy(() => import('./Adviser'))
+const Atlas = lazy(() => import('./Atlas'))
 const modes = {
+  stylist: 'Ask stylist',
+  atlas: 'Fashion atlas',
   week: 'Week planner',
   trip: 'Travel capsule',
   dna: 'Style DNA',
@@ -28,7 +32,15 @@ export default function Planner() {
   return (
     <div className="studio">
       <Chips label="Wardrobe studio" options={modes} value={tab} change={set} />
-      {tab === 'local' ? (
+      {tab === 'stylist' ? (
+        <Suspense fallback={<p>Opening stylist…</p>}>
+          <Adviser />
+        </Suspense>
+      ) : tab === 'atlas' ? (
+        <Suspense fallback={<p>Opening atlas…</p>}>
+          <Atlas />
+        </Suspense>
+      ) : tab === 'local' ? (
         <LocalFashion />
       ) : tab === 'dna' || tab === 'care' ? (
         <Insights care={tab === 'care'} />

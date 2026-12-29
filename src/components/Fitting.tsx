@@ -1,3 +1,4 @@
+import { RenderPhoto } from './Controls'
 import { Drape } from './Drape'
 import type { Shape } from '../vision/silhouette'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
@@ -19,7 +20,7 @@ const layout = {
 }
 const clamp = (x: number) => Math.min(100, Math.max(0, x))
 export default function Fitting({ pieces }: { pieces: Garment[] }) {
-  const { v } = useApp()
+  const { v, session } = useApp()
   const [mode, change] = useState<'model' | 'photo'>('model')
   const [background, setBackground] = useState('')
   const [error, warn] = useState('')
@@ -244,6 +245,16 @@ export default function Fitting({ pieces }: { pieces: Garment[] }) {
                 </>
               )}
               <h3>{pieces[current].name}</h3>
+              {background &&
+                pieces[current].photo &&
+                !['shoes', 'extra'].includes(pieces[current].slot) && (
+                  <RenderPhoto
+                    key={pieces[current].id}
+                    owner={session.cache!.key}
+                    model={background}
+                    garment={pieces[current].photo!}
+                  />
+                )}
               {['Left / right', 'Up / down', 'Width', 'Height'].map((label, k) => (
                 <label className="dc-range" key={k}>
                   {label}

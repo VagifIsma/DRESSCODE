@@ -31,6 +31,7 @@ export const previewLook = (items: Garment[]) =>
 export const renderLook = (look: SharedLook) =>
   look.map((i) => ({ ...byAsset[i.asset], color: i.color }))
 export const feeds = {
+  inspiration: 'Collections',
   latest: 'Latest',
   personal: 'For you',
   week: 'Weekly challenge',
@@ -43,6 +44,8 @@ export type SharedPost = {
   id: string
   bio?: string
   alias: string
+  verified?: boolean
+  collection?: string
   mine: boolean
   pieces: SharedLook
   created: number

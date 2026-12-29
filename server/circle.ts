@@ -1,3 +1,6 @@
+import { audience, network, disconnect, isOpen } from './network'
+import { regionalPulse } from '../src/domain/pulse'
+import { moderator } from './operations'
 import { randomUUID } from 'node:crypto'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { z } from 'zod'
@@ -11,7 +14,7 @@ export const visible = (u: string, a: string) =>
 const unavailable = () => new RequestError(404, 'No longer available.')
 export async function findPost(db: DB, id: string, post: string) {
   const [row] = await db.read<{ author: string }>(
-    `SELECT p.author FROM style_posts p JOIN accounts me ON me.id=? WHERE p.id=? AND ${visible('me.id', 'p.author')}`,
+    `SELECT p.author FROM style_posts p JOIN accounts me ON me.id=? WHERE p.id=? AND ${audience('me.id', 'p.author')} AND ${visible('me.id', 'p.author')}`,
     id,
     post,
   )
@@ -34,7 +37,8 @@ export async function setupCircle(
     'CREATE INDEX IF NOT EXISTS region_look ON style_regions(region)',
   ])
     await db.write(sql)
-  const mod = (id: string) => id === process.env.DRESSCODE_MODERATOR
+  await network(app, db, identify)
+  const mod = moderator
   const limit = { config: { rateLimit: { max: 60, timeWindow: '1 minute' } } }
   app.get('/api/circle', limit, async (req): Promise<Circle> => {
     const { id } = await identify(req)
@@ -128,7 +132,14 @@ export async function setupCircle(
             [id, row.owner],
             [row.owner, id],
           ]) {
-            await db.write('DELETE FROM style_follows WHERE owner=? AND target=?', u, v)
+            await disconnect(db, u, v)
+            await db.write('DELETE FROM member_requests WHERE owner=? AND target=?', u, v)
+            await db.write('DELETE FROM member_messages WHERE owner=? AND target=?', u, v)
+            await db.write(
+              'DELETE FROM duo_votes WHERE member=? AND poll IN (SELECT id FROM duo_polls WHERE owner=?)',
+              u,
+              v,
+            )
             await db.write(
               'DELETE FROM style_votes WHERE voter=? AND post IN (SELECT id FROM style_posts WHERE author=?)',
               u,
@@ -212,11 +223,32 @@ export async function setupCircle(
       return { ok: true }
     },
   )
+  let memo: { at: number; data: ReturnType<typeof regionalPulse> } | undefined
+  app.get('/api/pulse', limit, async (req) => {
+    await identify(req)
+    const now = Date.now()
+    if (memo && now - memo.at < 60000) return memo.data
+    const rows = await db.read<{ region: string; author: string; created: number; pieces: string }>(
+      `SELECT t.region,p.author,p.created,p.pieces FROM style_regions t JOIN style_posts p ON t.post=p.id WHERE ${isOpen('p.author')} AND p.created>=? ORDER BY p.created DESC LIMIT 30000`,
+      now - 735 * 86400000,
+    )
+    const data = regionalPulse(
+      rows.map((r) => ({
+        region: r.region,
+        member: r.author,
+        at: Number(r.created),
+        pieces: sharedLook.parse(JSON.parse(r.pieces)),
+      })),
+      now,
+    )
+    memo = { at: now, data }
+    return data
+  })
   app.post('/api/region', limit, async (req) => {
     await identify(req)
     const { region } = z.strictObject({ region: regionTag }).parse(req.body)
     const rows = await db.read<{ author: string; pieces: string }>(
-      `SELECT p.author,p.pieces FROM style_regions t JOIN style_posts p ON t.post=p.id WHERE t.region=? AND p.created>=? ORDER BY p.created DESC LIMIT 1500`,
+      `SELECT p.author,p.pieces FROM style_regions t JOIN style_posts p ON t.post=p.id WHERE t.region=? AND ${isOpen('p.author')} AND p.created>=? ORDER BY p.created DESC LIMIT 1500`,
       region,
       Date.now() - 30 * 86400000,
     )

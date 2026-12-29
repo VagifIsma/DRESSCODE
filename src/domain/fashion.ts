@@ -14,7 +14,40 @@ export function nearest(data: Area[], lat: number, lng: number) {
   for (const p of data) if (!best || distance(p) < distance(best)) best = p
   return best && distance(best) <= Math.sin(100 / 12742) ** 2 ? best : undefined
 }
-const archive = [
+export const archive = [
+  {
+    city: 'Tokyo',
+    country: 'JP',
+    lat: 35.69,
+    lng: 139.69,
+    year: 2025,
+    source: 'Vogue',
+    url: 'https://www.vogue.com/slideshow/see-the-best-photos-from-the-fall-2025-shows',
+    story: 'Pinstripes stood out in the fall street-style report from Tokyo Fashion Week.',
+    idea: 'Balance a pinstriped shirt or jacket with a plain, relaxed bottom.',
+  },
+  {
+    city: 'London',
+    country: 'GB',
+    lat: 51.51,
+    lng: -0.13,
+    year: 2024,
+    source: 'Vogue',
+    url: 'https://www.vogue.com/article/london-fashion-week-street-style-looks-fw24',
+    story: 'London street looks revisited checks, plaid and classic raincoats.',
+    idea: 'Pair one checked layer with a gray base.',
+  },
+  {
+    city: 'Paris',
+    country: 'FR',
+    lat: 48.85,
+    lng: 2.35,
+    year: 2026,
+    source: 'Vogue',
+    url: 'https://www.vogue.com/article/paris-fashion-week-looks-fw26',
+    story: 'The Paris show audience mixed suede and tweed with vivid accessories.',
+    idea: 'Use a single red accessory to frame a neutral outfit.',
+  },
   {
     lat: 40.41,
     lng: 49.87,

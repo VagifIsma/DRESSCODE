@@ -51,6 +51,8 @@ export function importStock(
   const past = new Map(previous.map((row) => [stockKey(row), row]))
   const errors: string[] = []
   for (const [i, raw] of data.data.entries()) {
+    for (const col of ['brand', 'productCode', 'waistRange', 'chestRange', 'hipsRange'])
+      if (!raw[col]?.trim()) delete raw[col]
     if (!raw.country?.trim()) delete raw.country
     if (!raw.region?.trim()) delete raw.region
     const parsed = stockSchema.safeParse(raw)

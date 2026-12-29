@@ -1,3 +1,4 @@
+import { NetworkPanel, useNetwork, Collect } from './Network'
 import { Preferences, Discussion } from './Circle'
 import { recreate } from '../domain/circle'
 import { nearest, tag } from '../domain/fashion'
@@ -20,6 +21,7 @@ import { useApp } from './controller'
 import '../styles/community.css'
 
 const empty = {
+  inspiration: 'Choose a collection, or save a look from Latest.',
   personal: 'No members with a public profile have shared an outfit yet.',
   week: 'Share a look to enter this week’s challenge.',
   latest: 'No shared outfits yet. Be the first to share a favorite.',
@@ -60,11 +62,18 @@ export default function Community({ owner }: { owner: string }) {
     items.every((i) => i.status !== 'archive') &&
     sharedLook.safeParse(preview).success
   const { feed, page } = query
+  const [label, folder] = useState('')
+  const net = useNetwork(owner, () => visit(feed, page))
   const guest = owner === 'guest'
   useEffect(() => {
     if (guest) return
     let active = true
-    api<Page>('community?feed=' + feed + '&page=' + page, 'GET', undefined, owner)
+    api<Page>(
+      'community?feed=' + feed + '&page=' + page + '&label=' + encodeURIComponent(label),
+      'GET',
+      undefined,
+      owner,
+    )
       .then((result) => {
         if (!active) return
         if (!result.posts.length && page > 0) set({ feed, page: page - 1 })
@@ -76,7 +85,7 @@ export default function Community({ owner }: { owner: string }) {
     return () => {
       active = false
     }
-  }, [query, feed, page, guest, owner])
+  }, [query, feed, page, guest, owner, label])
   function visit(next: Feed, offset = 0) {
     warn('')
     say('')
@@ -93,7 +102,7 @@ export default function Community({ owner }: { owner: string }) {
       if (action.kind === 'publish') {
         choose(undefined)
         visit('mine')
-        say('Shared with signed-in members.')
+        say('Shared with your selected audience.')
       } else {
         visit(feed, page)
         if (action.kind === 'remove') say('Post removed. Your personal favorite is unchanged.')
@@ -121,10 +130,31 @@ export default function Community({ owner }: { owner: string }) {
       match: feed === 'personal' ? recreate(v.items, post.pieces, v.day.date).score : 0,
     }))
     .sort((a, b) => b.match - a.match)
-  const refresh = () => visit(feed, page)
+  const refresh = () => {
+    visit(feed, page)
+    net.reload()
+  }
   return (
     <div className="dc-community">
       <Preferences owner={owner} refresh={refresh} />
+      <NetworkPanel state={net} owner={owner} />
+      {feed === 'inspiration' && (
+        <div className="dc-fields">
+          {net.data?.collections.map((n) => (
+            <button
+              key={n}
+              className="outline"
+              aria-pressed={n === label}
+              onClick={() => {
+                folder(n)
+                visit('inspiration')
+              }}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+      )}
       {feed === 'personal' && (
         <p>
           Discover members with similar styles. Each page is ranked on your device by matches with your
@@ -184,10 +214,10 @@ export default function Community({ owner }: { owner: string }) {
                       login, outfit title and measurements stay private.
                     </p>
                     <p>
-                      Shared copies stay here until you remove the post or delete your account. All posts
-                      enter the weekly challenge.
+                      Shared copies stay here until you remove the post or delete your account. Your post
+                      audience follows the privacy setting under Friends.
                     </p>
-                    {area && (
+                    {area && !net.data?.private && (
                       <label>
                         <input
                           type="checkbox"
@@ -202,7 +232,11 @@ export default function Community({ owner }: { owner: string }) {
                       className="primary mt"
                       disabled={busy}
                       onClick={() =>
-                        void act({ kind: 'publish', pieces: preview, region: share ? area : undefined })
+                        void act({
+                          kind: 'publish',
+                          pieces: preview,
+                          region: share && !net.data?.private ? area : undefined,
+                        })
                       }
                     >
                       Publish to community
@@ -240,6 +274,7 @@ export default function Community({ owner }: { owner: string }) {
                   </button>
                 )}
               </div>
+              {post.verified && <small>✓ Verified stylist</small>}
               {post.bio && <p>{post.bio}</p>}
               {feed === 'personal' && <small>{match}% wardrobe match</small>}
               <div className="look-art">
@@ -315,6 +350,7 @@ export default function Community({ owner }: { owner: string }) {
                   )}
                 </div>
               )}
+              <Collect post={post} send={net.send} />
               <Discussion post={post} owner={owner} refresh={refresh} />
             </article>
           )

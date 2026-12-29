@@ -1,3 +1,4 @@
+import { Compare, Potential, Watches } from './Compare'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
@@ -376,6 +377,7 @@ export function Shop({
             )}
             {v.profile.offers && (
               <>
+                {sync === 'loaded' && <Watches rows={rows} now={at} openStore={checkStock} />}
                 {sync === 'loading' && <p className="intro mt">Checking store availability…</p>}
                 {sync !== 'loading' && (!markets.length || sync === 'error') && (
                   <div className="shop-note">
@@ -593,6 +595,10 @@ export function Shop({
         )}
         {garment && (
           <>
+            <Potential garment={garment} />
+            {offer && view === 'local' && (
+              <Compare rows={rows} now={at} openStore={checkStock} offer={offer} filters={filters} />
+            )}
             {view === 'local' && offer && (
               <div className="sponsor" ref={sponsor}>
                 Sponsored · {offer.store}

@@ -1,3 +1,4 @@
+import { Controls } from './Controls'
 import { useEffect, useState, type ReactNode } from 'react'
 import { api } from '../storage/api'
 import { useApp } from './controller'
@@ -184,6 +185,7 @@ export function Security({ owner }: { owner: string }) {
               }}
             />
           )}
+          <Controls owner={owner} />
           <h3>Security activity</h3>
           {data.events.map((e, i) => (
             <p className="row" key={i}>

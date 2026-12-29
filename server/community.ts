@@ -1,3 +1,4 @@
+import { audience, isOpen, disconnect } from './network'
 import { setupCircle, findPost, visible } from './circle'
 import { randomUUID } from 'node:crypto'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
@@ -7,6 +8,7 @@ import { RequestError } from './auth'
 import type { DB } from './db'
 
 const views = {
+  inspiration: 'ins.label=?',
   latest: '1=1',
   personal: 'p.author<>me.id AND profile.listed=1',
   week: 'p.created>=?',
@@ -15,7 +17,10 @@ const views = {
   mine: 'p.author=me.id',
 }
 const query = z.object({
-  feed: z.enum(['latest', 'personal', 'week', 'following', 'saved', 'mine']).default('latest'),
+  feed: z
+    .enum(['inspiration', 'latest', 'personal', 'week', 'following', 'saved', 'mine'])
+    .default('latest'),
+  label: z.string().max(38).default(''),
   page: z.coerce.number().int().min(0).max(100000).default(0),
 })
 const size = 12
@@ -23,6 +28,8 @@ type Row = {
   id: string
   bio?: string
   alias: string
+  verified: string | null
+  collection: string | null
   author: string
   pieces: string
   created: number
@@ -52,21 +59,24 @@ export async function community(
   const limit = { config: { rateLimit: { max: 90, timeWindow: '1 minute' } } }
   app.get('/api/community', limit, async (req): Promise<Page> => {
     const { id } = await identify(req)
-    const { feed, page } = query.parse(req.query)
+    const { feed, page, label } = query.parse(req.query)
     const list = await db.read<Row>(
       `
- SELECT p.id,p.author,a.alias,CASE WHEN profile.listed=1 THEN profile.bio ELSE NULL END AS bio,p.pieces,p.created,
+ SELECT p.id,p.author,a.alias,verified.owner AS verified,ins.label AS collection,CASE WHEN profile.listed=1 THEN profile.bio ELSE NULL END AS bio,p.pieces,p.created,
  (SELECT COUNT(*) FROM style_votes v WHERE v.post=p.id) AS votes,
  (SELECT AVG(rating) FROM style_votes v WHERE v.post=p.id) AS average,
  mine.rating,b.post AS saved,f.target AS following
  FROM style_posts p JOIN style_authors a ON p.author=a.owner
  JOIN accounts me ON me.id=?
+ LEFT JOIN inspiration ins ON ins.owner=me.id AND ins.post=p.id
+ LEFT JOIN dc_verified verified ON verified.owner=p.author
  LEFT JOIN style_profiles profile ON profile.owner=p.author
  LEFT JOIN style_votes mine ON mine.post=p.id AND mine.voter=me.id
  LEFT JOIN style_bookmarks b ON b.post=p.id AND b.owner=me.id
  LEFT JOIN style_follows f ON f.target=p.author AND f.owner=me.id
- WHERE ${views[feed]} AND ${visible('me.id', 'p.author')} ORDER BY ${feed === 'week' ? 'votes DESC,average DESC,' : ''} p.created DESC,p.id DESC LIMIT ? OFFSET ?`,
+ WHERE ${views[feed]} AND ${audience('me.id', 'p.author')} AND ${visible('me.id', 'p.author')} ORDER BY ${feed === 'week' ? 'votes DESC,average DESC,' : ''} p.created DESC,p.id DESC LIMIT ? OFFSET ?`,
       id,
+      ...(feed === 'inspiration' ? [label] : []),
       ...(feed === 'week'
         ? [Math.floor((Date.now() + 3 * 86400000) / 604800000) * 604800000 - 3 * 86400000]
         : []),
@@ -78,6 +88,8 @@ export async function community(
       posts: list.slice(0, size).map((r) => ({
         id: r.id,
         alias: r.alias,
+        verified: !!r.verified,
+        collection: r.collection ?? undefined,
         bio: r.bio ?? undefined,
         mine: r.author === id,
         created: Number(r.created),
@@ -125,7 +137,12 @@ export async function community(
         )
         if (!ok) throw new RequestError(409, 'You already shared this combination. See My posts.')
         if (a.region)
-          await db.write('INSERT INTO style_regions(post,region) VALUES(?,?)', post, a.region)
+          await db.write(
+            `INSERT INTO style_regions(post,region) SELECT ?,? WHERE ${isOpen('?')}`,
+            post,
+            a.region,
+            id,
+          )
         return { id: post }
       }
       const target = await findPost(db, id, a.id)
@@ -156,11 +173,12 @@ export async function community(
       } else {
         if (a.on)
           await db.write(
-            'INSERT INTO style_follows(owner,target) VALUES (?,?) ON CONFLICT DO NOTHING',
+            `INSERT INTO style_follows(owner,target) SELECT ?,? WHERE ${isOpen('?')} ON CONFLICT DO NOTHING`,
             id,
             target.author,
+            target.author,
           )
-        else await db.write('DELETE FROM style_follows WHERE owner=? AND target=?', id, target.author)
+        else await disconnect(db, id, target.author)
       }
       return { ok: true }
     },

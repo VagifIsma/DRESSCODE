@@ -131,6 +131,7 @@ export function discoveries(v: Vault, edition?: Edition) {
     })
     .sort((a, b) => b.score - a.score)
 }
+import { wearAffinity } from './wearAffinity'
 function context(v: Vault, edition?: Edition) {
   const d = v.day,
     p = v.profile
@@ -200,6 +201,7 @@ function context(v: Vault, edition?: Edition) {
   // Keep this a preference so an explicit outfit (or a small closet) still works.
   const layerNeed = target < 2.5 ? 0 : low < 12 ? 0.4 : low < 20 && d.outside === 'long' ? 0.22 : 0
   return {
+    wear: wearAffinity(v),
     pairWeights,
     taste: tasteScore(p),
     target,
@@ -400,6 +402,7 @@ function evaluate(list: Garment[], c: Context) {
   const key = c.recent.size || c.disliked.size ? identity(list) : ''
   const repeat = c.recent.has(key)
   const score =
+    c.wear(list) +
     c.taste(list) +
     pairAffinity(list, c) +
     comfort * 30 +

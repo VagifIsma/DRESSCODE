@@ -1,3 +1,4 @@
+import { operations, quota } from './operations'
 import { prepareSecurity, storageKey } from './protection'
 import { community } from './community'
 import { nearby } from './nearby'
@@ -34,7 +35,12 @@ export async function createServer({
   erasureLog = erasurePath(target),
   noncommercial = process.env.NODE_ENV !== 'production',
 }: Settings = {}) {
-  const app = Fastify({ logger: false, bodyLimit: 128 * 1024, requestTimeout: 30000 })
+  const app = Fastify({
+    logger: false,
+    trustProxy: process.env.DRESSCODE_TRUST_LOCAL_PROXY === '1' ? ['127.0.0.1', '::1'] : false,
+    bodyLimit: 128 * 1024,
+    requestTimeout: 30000,
+  })
   const db = await openDb(target)
   try {
     await replayErasures(db, erasureLog)
@@ -65,6 +71,14 @@ export async function createServer({
     if (req.headers['x-dresscode'] !== '1' || req.headers['sec-fetch-site'] === 'cross-site')
       throw new RequestError(403, 'Request denied.')
   })
+  app.addHook('preHandler', async (req) => {
+    if (
+      req.method === 'POST' &&
+      ['/api/login', '/api/security/recover'].includes(req.routeOptions.url ?? '')
+    ) {
+      await quota(db, 'authentication', 150, 60000)
+    }
+  })
   app.setErrorHandler((error, _req, reply) => {
     if (error instanceof z.ZodError)
       return reply.code(400).send({ message: 'Check the information you entered.' })
@@ -86,6 +100,7 @@ export async function createServer({
     weather: !!key || noncommercial,
   }))
   const identify = accounts(app, db, origin, erasureLog)
+  await operations(app, db, identify)
   await community(app, db, identify)
   await shopFeed(app, db)
   nearby(app)

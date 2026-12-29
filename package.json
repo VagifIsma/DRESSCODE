@@ -24,6 +24,7 @@
     "package:windows": "npm run build && node scripts/package-linux.mjs --windows",
     "package:linux": "npm run build && node scripts/package-linux.mjs",
     "build:android": "npm run mobile:sync && cd android && ./gradlew --no-daemon --max-workers=2 :app:assembleDebug",
+    "private-snapshot": "node --env-file-if-exists=.env --import tsx scripts/private-snapshot.ts",
     "snapshot": "node --env-file-if-exists=.env --import tsx scripts/snapshot.ts",
     "notices": "node scripts/frontend-notices.mjs",
     "benchmark:vision": "node scripts/vision-benchmark.mjs",

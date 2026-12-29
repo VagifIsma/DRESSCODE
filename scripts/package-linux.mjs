@@ -41,6 +41,7 @@ try {
       'scripts/edition.ts',
       'scripts/pilot.ts',
       'scripts/snapshot.ts',
+      'scripts/private-snapshot.ts',
     ],
     entryNames: '[name]',
     bundle: true,
@@ -95,13 +96,14 @@ try {
     copyFile(license, join(target, 'NODE-LICENSE.txt')),
     copyFile(launcher, join(dir, launcher)),
     copyFile('.env.example', join(dir, '.env.example')),
+    copyFile('docs/dresscode.nginx.conf.example', join(dir, 'dresscode.nginx.conf.example')),
     copyFile('docs/vision-benchmark.json', join(dir, 'vision-benchmark.json')),
     copyFile('delivery/DRESSCODE-studio.html', join(dir, 'DRESSCODE-studio.html')),
     ...['performance-web.json', 'performance-android.json'].map((n) =>
       copyFile(join('docs', n), join(dir, n)),
     ),
-    ...['LAUNCH', 'PARTNERS', 'OPERATION', 'MODELS', 'IMAGERY', 'STUDIO'].map((n) =>
-      copyFile('docs/' + n + '.md', join(dir, n + '.md')),
+    ...['LAUNCH', 'PARTNERS', 'OPERATION', 'MODELS', 'IMAGERY', 'STUDIO', 'SECURITY-READINESS'].map(
+      (n) => copyFile('docs/' + n + '.md', join(dir, n + '.md')),
     ),
   ])
   if (windows) {

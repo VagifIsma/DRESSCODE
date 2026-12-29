@@ -79,7 +79,7 @@ export function Preferences({ owner, refresh }: Props) {
             </label>
             <p>
               Off by default. When off, your bio and recommendations to similar members are hidden.
-              Published looks and comments remain visible under your alias until removed.
+              Manage post visibility and approve followers under Friends.
             </p>
             <label className="field">
               Style bio
