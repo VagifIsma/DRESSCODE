@@ -1,4 +1,6 @@
 node_modules/
+/public/models/clip-vision.onnx
+/public/models/*.onnx.*.part
 dist/
 .local/
 .env

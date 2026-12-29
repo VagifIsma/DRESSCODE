@@ -1,0 +1,221 @@
+import { randomBytes, scrypt, timingSafeEqual, createHash, randomUUID } from 'node:crypto'
+import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
+import { z } from 'zod'
+import { imageSize } from 'image-size'
+import { erase } from './erasure'
+import { fresh, vaultSchema, type Vault } from '../src/domain/model'
+import type { Account, Credentials, DB } from './db'
+
+export class RequestError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message)
+  }
+}
+const cookie = 'dc_session'
+const ttl = 30 * 24 * 60 * 60
+const tokenHash = (value: string) => createHash('sha256').update(value).digest('hex')
+const authBody = z.object({
+  login: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9_.-]{3,36}$/),
+  password: z.string().min(10).max(160),
+})
+function derive(password: string, salt: string) {
+  return new Promise<Buffer>((resolve, reject) => {
+    scrypt(password, salt, 64, { N: 2 ** 15, r: 8, p: 3, maxmem: 64 * 1024 ** 2 }, (e, key) => {
+      if (e) reject(e)
+      else resolve(key)
+    })
+  })
+}
+async function matches(password: string, value?: string) {
+  const [salt, expected] = value?.split(':') ?? ['absent', '']
+  const key = await derive(password, salt)
+  return !!expected && timingSafeEqual(key, Buffer.from(expected, 'hex'))
+}
+function checkPhotos(v: Vault) {
+  for (const item of v.items) {
+    for (const photo of [item.photo, ...(item.views ?? [])]) {
+      if (!photo) continue
+      const [type, data] = photo.split(',')
+      try {
+        const info = imageSize(Buffer.from(data, 'base64'))
+        const format = info.type === 'jpg' ? 'jpeg' : info.type
+        if (
+          type === 'data:image/' + format + ';base64' &&
+          info.width <= 1600 &&
+          info.height <= 1600 &&
+          info.width > 0 &&
+          info.height > 0
+        )
+          continue
+      } catch {
+        /* Show a single user-safe validation message. */
+      }
+      throw new RequestError(400, 'Не удалось проверить формат снимка.')
+    }
+  }
+}
+
+export function accounts(app: FastifyInstance, db: DB, secure: boolean, erasureLog?: string) {
+  const opts = { path: '/', httpOnly: true, secure, sameSite: 'strict' as const }
+  const limit = { config: { rateLimit: { max: 12, timeWindow: '1 minute' } } }
+  async function issue(req: FastifyRequest, reply: FastifyReply, id: string) {
+    const token = randomBytes(32).toString('base64url')
+    await db.write(
+      'DELETE FROM sessions WHERE expires<=? OR digest=?',
+      Date.now(),
+      tokenHash(req.cookies[cookie] ?? ''),
+    )
+    await db.write(
+      'INSERT INTO sessions (digest,owner,expires) VALUES (?,?,?)',
+      tokenHash(token),
+      id,
+      Date.now() + ttl * 1000,
+    )
+    reply.setCookie(cookie, token, { ...opts, maxAge: ttl })
+  }
+  async function identify(req: FastifyRequest, scope = true) {
+    const token = req.cookies[cookie]
+    if (!token) throw new RequestError(401, 'Войди в аккаунт снова.')
+    const [user] = await db.read<{ id: string; login: string; revision: number }>(
+      'SELECT a.id,a.login,a.revision FROM accounts a JOIN sessions s ON s.owner=a.id WHERE s.digest=? AND s.expires>?',
+      tokenHash(token),
+      Date.now(),
+    )
+    if (!user) {
+      const owner = req.headers['x-wardrobe']
+      if (typeof owner === 'string' && z.uuid().safeParse(owner).success) {
+        const [deleted] = await db.read('SELECT id FROM erased_accounts WHERE id=?', owner)
+        if (deleted) throw new RequestError(410, 'Аккаунт удалён. Удаляем его локальную копию.')
+      }
+      throw new RequestError(401, 'Сессия завершена. Войди снова.')
+    }
+    if (scope && req.headers['x-wardrobe'] !== user.id)
+      throw new RequestError(409, 'Активен другой аккаунт. Обнови страницу.')
+    return user
+  }
+  app.post('/api/register', limit, async (req, reply) => {
+    const { login, password } = authBody.parse(req.body)
+    const salt = randomBytes(16).toString('hex')
+    const hash = salt + ':' + (await derive(password, salt)).toString('hex')
+    const id = randomUUID(),
+      vault = fresh()
+    const ok = await db.write(
+      'INSERT INTO accounts(id,login,password_hash,vault,updated) VALUES(?,?,?,?,?) ON CONFLICT(login) DO NOTHING',
+      id,
+      login,
+      hash,
+      JSON.stringify(vault),
+      Date.now(),
+    )
+    if (!ok) throw new RequestError(409, 'Это имя уже занято. Выбери другое или войди.')
+    await issue(req, reply, id)
+    return { id, login, vault, revision: 1 }
+  })
+  app.post('/api/login', limit, async (req, reply) => {
+    const { login, password } = authBody.parse(req.body)
+    const [record] = await db.read<Credentials>(
+      'SELECT id,login,password_hash FROM accounts WHERE login=?',
+      login,
+    )
+    if (!(await matches(password, record?.password_hash)))
+      throw new RequestError(401, 'Проверь имя и пароль.')
+    const [user] = await db.read<Account>(
+      'SELECT id,login,vault,revision FROM accounts WHERE id=?',
+      record.id,
+    )
+    if (!user) throw new RequestError(401, 'Войди снова.')
+    await issue(req, reply, user.id)
+    return { ...user, vault: JSON.parse(user.vault) }
+  })
+  app.get('/api/session', async (req) => identify(req, false))
+  app.post('/api/logout', async (req, reply) => {
+    const digest = tokenHash(req.cookies[cookie] ?? ''),
+      owner = req.headers['x-wardrobe']
+    const deleted =
+      typeof owner === 'string'
+        ? await db.write('DELETE FROM sessions WHERE digest=? AND owner=?', digest, owner)
+        : await db.write('DELETE FROM sessions WHERE digest=?', digest)
+    if (deleted || !owner) reply.clearCookie(cookie, opts)
+    return { ok: true }
+  })
+  app.get('/api/vault', async (req) => {
+    const user = await identify(req)
+    const [record] = await db.read<Account>(
+      'SELECT id,login,vault,revision FROM accounts WHERE id=?',
+      user.id,
+    )
+    if (!record) throw new RequestError(401, 'Войди снова.')
+    return { ...record, vault: JSON.parse(record.vault) }
+  })
+  app.put(
+    '/api/vault',
+    { bodyLimit: 36 * 1024 * 1024, config: { rateLimit: { max: 45, timeWindow: '1 minute' } } },
+    async (req) => {
+      const user = await identify(req)
+      const { revision, vault } = z
+        .object({ revision: z.int().positive(), vault: vaultSchema })
+        .parse(req.body)
+      checkPhotos(vault)
+      const encoded = JSON.stringify(vault)
+      const ok = await db.write(
+        'UPDATE accounts SET vault=?,revision=revision+1,updated=? WHERE id=? AND revision=?',
+        encoded,
+        Date.now(),
+        user.id,
+        revision,
+      )
+      if (!ok) {
+        // A successful write can lose its acknowledgement as a device goes
+        // offline. Accept only an exact retry of the very next revision.
+        const [same] = await db.read<{ revision: number }>(
+          'SELECT revision FROM accounts WHERE id=? AND revision=? AND vault=?',
+          user.id,
+          revision + 1,
+          encoded,
+        )
+        if (!same) throw new RequestError(409, 'На другом устройстве уже есть новая версия.')
+      }
+      return { revision: revision + 1 }
+    },
+  )
+  app.post('/api/password', limit, async (req, reply) => {
+    const user = await identify(req)
+    const { password, next } = z
+      .object({ password: authBody.shape.password, next: authBody.shape.password })
+      .parse(req.body)
+    if (password === next) throw new RequestError(400, 'Укажи новый пароль.')
+    const [record] = await db.read<Credentials>('SELECT password_hash FROM accounts WHERE id=?', user.id)
+    if (!(await matches(password, record?.password_hash)))
+      throw new RequestError(401, 'Неверный текущий пароль.')
+    const salt = randomBytes(16).toString('hex')
+    const hash = salt + ':' + (await derive(next, salt)).toString('hex')
+    const changed = await db.write(
+      'UPDATE accounts SET password_hash=?,updated=? WHERE id=? AND password_hash=?',
+      hash,
+      Date.now(),
+      user.id,
+      record.password_hash,
+    )
+    if (!changed) throw new RequestError(409, 'Состояние аккаунта изменилось. Войди заново.')
+    await db.write('DELETE FROM sessions WHERE owner=?', user.id)
+    await issue(req, reply, user.id)
+    return { ok: true }
+  })
+  app.delete('/api/account', limit, async (req, reply) => {
+    const user = await identify(req)
+    const { password } = z.object({ password: z.string().min(10).max(160) }).parse(req.body)
+    const [record] = await db.read<Credentials>('SELECT password_hash FROM accounts WHERE id=?', user.id)
+    if (!(await matches(password, record?.password_hash)))
+      throw new RequestError(401, 'Неверный пароль.')
+    await erase(db, user.id, erasureLog)
+    reply.clearCookie(cookie, opts)
+    return { ok: true }
+  })
+}

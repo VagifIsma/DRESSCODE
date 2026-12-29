@@ -1,0 +1,141 @@
+import { timeout } from './timeout'
+import { Capacitor, CapacitorHttp } from '@capacitor/core'
+import { rollDay, uid, vaultSchema, type Vault } from '../domain/model'
+import { forDisk, type Cache } from './local'
+
+export class ApiError extends Error {
+  constructor(
+    public code: number,
+    message: string,
+  ) {
+    super(message)
+  }
+}
+export const native = Capacitor.isNativePlatform()
+const key = 'dresscode-server'
+export const server = () =>
+  native ? import.meta.env.VITE_API_URL || localStorage.getItem(key) || '' : ''
+export async function configureServer(url: string) {
+  if (!native || import.meta.env.VITE_API_URL) return
+  if (!url) {
+    localStorage.removeItem(key)
+    window.dispatchEvent(new Event('dresscode-server'))
+    return
+  }
+  let address: URL
+  try {
+    address = new URL(url)
+  } catch {
+    throw Error('Укажи полный адрес сервера с HTTPS.')
+  }
+  if (
+    address.protocol !== 'https:' ||
+    address.username ||
+    address.password ||
+    address.pathname !== '/' ||
+    address.search ||
+    address.hash
+  )
+    throw Error('Нужен адрес сервера с HTTPS без дополнительных путей.')
+  try {
+    const probe = await CapacitorHttp.get({
+      url: address.origin + '/api/health',
+      headers: { 'x-dresscode': '1' },
+      responseType: 'json',
+      connectTimeout: 8000,
+      readTimeout: 8000,
+      disableRedirects: true,
+    })
+    if (probe.status !== 200 || probe.data?.ok !== true || probe.data?.product !== 'DRESSCODE')
+      throw Error()
+  } catch {
+    throw Error('Нет ответа от DRESSCODE. Проверь адрес и соединение.')
+  }
+  localStorage.setItem(key, address.origin)
+  window.dispatchEvent(new Event('dresscode-server'))
+}
+export async function api<T>(path: string, method = 'GET', body?: object, owner?: string): Promise<T> {
+  const endpoint = server()
+  if (native && !endpoint)
+    throw new ApiError(0, 'Укажи адрес своего сервера DRESSCODE или продолжай без входа.')
+  const headers = {
+    'x-dresscode': '1',
+    ...(owner ? { 'x-wardrobe': owner } : {}),
+    ...(body ? { 'content-type': 'application/json' } : {}),
+  }
+  const url = endpoint + '/api/' + path
+  if (body && JSON.stringify(body).length > 35 * 1024 * 1024)
+    throw new ApiError(413, 'Копия слишком большая для синхронизации. Скачай её в разделе данных.')
+  try {
+    let status: number, data
+    if (native) {
+      const r = await CapacitorHttp.request({
+        method,
+        url,
+        headers,
+        data: body,
+        responseType: 'json',
+        connectTimeout: 10000,
+        readTimeout: 30000,
+        disableRedirects: true,
+      })
+      status = r.status
+      data = r.data
+    } else {
+      const r = await fetch(url, {
+        method,
+        headers,
+        credentials: 'same-origin',
+        cache: 'no-store',
+        redirect: 'error',
+        body: body ? JSON.stringify(body) : undefined,
+        signal: timeout(30000),
+      })
+      status = r.status
+      if (!r.headers.get('content-type')?.includes('application/json'))
+        throw new ApiError(status, 'Сервер DRESSCODE не подключён.')
+      data = await r.json()
+    }
+    if (status < 200 || status >= 300) throw new ApiError(status, data?.message ?? 'Сервер недоступен.')
+    return data as T
+  } catch (e) {
+    if (e instanceof ApiError) throw e
+    throw new ApiError(0, 'Нет связи с сервером. Проверь сеть и попробуй снова.')
+  }
+}
+export type Remote = { id: string; login: string; revision: number; vault: Vault }
+export const remoteCache = (r: Remote): Cache => ({
+  key: r.id,
+  login: r.login,
+  revision: r.revision,
+  vault: rollDay(vaultSchema.parse(r.vault)),
+  stamp: uid(),
+  dirty: false,
+})
+export async function send(c: Cache) {
+  if (c.missingPhotos?.length) throw new ApiError(409, 'В этой копии не хватает снимков.')
+  return api<{ revision: number }>(
+    'vault',
+    'PUT',
+    { revision: c.revision, vault: forDisk(c.vault) },
+    c.key,
+  )
+}
+export async function fetchRemote(c: Pick<Cache, 'key'>) {
+  const r = await api<Remote>('vault', 'GET', undefined, c.key)
+  if (r.id !== c.key) throw new ApiError(409, 'Обнови страницу для смены аккаунта.')
+  return remoteCache(r)
+}
+export function combine(local: Vault, remote: Vault) {
+  if (!remote.items.length && !remote.saved.length && !remote.diary.length) return forDisk(local)
+  const added = local.items.filter((i) => !remote.items.some((o) => i.id === o.id))
+  return {
+    ...remote,
+    items: [...remote.items, ...added],
+    saved: [...remote.saved, ...local.saved.filter((x) => !remote.saved.some((o) => o.id === x.id))],
+    diary: [
+      ...remote.diary,
+      ...local.diary.filter((x) => !remote.diary.some((o) => o.date === x.date || o.id === x.id)),
+    ],
+  }
+}

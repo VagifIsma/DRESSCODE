@@ -1,0 +1,1123 @@
+{
+  "date": "2026-12-28",
+  "environment": "Linux x86-64 · Node.js 24.24.0 · Playwright 1.66.1",
+  "conditions": "Собранный веб-клиент. Последовательный прогон, один процесс, без повторов. Официальное название проекта safari в настройках означает мобильную конфигурацию WebKit. Использованы локальные сервисы и подготовленные данные.",
+  "projects": {
+    "desktop": "Chromium 1440×900",
+    "phone": "Chromium 390×844",
+    "firefox": "Firefox 1280×800",
+    "safari": "WebKit 375×812 на Linux"
+  },
+  "passed": {
+    "logicAndServer": 49,
+    "web": 140,
+    "portableLinux": 5
+  },
+  "errors": 0,
+  "visualComparison": {
+    "browser": "161.0.8219.4",
+    "output": [
+      {
+        "screen": "web",
+        "width": 1440,
+        "height": 900,
+        "changed": 0,
+        "total": 1296000,
+        "percent": 0
+      },
+      {
+        "screen": "mobile",
+        "width": 390,
+        "height": 844,
+        "changed": 23,
+        "total": 329160,
+        "percent": 0.007
+      },
+      {
+        "screen": "closet",
+        "width": 390,
+        "height": 844,
+        "changed": 75,
+        "total": 329160,
+        "percent": 0.0228
+      }
+    ]
+  },
+  "studio": [
+    "chromium · offline studio · stock, events, refunds, patterns, reimport, privacy, 10 widths, no network · OK",
+    "firefox · offline studio · stock, events, refunds, patterns, reimport, privacy, 10 widths, no network · OK",
+    "webkit · offline studio · stock, events, refunds, patterns, reimport, privacy, 10 widths, no network · OK"
+  ],
+  "logicAndServer": [
+    {
+      "test": "T09 changes after a common revision keep remote additions, local edits and deletions from both sides",
+      "ms": 121.521133
+    },
+    {
+      "test": "same-day diary decisions stay unique and withdrawal discards offline pilot events",
+      "ms": 6.465452
+    },
+    {
+      "test": "T14 editor releases are immutable, replaceable while the app is running and reversible",
+      "ms": 364.441856
+    },
+    {
+      "test": "editorial filters are local and optional, expiry and opt-out use the same baseline",
+      "ms": 7.719133
+    },
+    {
+      "test": "T04 undo restores both pin and original selection, preserving a later deletion",
+      "ms": 2.729992
+    },
+    {
+      "test": "an optional layer can be removed, dress can switch to separates, pins never disappear",
+      "ms": 1.814948
+    },
+    {
+      "test": "photo suggestions avoid claiming weather resistance or comfort and backup size counts UTF-8",
+      "ms": 1.641284
+    },
+    {
+      "test": "T11: commercial fees cannot alter personal suggestions; avoid duplicates",
+      "ms": 29.41634
+    },
+    {
+      "test": "T12: availability tied to branch, time, size and price",
+      "ms": 2.886481
+    },
+    {
+      "test": "T13: paid and returned orders reconciled once; charges capped",
+      "ms": 2.001694
+    },
+    {
+      "test": "pair shopping respects a selected anchor, filters by category and collapses similar items",
+      "ms": 1.848997
+    },
+    {
+      "test": "opt-in reports omit photos, name, measurements, IDs, absolute times and withdrawn confirmations",
+      "ms": 19.215567
+    },
+    {
+      "test": "paired medians, duplicate reports, next week and incomplete cohorts stay separate",
+      "ms": 9.668278
+    },
+    {
+      "test": "feedback about feet affects the next similar day, not other occasions or an old note",
+      "ms": 40.105339
+    },
+    {
+      "test": "upper layer feedback does not infer anything about shoes and respects user pins",
+      "ms": 0.826058
+    },
+    {
+      "test": "cut and fabric exclusions are reversible, known materials distinguish linen and polyethylene",
+      "ms": 6.535965
+    },
+    {
+      "test": "a weather-appropriate accessory is optional and stays removed after a manual change",
+      "ms": 2.185548
+    },
+    {
+      "test": "cool return prioritizes a removable layer, manual removal and laundry take precedence",
+      "ms": 1.916738
+    },
+    {
+      "test": "T16 restoring an older SQLite snapshot cannot bring a deleted profile back",
+      "ms": 2035.512501
+    },
+    {
+      "test": "two devices sync by account, concurrent edit is preserved, logout and deletion",
+      "ms": 1932.596205
+    },
+    {
+      "test": "forecast respects local hour, rain and return time, description is editable",
+      "ms": 6.303512
+    },
+    {
+      "test": "two silhouettes with a known aspect preserve the physical units",
+      "ms": 17.982015
+    },
+    {
+      "test": "clipped heads and large tilt fail, detached arms do not inflate the torso",
+      "ms": 10.188805
+    },
+    {
+      "test": "size charts require all requested body ranges, including shared boundaries",
+      "ms": 11.317311
+    },
+    {
+      "test": "T16 online snapshot preserves running SQLite and applies newer removals without restoring sessions",
+      "ms": 227.199886
+    },
+    {
+      "test": "local shop preview processes the same feed as the CLI, respecting pauses and expiry",
+      "ms": 44.451031
+    },
+    {
+      "test": "orders can be retried and reversed without mutating the previous draft or exceeding its budget",
+      "ms": 12.524351
+    },
+    {
+      "test": "studio accepts only bounded pilot exports, rejects wardrobe and impossible days, deduplicates codes",
+      "ms": 55.967414
+    },
+    {
+      "test": "studio generates a real example and a publishable draft for each of eight style patterns",
+      "ms": 16.464283
+    },
+    {
+      "test": "editor can open reserved examples but exports only fresh codes and files within the operator limit",
+      "ms": 28.826037
+    },
+    {
+      "test": "T01/T02 only a dress and flats are sufficient, with no account or demo items",
+      "ms": 67.920012
+    },
+    {
+      "test": "T03 pinned festive socks, T04 laundry, local swap, undo",
+      "ms": 12.770928
+    },
+    {
+      "test": "T05 rain, no suitable shoes or unknown resistance",
+      "ms": 1.046879
+    },
+    {
+      "test": "T07 conflicts and T09 missing item after deletion",
+      "ms": 8.434555
+    },
+    {
+      "test": "T13 idempotent intentions, distinct from wears",
+      "ms": 47.763589
+    },
+    {
+      "test": "T14 editorial rules expire and respect profile choice",
+      "ms": 1.488014
+    },
+    {
+      "test": "no invented IDs, all shortlisted looks are valid across dates, rain, frost, occasion and laundry",
+      "ms": 148.566979
+    },
+    {
+      "test": "bounded search with a large wardrobe",
+      "ms": 614.980234
+    },
+    {
+      "test": "a rejected shortlist never conceals another available outfit",
+      "ms": 1.015756
+    },
+    {
+      "test": "alts vary the main items and allow reusing the same jacket",
+      "ms": 1.024571
+    },
+    {
+      "test": "a slim coat outside the shortlist cannot hide a valid pinned layer",
+      "ms": 0.634977
+    },
+    {
+      "test": "an isolated pair of subjects gives two optional, bounded crops",
+      "ms": 45.467293
+    },
+    {
+      "test": "a pair of shoes stays together, dissimilar objects can still be separated",
+      "ms": 0.585421
+    },
+    {
+      "test": "nearby visual suggestions keep a manual correction private and reset unverified claims",
+      "ms": 1.791961
+    },
+    {
+      "test": "neutral shadows, denim and official color samples round trip",
+      "ms": 1.377687
+    },
+    {
+      "test": "T06 hourly weather honors the return hour, including after midnight",
+      "ms": 48.821457
+    },
+    {
+      "test": "free text is interpreted locally and captures two occasions",
+      "ms": 6.023463
+    },
+    {
+      "test": "garment references are explicit, unique and editable",
+      "ms": 3.525348
+    },
+    {
+      "test": "free text distinguishes duration, negation, return time, active clothing and precipitation",
+      "ms": 11.092695
+    }
+  ],
+  "web": [
+    {
+      "project": "desktop",
+      "file": "tests/ui/account.spec.ts:30:1",
+      "name": "T10 different accounts on the same device, change password and sign out offline",
+      "seconds": 11.8
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/account.spec.ts:75:1",
+      "name": "account removed on another device clears the local account after sync",
+      "seconds": 4.8
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/account.spec.ts:95:1",
+      "name": "T09 offline edits survive restart and merging respects a deletion and two devices adding garments",
+      "seconds": 14.7
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/account.spec.ts:170:1",
+      "name": "T09 a missing local picture is repaired from the account without uploading lost data",
+      "seconds": 6.9
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/account.spec.ts:251:1",
+      "name": "T09 lost acknowledgement retries an identical wardrobe without a conflict or extra revision",
+      "seconds": 5.7
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/advanced.spec.ts:21:1",
+      "name": "T04 change dress to separates, undo, preserve a pin through laundry undo",
+      "seconds": 3.3
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/advanced.spec.ts:40:1",
+      "name": "T14 live edition, opt-out and a reversible bold look",
+      "seconds": 4.4
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/advanced.spec.ts:67:1",
+      "name": "an anchored shop uses matching items only, paid items require a request and respect hiding",
+      "seconds": 3.1
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/advanced.spec.ts:89:1",
+      "name": "T09 local photos survive a v2 upgrade, edits touch one copy and deletion releases it",
+      "seconds": 2.3
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/advanced.spec.ts:151:1",
+      "name": "PWA downloads vision once, recognizes a shirt offline then deletes only its models",
+      "seconds": 10.9
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/advanced.spec.ts:182:1",
+      "name": "look PNG is a fully rendered 4:5 download",
+      "seconds": 4.2
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/builder.spec.ts:22:1",
+      "name": "manual builder keeps the selected garment, completes a look and saves a named favorite",
+      "seconds": 4.2
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/builder.spec.ts:42:1",
+      "name": "natural description and a negative temperature are visible and correctable",
+      "seconds": 2.3
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/builder.spec.ts:58:1",
+      "name": "a city is searched locally and the hourly weather influences shoes",
+      "seconds": 3.4
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/fit.spec.ts:12:1",
+      "name": "size guide accepts retailer ranges, flags split sizes and persists only on confirmation",
+      "seconds": 3.0
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/fit.spec.ts:48:1",
+      "name": "private two-view scan requires consent, processes only locally, discards on cancel",
+      "seconds": 9.1
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/journeys.spec.ts:18:1",
+      "name": "T08 eight photos and two broken files, partial confirmation and late cancellation",
+      "seconds": 32.9
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/journeys.spec.ts:55:1",
+      "name": "a draft can be resumed after navigating away, then deleted by confirming it",
+      "seconds": 4.7
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/journeys.spec.ts:80:1",
+      "name": "shop compares a photo without saving it and labels simulated stock",
+      "seconds": 4.7
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/journeys.spec.ts:105:1",
+      "name": "T16 guest backup, explicit clear and restore, an invalid backup is rejected",
+      "seconds": 4.4
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/notes.spec.ts:24:1",
+      "name": "a short text alone fills the day, pins an item and saves manual rain with a return time",
+      "seconds": 2.7
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/notes.spec.ts:43:1",
+      "name": "city forecast survives conflicting weather mentioned in private text",
+      "seconds": 3.8
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/paths.spec.ts:17:1",
+      "name": "guest path, one-tap replacement, reload, intent and actual wear",
+      "seconds": 4.0
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/paths.spec.ts:42:1",
+      "name": "one dress + shoes; laundry; rain gap, manual weather survives a refresh",
+      "seconds": 4.5
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/paths.spec.ts:64:1",
+      "name": "account registration, two sessions, deletion and guest isolation",
+      "seconds": 8.0
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/paths.spec.ts:106:1",
+      "name": "no sideways scrolling, readable headlines on different viewport widths",
+      "seconds": 1.3
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/paths.spec.ts:117:1",
+      "name": "keyboard and automated accessibility on the main screen, picker and profile",
+      "seconds": 4.3
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/paths.spec.ts:137:1",
+      "name": "AI photo import: isolated worker processes a catalog photo with manual correction",
+      "seconds": 12.6
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/paths.spec.ts:159:1",
+      "name": "offline reopening uses cached app and local closet",
+      "seconds": 2.0
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/pilot.spec.ts:7:1",
+      "name": "pilot export is voluntary, redacted and cleared on withdrawal",
+      "seconds": 4.0
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/preferences.spec.ts:3:1",
+      "name": "personal fabric and fit exclusions and a targeted diary answer survive a restart",
+      "seconds": 5.6
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/recognition.spec.ts:3:1",
+      "name": "T08 quick photo correction preserves color and keeps two loafers as one pair",
+      "seconds": 10.7
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/reflow.spec.ts:3:1",
+      "name": "T15 a very long name allows reading, editing and returning from a short viewport",
+      "seconds": 1.6
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/restore.spec.ts:67:1",
+      "name": "T09 legacy photos migrate into bounded parts and one missing part leaves the wardrobe usable",
+      "seconds": 2.3
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/restore.spec.ts:118:1",
+      "name": "T16 recovery refuses a bad file, waits for confirmation and restores a complete guest copy",
+      "seconds": 1.1
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/account.spec.ts:30:1",
+      "name": "T10 different accounts on the same device, change password and sign out offline",
+      "seconds": 10.8
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/account.spec.ts:75:1",
+      "name": "account removed on another device clears the local account after sync",
+      "seconds": 4.8
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/account.spec.ts:95:1",
+      "name": "T09 offline edits survive restart and merging respects a deletion and two devices adding garments",
+      "seconds": 14.0
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/account.spec.ts:170:1",
+      "name": "T09 a missing local picture is repaired from the account without uploading lost data",
+      "seconds": 6.4
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/account.spec.ts:251:1",
+      "name": "T09 lost acknowledgement retries an identical wardrobe without a conflict or extra revision",
+      "seconds": 5.5
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/advanced.spec.ts:21:1",
+      "name": "T04 change dress to separates, undo, preserve a pin through laundry undo",
+      "seconds": 3.6
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/advanced.spec.ts:40:1",
+      "name": "T14 live edition, opt-out and a reversible bold look",
+      "seconds": 4.1
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/advanced.spec.ts:67:1",
+      "name": "an anchored shop uses matching items only, paid items require a request and respect hiding",
+      "seconds": 3.4
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/advanced.spec.ts:89:1",
+      "name": "T09 local photos survive a v2 upgrade, edits touch one copy and deletion releases it",
+      "seconds": 2.3
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/advanced.spec.ts:151:1",
+      "name": "PWA downloads vision once, recognizes a shirt offline then deletes only its models",
+      "seconds": 9.2
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/advanced.spec.ts:182:1",
+      "name": "look PNG is a fully rendered 4:5 download",
+      "seconds": 3.7
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/builder.spec.ts:22:1",
+      "name": "manual builder keeps the selected garment, completes a look and saves a named favorite",
+      "seconds": 3.6
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/builder.spec.ts:42:1",
+      "name": "natural description and a negative temperature are visible and correctable",
+      "seconds": 1.9
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/builder.spec.ts:58:1",
+      "name": "a city is searched locally and the hourly weather influences shoes",
+      "seconds": 3.0
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/fit.spec.ts:12:1",
+      "name": "size guide accepts retailer ranges, flags split sizes and persists only on confirmation",
+      "seconds": 2.6
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/fit.spec.ts:48:1",
+      "name": "private two-view scan requires consent, processes only locally, discards on cancel",
+      "seconds": 9.4
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/journeys.spec.ts:18:1",
+      "name": "T08 eight photos and two broken files, partial confirmation and late cancellation",
+      "seconds": 32.4
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/journeys.spec.ts:55:1",
+      "name": "a draft can be resumed after navigating away, then deleted by confirming it",
+      "seconds": 4.5
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/journeys.spec.ts:80:1",
+      "name": "shop compares a photo without saving it and labels simulated stock",
+      "seconds": 5.0
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/journeys.spec.ts:105:1",
+      "name": "T16 guest backup, explicit clear and restore, an invalid backup is rejected",
+      "seconds": 4.4
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/notes.spec.ts:24:1",
+      "name": "a short text alone fills the day, pins an item and saves manual rain with a return time",
+      "seconds": 3.1
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/notes.spec.ts:43:1",
+      "name": "city forecast survives conflicting weather mentioned in private text",
+      "seconds": 3.4
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/paths.spec.ts:17:1",
+      "name": "guest path, one-tap replacement, reload, intent and actual wear",
+      "seconds": 3.5
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/paths.spec.ts:42:1",
+      "name": "one dress + shoes; laundry; rain gap, manual weather survives a refresh",
+      "seconds": 3.7
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/paths.spec.ts:64:1",
+      "name": "account registration, two sessions, deletion and guest isolation",
+      "seconds": 8.1
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/paths.spec.ts:106:1",
+      "name": "no sideways scrolling, readable headlines on different viewport widths",
+      "seconds": 1.4
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/paths.spec.ts:117:1",
+      "name": "keyboard and automated accessibility on the main screen, picker and profile",
+      "seconds": 5.6
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/paths.spec.ts:137:1",
+      "name": "AI photo import: isolated worker processes a catalog photo with manual correction",
+      "seconds": 10.8
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/paths.spec.ts:159:1",
+      "name": "offline reopening uses cached app and local closet",
+      "seconds": 1.5
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/pilot.spec.ts:7:1",
+      "name": "pilot export is voluntary, redacted and cleared on withdrawal",
+      "seconds": 3.5
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/preferences.spec.ts:3:1",
+      "name": "personal fabric and fit exclusions and a targeted diary answer survive a restart",
+      "seconds": 6.6
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/recognition.spec.ts:3:1",
+      "name": "T08 quick photo correction preserves color and keeps two loafers as one pair",
+      "seconds": 11.0
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/reflow.spec.ts:3:1",
+      "name": "T15 a very long name allows reading, editing and returning from a short viewport",
+      "seconds": 2.4
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/restore.spec.ts:67:1",
+      "name": "T09 legacy photos migrate into bounded parts and one missing part leaves the wardrobe usable",
+      "seconds": 2.5
+    },
+    {
+      "project": "phone",
+      "file": "tests/ui/restore.spec.ts:118:1",
+      "name": "T16 recovery refuses a bad file, waits for confirmation and restores a complete guest copy",
+      "seconds": 1.1
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/account.spec.ts:30:1",
+      "name": "T10 different accounts on the same device, change password and sign out offline",
+      "seconds": 14.7
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/account.spec.ts:75:1",
+      "name": "account removed on another device clears the local account after sync",
+      "seconds": 5.9
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/account.spec.ts:95:1",
+      "name": "T09 offline edits survive restart and merging respects a deletion and two devices adding garments",
+      "seconds": 19.3
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/account.spec.ts:170:1",
+      "name": "T09 a missing local picture is repaired from the account without uploading lost data",
+      "seconds": 8.8
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/account.spec.ts:251:1",
+      "name": "T09 lost acknowledgement retries an identical wardrobe without a conflict or extra revision",
+      "seconds": 7.5
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/advanced.spec.ts:21:1",
+      "name": "T04 change dress to separates, undo, preserve a pin through laundry undo",
+      "seconds": 4.6
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/advanced.spec.ts:40:1",
+      "name": "T14 live edition, opt-out and a reversible bold look",
+      "seconds": 5.2
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/advanced.spec.ts:67:1",
+      "name": "an anchored shop uses matching items only, paid items require a request and respect hiding",
+      "seconds": 4.8
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/advanced.spec.ts:89:1",
+      "name": "T09 local photos survive a v2 upgrade, edits touch one copy and deletion releases it",
+      "seconds": 3.1
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/advanced.spec.ts:151:1",
+      "name": "PWA downloads vision once, recognizes a shirt offline then deletes only its models",
+      "seconds": 10.8
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/advanced.spec.ts:182:1",
+      "name": "look PNG is a fully rendered 4:5 download",
+      "seconds": 4.7
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/builder.spec.ts:22:1",
+      "name": "manual builder keeps the selected garment, completes a look and saves a named favorite",
+      "seconds": 5.1
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/builder.spec.ts:42:1",
+      "name": "natural description and a negative temperature are visible and correctable",
+      "seconds": 3.4
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/builder.spec.ts:58:1",
+      "name": "a city is searched locally and the hourly weather influences shoes",
+      "seconds": 5.9
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/fit.spec.ts:12:1",
+      "name": "size guide accepts retailer ranges, flags split sizes and persists only on confirmation",
+      "seconds": 3.7
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/fit.spec.ts:48:1",
+      "name": "private two-view scan requires consent, processes only locally, discards on cancel",
+      "seconds": 10.5
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/journeys.spec.ts:18:1",
+      "name": "T08 eight photos and two broken files, partial confirmation and late cancellation",
+      "seconds": 36.7
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/journeys.spec.ts:55:1",
+      "name": "a draft can be resumed after navigating away, then deleted by confirming it",
+      "seconds": 5.9
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/journeys.spec.ts:80:1",
+      "name": "shop compares a photo without saving it and labels simulated stock",
+      "seconds": 5.4
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/journeys.spec.ts:105:1",
+      "name": "T16 guest backup, explicit clear and restore, an invalid backup is rejected",
+      "seconds": 5.1
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/notes.spec.ts:24:1",
+      "name": "a short text alone fills the day, pins an item and saves manual rain with a return time",
+      "seconds": 4.3
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/notes.spec.ts:43:1",
+      "name": "city forecast survives conflicting weather mentioned in private text",
+      "seconds": 4.2
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/paths.spec.ts:17:1",
+      "name": "guest path, one-tap replacement, reload, intent and actual wear",
+      "seconds": 4.6
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/paths.spec.ts:42:1",
+      "name": "one dress + shoes; laundry; rain gap, manual weather survives a refresh",
+      "seconds": 4.8
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/paths.spec.ts:64:1",
+      "name": "account registration, two sessions, deletion and guest isolation",
+      "seconds": 8.6
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/paths.spec.ts:106:1",
+      "name": "no sideways scrolling, readable headlines on different viewport widths",
+      "seconds": 1.7
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/paths.spec.ts:117:1",
+      "name": "keyboard and automated accessibility on the main screen, picker and profile",
+      "seconds": 7.2
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/paths.spec.ts:137:1",
+      "name": "AI photo import: isolated worker processes a catalog photo with manual correction",
+      "seconds": 12.0
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/paths.spec.ts:159:1",
+      "name": "offline reopening uses cached app and local closet",
+      "seconds": 2.5
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/pilot.spec.ts:7:1",
+      "name": "pilot export is voluntary, redacted and cleared on withdrawal",
+      "seconds": 5.5
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/preferences.spec.ts:3:1",
+      "name": "personal fabric and fit exclusions and a targeted diary answer survive a restart",
+      "seconds": 7.5
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/recognition.spec.ts:3:1",
+      "name": "T08 quick photo correction preserves color and keeps two loafers as one pair",
+      "seconds": 12.7
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/reflow.spec.ts:3:1",
+      "name": "T15 a very long name allows reading, editing and returning from a short viewport",
+      "seconds": 3.0
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/restore.spec.ts:67:1",
+      "name": "T09 legacy photos migrate into bounded parts and one missing part leaves the wardrobe usable",
+      "seconds": 3.3
+    },
+    {
+      "project": "firefox",
+      "file": "tests/ui/restore.spec.ts:118:1",
+      "name": "T16 recovery refuses a bad file, waits for confirmation and restores a complete guest copy",
+      "seconds": 2.3
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/account.spec.ts:30:1",
+      "name": "T10 different accounts on the same device, change password and sign out offline",
+      "seconds": 16.0
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/account.spec.ts:75:1",
+      "name": "account removed on another device clears the local account after sync",
+      "seconds": 8.1
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/account.spec.ts:95:1",
+      "name": "T09 offline edits survive restart and merging respects a deletion and two devices adding garments",
+      "seconds": 21.0
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/account.spec.ts:170:1",
+      "name": "T09 a missing local picture is repaired from the account without uploading lost data",
+      "seconds": 10.0
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/account.spec.ts:251:1",
+      "name": "T09 lost acknowledgement retries an identical wardrobe without a conflict or extra revision",
+      "seconds": 8.3
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/advanced.spec.ts:21:1",
+      "name": "T04 change dress to separates, undo, preserve a pin through laundry undo",
+      "seconds": 6.6
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/advanced.spec.ts:40:1",
+      "name": "T14 live edition, opt-out and a reversible bold look",
+      "seconds": 6.2
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/advanced.spec.ts:67:1",
+      "name": "an anchored shop uses matching items only, paid items require a request and respect hiding",
+      "seconds": 5.5
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/advanced.spec.ts:89:1",
+      "name": "T09 local photos survive a v2 upgrade, edits touch one copy and deletion releases it",
+      "seconds": 3.2
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/advanced.spec.ts:151:1",
+      "name": "PWA downloads vision once, recognizes a shirt offline then deletes only its models",
+      "seconds": 14.4
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/advanced.spec.ts:182:1",
+      "name": "look PNG is a fully rendered 4:5 download",
+      "seconds": 4.9
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/builder.spec.ts:22:1",
+      "name": "manual builder keeps the selected garment, completes a look and saves a named favorite",
+      "seconds": 5.2
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/builder.spec.ts:42:1",
+      "name": "natural description and a negative temperature are visible and correctable",
+      "seconds": 3.2
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/builder.spec.ts:58:1",
+      "name": "a city is searched locally and the hourly weather influences shoes",
+      "seconds": 4.7
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/fit.spec.ts:12:1",
+      "name": "size guide accepts retailer ranges, flags split sizes and persists only on confirmation",
+      "seconds": 3.2
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/fit.spec.ts:48:1",
+      "name": "private two-view scan requires consent, processes only locally, discards on cancel",
+      "seconds": 11.6
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/journeys.spec.ts:18:1",
+      "name": "T08 eight photos and two broken files, partial confirmation and late cancellation",
+      "seconds": 36.7
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/journeys.spec.ts:55:1",
+      "name": "a draft can be resumed after navigating away, then deleted by confirming it",
+      "seconds": 5.3
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/journeys.spec.ts:80:1",
+      "name": "shop compares a photo without saving it and labels simulated stock",
+      "seconds": 5.6
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/journeys.spec.ts:105:1",
+      "name": "T16 guest backup, explicit clear and restore, an invalid backup is rejected",
+      "seconds": 5.1
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/notes.spec.ts:24:1",
+      "name": "a short text alone fills the day, pins an item and saves manual rain with a return time",
+      "seconds": 5.1
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/notes.spec.ts:43:1",
+      "name": "city forecast survives conflicting weather mentioned in private text",
+      "seconds": 6.6
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/paths.spec.ts:17:1",
+      "name": "guest path, one-tap replacement, reload, intent and actual wear",
+      "seconds": 6.2
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/paths.spec.ts:42:1",
+      "name": "one dress + shoes; laundry; rain gap, manual weather survives a refresh",
+      "seconds": 7.4
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/paths.spec.ts:64:1",
+      "name": "account registration, two sessions, deletion and guest isolation",
+      "seconds": 9.7
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/paths.spec.ts:106:1",
+      "name": "no sideways scrolling, readable headlines on different viewport widths",
+      "seconds": 2.2
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/paths.spec.ts:117:1",
+      "name": "keyboard and automated accessibility on the main screen, picker and profile",
+      "seconds": 6.1
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/paths.spec.ts:137:1",
+      "name": "AI photo import: isolated worker processes a catalog photo with manual correction",
+      "seconds": 11.8
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/paths.spec.ts:159:1",
+      "name": "offline reopening uses cached app and local closet",
+      "seconds": 3.7
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/pilot.spec.ts:7:1",
+      "name": "pilot export is voluntary, redacted and cleared on withdrawal",
+      "seconds": 6.6
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/preferences.spec.ts:3:1",
+      "name": "personal fabric and fit exclusions and a targeted diary answer survive a restart",
+      "seconds": 8.4
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/recognition.spec.ts:3:1",
+      "name": "T08 quick photo correction preserves color and keeps two loafers as one pair",
+      "seconds": 10.5
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/reflow.spec.ts:3:1",
+      "name": "T15 a very long name allows reading, editing and returning from a short viewport",
+      "seconds": 3.0
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/restore.spec.ts:67:1",
+      "name": "T09 legacy photos migrate into bounded parts and one missing part leaves the wardrobe usable",
+      "seconds": 3.0
+    },
+    {
+      "project": "safari",
+      "file": "tests/ui/restore.spec.ts:118:1",
+      "name": "T16 recovery refuses a bad file, waits for confirmation and restores a complete guest copy",
+      "seconds": 1.5
+    }
+  ],
+  "portableLinux": [
+    {
+      "project": "desktop",
+      "file": "tests/ui/advanced.spec.ts:182:1",
+      "name": "look PNG is a fully rendered 4:5 download",
+      "seconds": 4.2
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/paths.spec.ts:17:1",
+      "name": "guest path, one-tap replacement, reload, intent and actual wear",
+      "seconds": 3.3
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/paths.spec.ts:64:1",
+      "name": "account registration, two sessions, deletion and guest isolation",
+      "seconds": 7.0
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/paths.spec.ts:159:1",
+      "name": "offline reopening uses cached app and local closet",
+      "seconds": 2.0
+    },
+    {
+      "project": "desktop",
+      "file": "tests/ui/preferences.spec.ts:3:1",
+      "name": "personal fabric and fit exclusions and a targeted diary answer survive a restart",
+      "seconds": 6.0
+    }
+  ]
+}
