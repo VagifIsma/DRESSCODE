@@ -26,17 +26,17 @@ import { Chips, Collage, Empty, IconButton, Mini, SheetFrame, ItemImage } from '
 import { useApp } from './controller'
 
 const wearLabels = {
-  planned: 'В планах',
-  worn: 'Надето',
-  changed: 'С изменениями',
-  skipped: 'Не надето',
+  planned: 'Planned',
+  worn: 'Worn',
+  changed: 'Worn with changes',
+  skipped: 'Not worn',
 }
 function Calendar({ date, setDate }: { date: string; setDate: (s: string) => void }) {
   const { v, open } = useApp()
   const dates = Array.from({ length: 7 }, (_, i) => plusDay(date, i - 6))
   return (
     <div className="calendar">
-      <IconButton label="Предыдущая неделя" onClick={() => setDate(plusDay(date, -7))}>
+      <IconButton label="Previous week" onClick={() => setDate(plusDay(date, -7))}>
         <ChevronLeft />
       </IconButton>
       {dates.map((d) => {
@@ -48,14 +48,14 @@ function Calendar({ date, setDate }: { date: string; setDate: (s: string) => voi
             aria-label={displayDate(d) + (w ? ', ' + wearLabels[w.status] : '')}
             onClick={() => (w ? open({ kind: 'look', look: w }) : setDate(d))}
           >
-            <span>{new Date(d + 'T12:00:00').toLocaleDateString('ru', { weekday: 'short' })}</span>
+            <span>{new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short' })}</span>
             <b>{Number(d.slice(-2))}</b>
             <i />
           </button>
         )
       })}
       <IconButton
-        label="Следующая неделя"
+        label="Next week"
         disabled={date >= v.day.date}
         onClick={() => {
           const end = plusDay(date, 7)
@@ -82,32 +82,32 @@ export function Looks({ initial }: { initial?: 'saved' | 'diary' }) {
     <section className="page subpage">
       <div className="section-title">
         <div>
-          <div className="eyebrow">Личная коллекция</div>
-          <h1>Образы</h1>
+          <div className="eyebrow">Personal collection</div>
+          <h1>Outfits</h1>
         </div>
         <div className="title-actions">
           <button className="outline" onClick={() => open({ kind: 'shop' })}>
-            <ShoppingBag size={19} /> Чем дополнить?
+            <ShoppingBag size={19} /> What’s missing?
           </button>
           {v.items.length ? (
             <button className="primary" onClick={() => open({ kind: 'compose' })}>
-              <Plus size={18} /> Собрать образ
+              <Plus size={18} /> Build an outfit
             </button>
           ) : (
             <button className="primary" onClick={() => go('today')}>
-              К образу дня <ArrowRight size={21} />
+              Today’s outfit <ArrowRight size={21} />
             </button>
           )}
         </div>
       </div>
       <div className="look-tabs">
         <Chips
-          options={{ saved: 'Избранное · ' + v.saved.length, diary: 'Дневник' }}
+          options={{ saved: 'Favorites · ' + v.saved.length, diary: 'Diary' }}
           value={filter}
           change={set}
-          label="Коллекция"
+          label="Collection"
         />
-        {diary && <span className="muted">Дней с отметкой о носке — {days.length}</span>}
+        {diary && <span className="muted">Days worn — {days.length}</span>}
       </div>
       {diary && (
         <div className="calendar-block">
@@ -116,7 +116,7 @@ export function Looks({ initial }: { initial?: 'saved' | 'diary' }) {
             {displayDate(date, 'short')}
             {date !== v.day.date && (
               <button className="text-link" onClick={() => setDate(v.day.date)}>
-                К сегодня
+                Go to today
               </button>
             )}
           </div>
@@ -125,15 +125,15 @@ export function Looks({ initial }: { initial?: 'saved' | 'diary' }) {
       )}
       {!all.length ? (
         <Empty
-          title={diary ? 'Запиши первый выход' : 'Сохрани любимое сочетание'}
+          title={diary ? 'Log your first outfit' : 'Save a favorite outfit'}
           copy={
             diary
-              ? 'Выбери образ на сегодня и нажми «Надену». После выхода можно отметить, что удалось надеть.'
-              : 'Нажми на сердце рядом со своим образом, чтобы вернуться к нему в любой момент.'
+              ? "Choose an outfit for today and tap “I'll wear this.” Later, log what you actually wore."
+              : 'Tap the heart next to your outfit to find it again anytime.'
           }
         >
           <button className="text-link" onClick={() => go('today')}>
-            Подобрать образ <ArrowRight size={18} />
+            Suggest an outfit <ArrowRight size={18} />
           </button>
         </Empty>
       ) : (
@@ -145,7 +145,7 @@ export function Looks({ initial }: { initial?: 'saved' | 'diary' }) {
               <article className="look-card" key={l.id}>
                 <button className="look-open" onClick={() => open({ kind: 'look', look: l })}>
                   <div className="look-art">
-                    {items.length ? <Collage items={items} small /> : <span>Вещи удалены</span>}
+                    {items.length ? <Collage items={items} small /> : <span>Items deleted</span>}
                   </div>
                   <div className="look-caption">
                     <h2>{l.title}</h2>
@@ -153,13 +153,13 @@ export function Looks({ initial }: { initial?: 'saved' | 'diary' }) {
                   </div>
                   <span className="muted">
                     {displayDate(l.date)} ·{' '}
-                    {items.length !== ids.length ? 'Неполный образ' : itemCount(items.length)}
+                    {items.length !== ids.length ? 'Incomplete outfit' : itemCount(items.length)}
                     {'status' in l ? ' · ' + wearLabels[l.status] : ''}
                   </span>
                 </button>
                 {'status' in l && (
                   <button className="text-link" onClick={() => open({ kind: 'worn', id: l.id })}>
-                    {l.status === 'planned' ? 'Удалось надеть?' : 'Изменить отметку'}
+                    {l.status === 'planned' ? 'Did you wear it?' : 'Edit entry'}
                   </button>
                 )}
               </article>
@@ -196,9 +196,9 @@ export function LookDetails({ look }: { look: Look | Wear }) {
     if (!answer.looks.length) {
       open({
         kind: 'confirm',
-        title: 'Не все вещи доступны',
-        text: answer.gap ?? 'Добавь подходящую замену.',
-        button: 'К гардеробу',
+        title: 'Some items are unavailable',
+        text: answer.gap ?? 'Add a suitable replacement.',
+        button: 'Go to wardrobe',
         action: () => go('closet'),
       })
       return
@@ -212,14 +212,14 @@ export function LookDetails({ look }: { look: Look | Wear }) {
       },
     }))
     go('today')
-    notify('Образ обновлён с учётом сегодняшних планов')
+    notify('Outfit updated for today’s plans')
   }
   const remove = () =>
     open({
       kind: 'confirm',
-      title: entry ? 'Удалить запись?' : 'Убрать из избранного?',
-      text: 'Вещи останутся в гардеробе.',
-      button: 'Удалить',
+      title: entry ? 'Delete entry?' : 'Remove from favorites?',
+      text: 'The items will stay in your wardrobe.',
+      button: 'Delete',
       danger: true,
       action: () => {
         patch((s) =>
@@ -242,7 +242,7 @@ export function LookDetails({ look }: { look: Look | Wear }) {
             <Collage items={pieces} small />
           </div>
         )}
-        {missing > 0 && <p className="error">Некоторых вещей уже нет в гардеробе.</p>}
+        {missing > 0 && <p className="error">Some items are no longer in your wardrobe.</p>}
         {pieces.map((i) => (
           <button
             key={i.id}
@@ -262,7 +262,7 @@ export function LookDetails({ look }: { look: Look | Wear }) {
         {entry && (
           <button className="row" onClick={() => open({ kind: 'worn', id: entry.id })}>
             <CalendarDays size={18} />
-            <span className="grow">Отметить носку</span>
+            <span className="grow">Log what I wore</span>
             <ChevronRight size={20} />
           </button>
         )}
@@ -271,12 +271,12 @@ export function LookDetails({ look }: { look: Look | Wear }) {
             className="row"
             onClick={() => {
               patch((s) => bookmark(s, pieces, look.title))
-              notify(saved ? 'Убрали из избранного' : 'В избранном')
+              notify(saved ? 'Removed from favorites' : 'In favorites')
               close()
             }}
           >
             <Heart size={18} fill={saved ? 'currentColor' : 'none'} />
-            <span className="grow">{saved ? 'Убрать из избранного' : 'В избранное'}</span>
+            <span className="grow">{saved ? 'Remove from favorites' : 'Add to favorites'}</span>
           </button>
         )}
         {!!pieces.length && !missing && (
@@ -286,9 +286,9 @@ export function LookDetails({ look }: { look: Look | Wear }) {
               if (artwork.current)
                 open({
                   kind: 'custom',
-                  title: 'Карточка образа',
+                  title: 'Outfit card',
                   body: (
-                    <Suspense fallback={<div className="drawer-body">Подготовка…</div>}>
+                    <Suspense fallback={<div className="drawer-body">Preparing…</div>}>
                       <PrintLook target={artwork.current} items={pieces} title={look.title} />
                     </Suspense>
                   ),
@@ -296,25 +296,25 @@ export function LookDetails({ look }: { look: Look | Wear }) {
             }}
           >
             <ImageDown size={19} />
-            <span className="grow">Сохранить картинкой</span>
+            <span className="grow">Save as image</span>
             <ChevronRight size={18} />
           </button>
         )}
         {pieces.length > 0 && (
           <button className="row" onClick={() => open({ kind: 'compose', initial: ids })}>
             <Plus size={19} />
-            <span className="grow">Собрать похожий</span>
+            <span className="grow">Build a similar outfit</span>
             <ChevronRight size={18} />
           </button>
         )}
         <button className="text-link mt" onClick={remove}>
           <Trash2 size={18} />
-          Удалить
+          Delete
         </button>
       </div>
       <div className="drawer-footer">
         <button className="primary" onClick={repeat}>
-          {ok ? 'Выбрать на сегодня' : 'Найти замену на сегодня'}
+          {ok ? 'Wear today' : 'Find a replacement for today'}
           <ArrowRight />
         </button>
       </div>
@@ -366,10 +366,10 @@ export function Worn({ id }: { id: string }) {
       }
     })
     go('looks')
-    notify('Дневник обновлён')
+    notify('Diary updated')
   }
   return (
-    <SheetFrame title="Удалось надеть?">
+    <SheetFrame title="Did you wear it?">
       <div className="drawer-body">
         <p className="intro">
           {displayDate(w.date)} · {w.title}
@@ -380,8 +380,13 @@ export function Worn({ id }: { id: string }) {
           </div>
         )}
         <Chips
-          label="Что надели"
-          options={{ worn: 'Да, носил', changed: 'Изменил', skipped: 'Нет', planned: 'В планах' }}
+          label="What you wore"
+          options={{
+            worn: 'Yes, I wore it',
+            changed: 'I changed it',
+            skipped: 'No',
+            planned: 'Planned',
+          }}
           value={status}
           change={(s) => {
             choose(s)
@@ -391,9 +396,9 @@ export function Worn({ id }: { id: string }) {
         />
         {changing && (
           <>
-            <h3>Что было на тебе?</h3>
+            <h3>What did you wear?</h3>
             <p className="intro">
-              Выбери свой итоговый комплект. Новая вещь заменит предыдущую из той же категории.
+              Choose your final outfit. Each new item replaces the previous one in its category.
             </p>
             <div className="mini-grid">
               {v.items.map((i) => (
@@ -407,23 +412,23 @@ export function Worn({ id }: { id: string }) {
             </div>
             {!v.items.length && (
               <button className="outline" onClick={() => go('closet')}>
-                <Plus /> Добавить вещи
+                <Plus /> Add items
               </button>
             )}
           </>
         )}
         {status !== 'planned' && (
           <>
-            <h3>{status === 'skipped' ? 'Что помешало?' : 'Как ощущения?'}</h3>
+            <h3>{status === 'skipped' ? 'What got in the way?' : 'How did you feel?'}</h3>
             <Chips
-              label="Ощущения"
+              label="How you felt"
               options={
                 {
-                  ...(status !== 'skipped' ? { good: 'Комфортно' } : {}),
-                  cold: 'Холодно',
-                  hot: 'Жарко',
-                  formal: 'Нарядно',
-                  style: 'Не мой стиль',
+                  ...(status !== 'skipped' ? { good: 'Comfortable' } : {}),
+                  cold: 'Cold',
+                  hot: 'Too hot',
+                  formal: 'Too dressy',
+                  style: 'Not my style',
                 } as Record<NonNullable<Wear['feedback']>, string>
               }
               value={feeling}
@@ -431,14 +436,16 @@ export function Worn({ id }: { id: string }) {
             />
             {thermal && (
               <>
-                <h3>Что стоит изменить?</h3>
+                <h3>What would you change?</h3>
                 <Chips
-                  label="Что стоит изменить"
-                  options={{ whole: 'Весь образ', feet: 'Обувь', upper: 'Верх и слои' }}
+                  label="What to change"
+                  options={{ whole: 'Whole outfit', feet: 'Shoes', upper: 'Tops and layers' }}
                   value={area}
                   change={setArea}
                 />
-                <p className="muted mt">Учтём в похожий день. Отметку можно изменить в дневнике.</p>
+                <p className="muted mt">
+                  We’ll remember this for similar days. You can edit your entry in the diary.
+                </p>
               </>
             )}
           </>
@@ -446,10 +453,12 @@ export function Worn({ id }: { id: string }) {
       </div>
       <div className="drawer-footer stack">
         {!valid && (
-          <small>{unchanged ? 'Выбери хотя бы одну другую вещь.' : 'Добавь основу и обувь.'}</small>
+          <small>
+            {unchanged ? 'Choose at least one different item.' : 'Add the main pieces and shoes.'}
+          </small>
         )}
         <button className="primary" disabled={!valid} onClick={submit}>
-          Сохранить <Check />
+          Save <Check />
         </button>
       </div>
     </SheetFrame>

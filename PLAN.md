@@ -1,479 +1,482 @@
-# DRESSCODE
+# Dress Code
 
-**CUT TO · Выбрать за минуту, что надеть из своего.** Сначала проверяем, надел ли человек предложенный комплект и вернулся ли за следующим. Параллельно выясняем, заплатит ли магазин за покупку, которую помог совершить сервис.
+**Choose what to wear from your own clothes in a minute.** First find out whether people wear a suggested outfit and return for another. In parallel, test whether a retailer will pay for a purchase the service helped generate.
 
-План продукта и разработки · 28 декабря 2026 · Версия 1.0
+Product and development plan · December 28, 2026 · Version 1.0
 
-![Концепт экрана «Сегодня» на компьютере и телефоне. Бордовая куртка, светлый джемпер, серые брюки и чёрные лоферы.](docs/today.png)
+> **From the office to dinner**
+>
+> It's 16°C now and will drop to 11°C this evening. Wear a light sweater, gray trousers and loafers. Bring the burgundy jacket. Take it off indoors and the outfit still works.
 
-> **В офис и на ужин**  
-> Сегодня 16°, вечером будет 11°. Надень светлый джемпер, серые брюки и лоферы. Возьми бордовую куртку. В помещении её можно снять, и комплект останется собранным.
+In this fictional example, tap **Swap item**, choose the loafers and indicate a long walk. If comfortable sneakers are available and the dress code allows them, only the shoes change. Otherwise, explain the gap immediately.
 
-Это вымышленный пример. На телефоне человек нажимает «Заменить вещь», выбирает лоферы и отмечает «Много ходить». Если у него есть удобные кеды и дресс-код позволяет, меняется только обувь. Если подходящей пары нет, он сразу об этом узнаёт.
+This document records the proposed design, experiments and acceptance criteria. See the [development log](docs/PROGRESS.md) for what has been implemented and tested.
 
-## 01. Что строим
+## 01. The product
 
-Первый пользователь часто выходит из дома в спешке, носит несколько знакомых комплектов, не хочет изучать моду и переживает, что оденется не к месту. Цель первого визита — найти хотя бы один образ, который можно надеть сегодня. Цель повторного — принять решение за минуту, даже если одна вещь в стирке.
+Our first user leaves home in a hurry, rotates a handful of familiar looks and worries about dressing for the occasion. They want to get dressed without studying fashion. A first visit should produce one outfit they could wear today. On a return visit, a decision should take a minute, even with an item in the wash.
 
-**Два клиента, разные обещания.** Человек получает работающий гардероб даже при нулевом бюджете. Магазин позже сможет представить вещь тем, кому она действительно добавляет варианты. У потребителя сайт со стилистом, у партнёра платная услуга продвижения. Самостоятельный B2B-сервис с подпиской имеет смысл, когда партнёры начнут регулярно управлять ассортиментом и продлевать кампании.
+**Two customers have different needs.** A person with no shopping budget should have a useful wardrobe. A store could eventually pay to reach someone for whom a garment creates real options. Consider a separate business subscription only when partners manage inventory regularly and renew campaigns.
 
-| Решение | Первая проверка | Во что вырастет |
-|---|---|---|
-| «Уже выхожу» | Повод, время на улице, один комплект, точечная замена | Учитывать весь день, привычки, повторные выходы и поездки |
-| «Вот мой шкаф» | Узнаваемые шаблоны реальных вещей, локальное сохранение | Пакет фото, распознавание, подтверждение, синхронизация |
-| «Мне так удобно» | Любимая посадка, тепло, ограничения и закреплённая вещь | Размер по марке и меркам, добровольная проверка по фото |
-| «Хочется свежего» | Один редакторский приём по желанию | Обновляемая подборка по сезону, месту и личному вкусу |
-| «Что докупить?» | Образец предложения на тестовом каталоге вне утреннего пути | Ассортимент по точкам, наличие, резерв, отчёт о продажах |
+| Need | First test | Later |
+| --- | --- | --- |
+| I'm heading out | Occasion, time outside, one look and a precise swap | Full days, habits, multiple outings and travel |
+| Here's my wardrobe | Familiar templates and local storage | Photo batches, recognition, review and sync |
+| This feels right | Fit, warmth, restrictions and pins | Brand sizing, measurements and optional photo assistance |
+| Something fresh | One optional styling tip | Updates for season, place and taste |
+| What should I buy? | A sample catalog outside the morning routine | Branch inventory, reservations and sales reports |
 
-**Рабочие допущения.** DRESSCODE — название из папки проекта. Русский интерфейс, взрослые участники, Баку и AZN для примеров, один район для первого коммерческого теста. Страна запуска, бренд, товарный знак, команда, договоры и бюджет пока не определены. До публичного запуска проверить название и домен, язык аудитории, применимые требования к данным, рекламе и размещению сервиса. В репозитории при планировании не было приложения, пользовательских метрик или каталога.
+**Working assumptions.** Dress Code is a working name. This edition uses an English interface, adult participants, Baku and AZN examples and one district for the first commercial test. The launch market, brand, trademark, team, contracts and budget remain open. Review the name, domain, audience language and local data, advertising and hosting requirements before public launch. At planning time the repository had no application, user metrics or catalog.
 
-**Принцип тона.** Пользователь определяет, как хочет выглядеть. Можно выбрать «сдержанно», «заметно», «расслабленно», «наряднее» и менять выбор хоть каждый день. Исключаем оценку тела, угадывание ориентации и обещания романтического успеха. Любимые новогодние носки можно закрепить. Сервис предложит остальной комплект спокойнее, чтобы узор был осознанным акцентом.
+**Tone.** People can choose understated, bold, relaxed or dressy and change their minds daily. Avoid body judgments, guesses about orientation and promises of romantic success. Someone can pin favorite holiday socks and keep the rest of the look quiet so the pattern stands out.
 
-## 02. Что выдержало спор
+## 02. Why start with a smaller pilot?
 
-Три агента независимо защищали запуск всей цепочки, остановку разработки и сокращённый пилот. Во втором раунде каждый получил аргументы двух остальных. Победил **сокращённый пилот**. Именно он позволяет наблюдать самостоятельный выбор утром без предварительной интеграции с магазином. Полный запуск ждёт данных, которые ещё никто не предоставил.
+Three agents independently argued for full launch, stopping development and a smaller pilot. Each reviewed the other two cases in a second round. The smaller pilot won because it tests unaided morning decisions before a store integration. A full launch depends on data that no partner has supplied.
 
-### Вердикт по существенным рискам
+### Risks and decisions
 
-| Приоритет | Что может сломаться | Основание | Действие |
-|---|---|---|---|
-| P0 | Пользователь заполнит шкаф и больше не придёт | [Acloset](https://www.acloset.app/) уже предлагает распознавание одежды, погоду и планы. [Whering](https://whering.co.uk/) предлагает ежедневные образы. Наших данных об удержании нет | Замерить повторное использование и носку против привычного способа |
-| P0 для рекламы | Человек зря поедет в торговый центр | В [спецификации локальных остатков](https://support.google.com/merchants/answer/14819809?hl=en) связаны товар, точка и наличие. Соглашения с магазином пока нет | Получить данные конкретного варианта и срок их действия. Подтверждение резерва показывать отдельно |
-| P0 для оценки дохода | Партнёр заплатит за покупку, которая и так произошла | Промокод фиксирует связь с кампанией. Для оценки прироста нужно знать, что произошло бы без показа | Заранее определить контроль и способ независимого учёта продаж |
-| P1 | Четыре сочетания быстро закончатся | Два верха × два низа × одна пара обуви дают максимум четыре базы | Разрешить добавлять вещи в любой момент. Записывать количество допустимых вариантов |
-| P1 | Неверная оценка размера испортит доверие | [3DLOOK](https://3dlook.ai/mobile-tailor/) использует два заданных ракурса. [BodyM](https://registry.opendata.aws/bodym/) содержит силуэты спереди и сбоку и известные параметры | Начать с размера любимой вещи. Испытать управляемую съёмку на реальных примерках |
-| P1 | Скрытая реклама вытеснит полезный совет | В исходной идее платит продавец, а утром нужно использовать своё. Влияние на доверие пока гипотеза | Разделить выдачи технически. Проверять отказ от сервиса после открытия магазина |
+| Priority | Risk | Evidence or uncertainty | Response |
+| --- | --- | --- | --- |
+| P0 | People fill a wardrobe once and leave | [Acloset](https://www.acloset.app/) covers recognition, weather and plans. [Whering](https://whering.co.uk/) offers daily outfits. We lack retention data. | Compare repeat use and wear with the usual routine. |
+| P0 for ads | A wasted trip to a mall | The [local inventory specification](https://support.google.com/merchants/answer/14819809?hl=en) connects items, stores and stock. No store agreement exists. | Require variant-level data and expiry. Show reservation confirmation separately. |
+| P0 for revenue | The retailer pays for an inevitable purchase | A code links a sale to a campaign. Incrementality requires a comparison without exposure. | Agree on a control and independent sales measurement first. |
+| P1 | Four combinations quickly run out | Two tops × two bottoms × one pair of shoes yield at most four bases. | Allow additions anytime and count feasible choices. |
+| P1 | Sizing errors undermine trust | [3DLOOK](https://3dlook.ai/mobile-tailor/) uses two prescribed views. [BodyM](https://registry.opendata.aws/bodym/) pairs front and side silhouettes with measurements. | Start with a favorite garment's size. Validate guided capture in real fittings. |
+| P1 | Hidden ads displace useful advice | Stores would pay, while users want to wear their own clothes. Trust effects remain uncertain. | Separate rankings in code. Measure abandonment after opening shopping. |
 
-### Какие аргументы проиграли
+### Alternatives considered
 
-- **«Раз продукты похожи, закрываем идею».** Страницы конкурентов подтверждают пересечение возможностей. По ним нельзя сравнить скорость первого результата у нашей аудитории. Нужен наблюдаемый тест.
-- **«Проверим всё одним запуском».** Если человек уйдёт при просьбе сфотографировать тело, мы ничего не узнаем о качестве утреннего подбора. Разнести эксперименты.
-- **«Пусть стилист всё сделает руками».** Стилист может подготовить правила и проверить сочетания. Если он сам заполняет шкаф за человека, теряется ключевой замер усилий.
-- **«Много кликов докажет ценность для магазина».** Даже покупка по коду не отвечает на вопрос о приросте. Согласовать способ измерения до выставления счёта за результат.
-- **«Раз есть открытая спецификация, остатки уже доступны».** Спецификация описывает формат. Нужна выгрузка самого партнёра с правом использовать данные и изображения.
+- **Stop because competitors overlap.** Feature lists cannot tell us how quickly our audience reaches a result. Observe the task.
+- **Test everything at once.** Losing someone at a body-photo request tells us little about outfit quality. Separate the experiments.
+- **Ask a stylist to do the work.** A stylist can prepare rules and evaluate looks. Having them fill a wardrobe would conceal the user's effort.
+- **Use clicks to prove store value.** Even a coded purchase leaves incremental lift unknown. Agree on measurement before billing.
+- **Treat an open specification as an inventory feed.** A partner must supply the data and grant rights to use it and the images.
 
-**Остаётся неизвестным**, насколько людям быстрее и приятнее собираться, хватает ли маленького шкафа, как часто уместна покупка и сколько за неё заплатят. [Indyx](https://www.myindyx.com/) показывает ещё одну модель с персональными стилистами. Это запасная гипотеза для отдельного теста, если реклама не окупится. Маркетинговые заявления сервисов не принимались за независимые измерения спроса.
+Speed, enjoyment, small-wardrobe coverage, purchase frequency and willingness to pay remain unknown. [Indyx](https://www.myindyx.com/) illustrates a personal stylist model worth testing separately if ads fail. Service marketing is weak evidence of demand.
 
-## 03. Пилот и критерии решения
+## 03. Pilot and decision criteria
 
-Все числа далее — стартовые договорённости для испытания. Их нужно зафиксировать до набора и пересмотреть после первой когорты. Это не результаты исследований, гарантии или нормы индустрии.
+These figures are proposed trial thresholds. Agree on them before recruitment and revisit them after the first cohort. No study results or industry benchmarks are implied.
 
-### До пилота
+### Before recruitment
 
-1. Провести 8–10 коротких интервью со взрослыми, которые хотя бы дважды за неделю затруднялись с выбором. Включить людей с разными бюджетами, силуэтами, требованиями к закрытости, мобильностью и дресс-кодом. Спросить о последнем конкретном утре, времени, смене обуви, забытых вещах и причине отказа от прошлых приложений.
-2. Провести пять отдельных сессий с прототипом на телефоне. Задание без подсказок — собрать свой комплект, убрать недоступный низ, вернуться после закрытия вкладки. Если менее четырёх из пяти справились, исправить главный сбой и повторить.
-3. Подготовить тестовый набор вещей и три сценария прогноза. Показать участнику, что сохраняется, как выйти и стереть данные. Отдельно спросить разрешение на исследовательские события. Сохранить возможность пользоваться сервисом без участия в исследовании.
-4. Параллельно провести пять бесед с локальными магазинами. Получить пример выгрузки, реальную частоту обновления, правила резерва и возврата, способ сверки продаж и готовность оплатить конкретный пилот. Устный интерес записывать отдельно от согласованных денег.
+1. Interview 8–10 adults who struggled with outfit choices at least twice in a week. Include different budgets, silhouettes, coverage needs, mobility and dress codes. Ask about a specific morning, timing, shoe changes, forgotten items and abandoned apps.
+2. Run five separate phone prototype sessions. Without hints, build a personal outfit, remove an unavailable bottom and return after closing the tab. If fewer than four succeed, fix the main obstacle and repeat.
+3. Prepare a test wardrobe and three forecast scenarios. Show what persists, how to leave and how to erase data. Ask separately for research event consent. Keep ordinary use available to nonparticipants.
+4. Interview five local stores in parallel. Request a sample export, actual update frequency, reservation and return rules, sales reconciliation and a concrete willingness to fund a pilot. Record verbal interest separately from agreed money.
 
-### Наблюдение за 30 участниками
+### Observe 30 participants
 
-Три обычных утра до старта используются для личной базы сравнения. Затем идут 14 дней с прототипом. Включаем в знаменатель всех 30 согласившихся начать, в том числе бросивших заполнение. Отдельно публикуем число приглашений, отказов и пропусков. Оплата участия, если есть, не зависит от числа принятых образов.
+Collect three ordinary baseline mornings, then run the prototype for 14 days. Keep all 30 starters in the denominator, including onboarding dropouts. Report invitations, refusals and gaps separately. Any compensation must be independent of accepted outfits.
 
-| Когда | Что делает участник | Что фиксируем |
-|---|---|---|
-| До запуска | Засекает время от начала выбора до решения, отмечает повод и уверенность от 1 до 5 | Личная медиана для сходных дней. Время на переодевание исключаем одинаково в обоих режимах |
-| День 1 | Сам добавляет несколько вещей и принимает или отклоняет первый образ | Время заполнения, пропущенные шаги, первая причина отказа |
-| Дни 2–7 | Пользуется по желанию. Может добавить вещи, заменить одну, отметить стирку | Время до выбора, число возможных комплектов, добровольные возвраты |
-| Дни 8–14 | Возвращается без ежедневных напоминаний | Подтверждённые дни, изменения относительно базы, пропуски |
-| После | Отмечает, что надел на самом деле, и разбирает последний отказ | Различаем «не было выбора», «не мой стиль», «погода», «долго» и «забыл отметить» |
+| When | Participant action | Record |
+| --- | --- | --- |
+| Baseline | Time the choice, note the occasion and rate confidence from 1 to 5 | Personal median for comparable days. Exclude changing clothes in both conditions. |
+| Day 1 | Add a few items independently and accept or reject the first look | Setup time, skipped steps and first reason for rejection |
+| Days 2–7 | Use freely, add clothes, swap or mark laundry | Decision time, feasible combinations and voluntary returns |
+| Days 8–14 | Return without daily reminders | Confirmed days, differences from baseline and gaps |
+| Follow-up | Record actual wear and discuss the last rejection | No choice, wrong style, weather, too slow or forgot to record |
 
-**«Надену»** означает намерение. **«Да, носил»** подтверждает факт со слов участника на следующем открытии или в дневнике. «Изменил» сохраняет фактический набор отдельно. Для основной метрики нужна носка финального предложенного комплекта после согласованных замен. Самостоятельно доработанные варианты считать второй метрикой. Один человек даёт максимум один положительный день по местной дате.
+**I'll wear this** expresses intention. Confirm actual wear at the next open or in the diary. Record independent modifications separately. The primary measure counts the final proposed look after agreed swaps. Modified outfits are secondary. Count at most one positive day per person per local date.
 
-### Правило продолжения
+### Decide whether to continue
 
-- **Расширять гардероб и подключать фото**, если минимум 10 из 30 подтвердили комплект в три разных дня, включая хотя бы один день второй недели, медиана личных медиан повторного выбора не выше 60 секунд и большинство участников с парными замерами выбирает быстрее обычного. Для сравнения нужно минимум 15 участников с сопоставимыми днями. Показывать также время первого заполнения, долю незавершённых утр и 90-й процентиль.
-- **Остановить расширение**, если таких повторных пользователей 4 или меньше. Изучить недостающие вещи и качество измерений. Если большинству отказавшихся подбор вообще не мог выдать два допустимых варианта, сначала перепроверить доступность выбора.
-- **Иначе** изменить одну причину отказа и повторить с новой когортой. Например, разрешить начинать с любимой пары обуви. При слабом покрытии данными не объявлять успех.
-- **Магазины оценивать отдельно.** Нет партнёра с проверяемыми остатками, условиями оплаты и сверкой — оставляем демонстрацию на вымышленных данных. Успех гардероба сам по себе не оправдывает расходы на рекламный кабинет.
+- **Expand the wardrobe and add photography** if at least 10 of 30 confirm a suggested look on three distinct days including one in week two, the median of individual repeat-choice medians is at most 60 seconds and a majority with paired measurements decide faster than usual. Require at least 15 people with comparable days. Also report setup time, incomplete mornings and the 90th percentile.
+- **Pause expansion** at four or fewer repeat users. Investigate missing clothes and measurement quality. If most who declined had fewer than two viable options, check choice coverage first.
+- **Otherwise**, change one source of rejection and repeat with a fresh cohort. Try starting with favorite shoes. Insufficient coverage cannot support a success claim.
+- **Evaluate stores separately.** Without verifiable stock, payment terms and reconciliation, keep fictional examples. Wardrobe success alone cannot justify a paid campaign console.
 
-У небольшой когорты и сравнения «до и после» есть ограничения. Новизна, погода и сам дневник могут менять поведение. Перед масштабированием повторить на другой группе с чередованием обычных утр и утр с сервисом.
+Novelty, weather and keeping a diary could change behavior in this small before-and-after study. Before scaling, repeat with another group alternating ordinary and assisted mornings.
 
-## 04. Путь от первого визита до выхода из дома
+## 04. From first visit to leaving home
 
-### Первый визит
+### First visit
 
-На первом экране сразу виден собранный комплект с пометкой «Пример». Рядом короткое обещание «Собери образ из того, что у тебя есть», основное действие «Выбрать свои вещи» и ссылка «Посмотреть пример». Пример живёт отдельно и никогда не попадает в личный шкаф. До результата не нужны аккаунт, фотография человека, анкета, геопозиция или согласие на уведомления.
+Show a finished outfit labeled **Example**, a short invitation to use existing clothes, **Choose my items** and a way to view the example. Keep examples separate from personal data. Before a result, require no account, personal photo, questionnaire, location or notification consent.
 
-1. **Выбрать основу.** «С чего начнём?» Человек отмечает похожие на свои вещи на визуальной полке. Для каждого предмета доступны цвет и короткое имя. Категории — верх, низ, цельный комплект, обувь, дополнительный слой, верхняя одежда, аксессуары. Можно начать с платья и одной пары обуви, с костюма или с комплекта из отдельных вещей.
-2. **Добавить разнообразие.** После первой полной базы кнопка «Собрать образ» уже работает. Предложить ещё один верх, низ и обувь. Счётчик сообщает «Сейчас можно собрать 2 варианта» только после проверки совместимости. Количество не ограничиваем пятью вещами. При нескольких похожих вещах предлагаем прозвища, например «Серая рубашка с карманом».
-3. **Задать условия.** Город один раз через поиск или вручную выбрать «тепло / прохладно / холодно» и «сухо / дождь». Сохранение города можно отключить. При повторном входе применяются последние явно выбранные настройки, они видны над результатом.
-4. **Получить ответ.** Сразу показать вещи и краткую причину. Кнопка «Надену» записывает намерение. После выбора доступны «Сохранить образ», «Изменить» и предложение синхронизации, когда аккаунты будут готовы.
-5. **Вернуться.** При повторном визите сервис открывает «Сегодня». Вчерашний вопрос «Удалось надеть?» можно пропустить. Если местные данные очищены, не заявлять, что вещи восстановлены. Предложить войти, импортировать сохранённую копию или начать заново.
+1. **Choose a base.** Present a visual shelf with colors and short names. Cover tops, bottoms, one-pieces, footwear, mid-layers, outerwear and accessories. Start with a dress and shoes, a suit or separates.
+2. **Add variety.** Enable **Build an outfit** as soon as one complete base exists. Suggest another top, bottom and pair of shoes. Count alternatives after checking compatibility. Avoid a five-item cap. Suggest nicknames like “Gray shirt with pocket” for similar items.
+3. **Set conditions.** Search once for a city or choose warm, cool or cold and dry or rainy. Allow users to forget the city. On return, show the last explicit settings above the result.
+4. **Get an answer.** Show the clothes and a brief reason immediately. Record intent with **I'll wear this**. Offer saving, editing and optional sync after the decision.
+5. **Return.** Open Today and allow skipping yesterday's wear question. If local data disappeared, offer sign-in, backup import or a fresh start. Claim recovery only after it succeeds.
 
-### Два вопроса утром
+### Two morning questions
 
-| Вопрос | Быстрые ответы | Что меняется |
-|---|---|---|
-| Куда сегодня? | Офис, прогулка, свидание, встреча, занятие, торжество, свой вариант | Уместность, формальность, требования к обуви. Можно добавить второе событие |
-| Сколько будешь на улице? | До 15 минут, до часа, дольше. Внутри доступны «Много пешком» и время возвращения | Окно погоды, слой, защита от осадков, удобство обуви |
+| Question | Quick answers | Effect |
+| --- | --- | --- |
+| Where are you going? | Office, walk, date, meeting, class, celebration or custom. Allow a second event. | Appropriateness, formality and footwear |
+| How long outside? | Up to 15 minutes, up to an hour or longer. Add a long walk and return time. | Forecast window, layers, rain protection and shoe comfort |
 
-Если всё привычно, достаточно «Как обычно». Оба вопроса умещаются на одном экране. На повторном визите показываем последний контекст в редактируемой строке, без обязательного мастера. Сведения о вчерашнем свидании не переносим в постоянное расписание без действия человека.
+Fit both questions on one screen. Offer the usual settings and an editable summary on return. A date yesterday should never become a recurring event without permission.
 
-**Свободное описание** появится после проверки кнопок. Фразу «С утра на работу, вечером в бар, буду пешком, хочу в этих джинсах» преобразовать в видимые поля. При неоднозначности уточнить только то, что меняет решение. Если модель недоступна, сохранить заполненные поля и открыть привычные кнопки.
+After testing buttons, translate a description such as “Work in the morning, bar tonight, walking, want these jeans” into visible fields. Clarify only ambiguities that affect the decision. Preserve fields and return to the controls if parsing fails.
 
-### Карта экранов
+### Screen map
 
-| Экран | Главная операция | Пустое состояние или сбой |
-|---|---|---|
-| Сегодня | Выбрать комплект и изменить контекст | Показывать конкретный следующий шаг, например «Добавь обувь» |
-| Заменить | Выбрать предмет и увидеть только подходящие замены | Предложить снять добровольное ограничение или оставить исходное. Жёсткие запреты не ослаблять |
-| Гардероб | Найти, добавить, исправить, отправить в стирку, архивировать | Снять фильтр, вернуть вещь, добавить вручную |
-| Карточка вещи | Переименовать, задать доступность и посадку, увидеть сочетания | При удалении пояснить последствия для сохранённых образов |
-| Добавление по фото | Камера, галерея, очередь и подтверждение результатов | Удачные кадры сохраняются при сбое остальных. Ручной ввод доступен всегда |
-| Образы | Избранное и история по датам | Для неполного сохранённого образа предложить замену удалённого предмета |
-| Профиль | Комфорт, размеры, город, доступ к данным, синхронизация | Гостю показать «Только на этом устройстве» и экспорт |
-| Чем дополнить | Задать бюджет и проверить новую вещь со своим шкафом | При нуле вариантов скрыть платные предложения, объяснить фильтры |
-| Для магазина | Загрузка остатков, ошибки, кампании и итог | До подключения реального партнёра доступен только учебный пример оператору |
+| Screen | Main task | Empty or error state |
+| --- | --- | --- |
+| Today | Choose an outfit or change context | Give a concrete next step like adding shoes. |
+| Swap | Show compatible substitutes | Offer to remove a voluntary preference or retain the original. Preserve hard constraints. |
+| Wardrobe | Find, add, edit, wash or archive | Clear filters, return an item or add manually. |
+| Item | Rename, set availability and fit, explore combinations | Explain deletion effects on saved outfits. |
+| Photo import | Camera, library, queue and confirmation | Preserve successful frames and offer manual entry. |
+| Outfits | Favorites and dated history | Offer replacements for deleted pieces. |
+| Profile | Comfort, sizes, city, data and sync | Tell guests data stays on this device and offer export. |
+| What’s missing? | Set a budget and test a new garment | Hide paid offers when nothing matches. Explain filters. |
+| Store tools | Inventory, errors, campaigns and reporting | Restrict to operator training examples before partner onboarding. |
 
-### Правила замены
+### Swap rules
 
-- Нажатие на вещь или «Заменить вещь» открывает список. Показываем, что останется на месте. Выбранная замена проходит ту же проверку погоды и повода.
-- «Закрепить» сохраняет любимую вещь при пересборке. Если закреплённые кеды промокают, а впереди дождь, спросить, можно ли заменить их. Не менять закрепление молча.
-- «В стирке» исключает вещь до ручного возврата. Сразу показать «Отменить». «Не сегодня» действует только до конца местного дня. «Не моё» меняет предпочтение после подтверждения.
-- Если локальной замены нет, предложить «Разрешить поменять ещё одну вещь» и назвать её. До подтверждения старый комплект остаётся видимым.
-- «Потеплее», «Проще», «Смелее» доступны как вторичные действия. Следующий вариант показывать только при реальном отличии. Декоративная смена порядка предметов новым образом не считается.
+- Tap a garment or **Swap item**. Show what stays fixed and check replacements against the same occasion and weather.
+- Keep pins across rebuilds. Ask before replacing pinned sneakers that leak in rain.
+- Laundry lasts until manual return. Offer immediate undo. Skipping today expires at local midnight. Only a confirmed dislike changes preferences.
+- If a single swap cannot work, name a second item and ask to change it. Keep the original visible until approval.
+- Offer warmer, simpler or bolder alternatives. Only meaningful differences qualify. Reordering a collage leaves the outfit unchanged.
 
-## 05. Дизайн и адаптивность
+## 05. Design and responsive behavior
 
-**Характер продукта — разворот журнала о моде, которым удобно пользоваться одной рукой.** В центре конкретная одежда. Снимки помогают увидеть фактуру и сочетание цветов. Большой заголовок называет повод. Короткое объяснение снимает сомнение перед выходом.
+Aim for a fashion spread usable with one hand. Let clothes show texture and color. Name the occasion in a large headline and explain the choice briefly. The [desktop](docs/screens/web.png) and [mobile](docs/screens/mobile.png) screens illustrate the direction. Use separate accessible controls, live temperatures and real counts. Keep the explanation below the mobile collage and provide direct wardrobe access without a sidebar.
 
-Концепт в начале плана задаёт направление для экрана «Сегодня». Это растровый эскиз. В продукте текст, навигация, кнопки и каждая вещь должны быть отдельными доступными элементами. Нарисованные 16° и счётчик 01 / 03 заменяются данными. На телефоне вернуть объяснение под комплектом, даже если в эскизе для него мало места. Предусмотреть вариант без бокового меню с прямым доступом к шкафу.
+### Visual system
 
-### Визуальная система
+| Role | Proposal | Check |
+| --- | --- | --- |
+| Paper and text | Background `#F8F6F0`, primary `#181614`, secondary `#625C56` | Estimated contrast 16.7 and 6.1 to 1 |
+| Action | Burgundy `#832337` with paper-colored text | About 8.6 to 1. Preserve photo colors. |
+| States | Confirmation `#14604A`, error icon and text, outer focus ring | Distinguishable without color. Focus visible over photos. |
+| Headline | Prata with Georgia fallback, 40–56 px mobile and 64–96 px wide | Verify license, glyphs, currency and wrapping. |
+| Interface | Manrope with system sans fallback, body 16–18 px, captions at least 14 px | Test real long names and localized characters. |
+| Rhythm | 4, 8, 12, 16, 24, 32, 48 and 64 px spacing, fine dividers, 0–6 px radii | Avoid boxing every item. |
+| Motion | Swap over 160–220 ms while other items stay still | Switch immediately with reduced motion. |
 
-| Роль | Предложение | Проверка |
-|---|---|---|
-| Бумага и текст | Фон `#F8F6F0`, основной текст `#181614`, вторичный `#625C56` | Расчётный контраст на фоне 16,7 и 6,1 к 1 |
-| Действие | Бордовый `#832337` и светлая надпись цвета бумаги | Контраст около 8,6 к 1. Цвет не перекрашивает фотографии |
-| Состояния | Подтверждение `#14604A`, ошибка с текстом и знаком, фокус с внешним контуром | Отличимы без восприятия цвета. Фокус не теряется на фото |
-| Заголовок | Кандидат Prata, запасной Georgia. 40–56 px на телефоне, 64–96 px на широком экране | До поставки проверить лицензию, кириллицу, «ё», «й», знаки валют и переносы |
-| Интерфейс | Кандидат Manrope, запасной системный гротеск. Основной текст 16–18 px, подписи от 14 px | Набирать реальные длинные названия, проверить русский и при локализации азербайджанский |
-| Ритм | Шаги 4, 8, 12, 16, 24, 32, 48 и 64 px. Тонкие разделители. Скругление 0–6 px | Не обводить каждый предмет отдельной карточкой |
-| Движение | Замена за 160–220 мс, остальные вещи остаются на местах | При сокращении движения в системе переключать сразу |
+Reserve serif type for short headlines. Use sans serif for prices, temperature, time and errors. A short burgundy line introduces the explanation. Omit blank chat fields, gradients, AI sparkles, trend tickers, public scores and discount banners.
 
-Шрифт с засечками использовать для коротких заголовков. Цены, температура, время и ошибки читаются гротеском. На главной убрать чат с пустым полем, градиенты, блёстки «AI», бегущую ленту трендов, зрительские оценки и скидочные баннеры. Фирменная деталь — короткая бордовая черта перед объяснением. В центре внимания остаются ткань, крой и цвет.
+### Images
 
-### Как собирать изображения
+1. Prepare 24–36 original or licensed pieces spanning casual, formal, modest and layered looks. Use consistent light, clean edges, transparent backgrounds and simple names. Label approximations clearly.
+2. Save a personal cutout and thumbnail. Preserve colors and prints. Avoid invented logos, cuts or hidden parts. Offer recropping or a template if masking fails.
+3. Arrange separates diagonally, shoes near the base and jackets partly open over inner layers. Reserve a tall region for a dress. Test overlap for recognition and avoid conflicting tap targets.
+4. Below the collage, list names and individual swap actions. Relative scale is illustrative and cannot simulate exact fit.
+5. Review studio, home and mixed template photos. Improve extraction and composition under indoor light before adding effects.
 
-1. Для тестовой полки подготовить 24–36 собственных или лицензированных предметов. Охватить повседневные, нарядные, закрытые и многослойные варианты. У всех изображений одинаковый свет, чистая кромка, прозрачный фон и понятное имя. Для выбора шаблона есть честная пометка «Похожая вещь».
-2. Для личных вещей хранить вырезанный предмет и миниатюру. Сохранить исходные цвет и принт. Не дорисовывать логотипы, новый фасон или скрытые части вещи. При плохой маске дать поправить рамку либо выбрать шаблон.
-3. Использовать композиции по составу. Верх и низ располагаются по диагонали, обувь у основания, куртка частично открывает внутренний слой. Для платья выделить одну высокую область. Предельное перекрытие тестировать по узнаваемости. Целевые области нажатия у пересекающихся предметов не должны конфликтовать.
-4. Под коллажем доступен текстовый состав с названиями и кнопкой замены каждого предмета. Пропорции коллажа условные, он не имитирует точную посадку на теле.
-5. До утверждения дизайна прогнать три набора фото — студийные, обычные домашние и смешанные с шаблонами. Если при комнатном освещении результат выглядит неряшливо, улучшать вырезание и композицию до добавления эффектов.
+### Layouts
 
-### Поведение на разных экранах
+| Width | Layout | Controls |
+| --- | --- | --- |
+| 320–479 px | Single stack on four columns with 16 px margins. Weather, occasion, collage, reason and action. | Thumb-friendly actions, bottom swap sheet, safe areas and keyboard clearance |
+| 480–767 px | Centered column up to 560 px, compact at low heights | Place actions together when possible, otherwise stack. |
+| 768–1023 px | Eight columns, side-by-side outfit and reason in landscape. Check portrait space. | Side panel when space permits. Full touch support. |
+| 1024–1439 px | Twelve columns, about seven for the photo and five for the decision, shared header | Top navigation, keyboard and right swap panel with original visible |
+| 1440 px and up | Cap content near 1440 px with generous side margins | Keep line and button widths readable. |
 
-| Ширина | Раскладка | Управление |
-|---|---|---|
-| 320–479 px | Одна колонка, поля 16 px, четыре колонки сетки. Погода, повод, коллаж, причина, действие | Кнопки в зоне большого пальца, нижняя панель замены, учесть безопасные отступы и клавиатуру |
-| 480–767 px | Центрированная колонка до 560 px, компактнее для низких экранов | Действия рядом при достаточной ширине, иначе друг под другом |
-| 768–1023 px | Восемь колонок. В ландшафте комплект и объяснение рядом, в портрете проверять доступную ширину | Боковая панель замены при достаточном месте, полный сценарий касанием |
-| 1024–1439 px | Двенадцать колонок, примерно 7 под фото и 5 под решение, общая линия шапки | Верхняя навигация, клавиатура, замена справа с видимым исходным комплектом |
-| От 1440 px | Ограничить ширину содержимого примерно 1440 px. Сохранить воздух по краям | Не растягивать строки и кнопки на весь монитор |
+Check reading, focus, dialogs, gallery and deletion at 320, 375, 390, 768, 1024, 1440 and 1920 px, short landscape, 200% text and 400% page zoom. Allow vertical scroll without shrinking text. Aim for 44 × 44 CSS px targets or larger. Include labels, alternatives to dragging, Escape, focus return and spoken swap results. Follow [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/), [320 CSS px reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) and [text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html).
 
-**Проверка качества.** На 320, 375, 390, 768, 1024, 1440 и 1920 px, в низком ландшафте, при увеличении текста на 200% и масштабировании страницы до 400% проверить чтение, фокус, диалоги, галерею и удаление. На низком экране разрешён вертикальный скролл. Не уменьшать текст ради первого экрана. Цель по активным зонам 44 × 44 CSS px или больше. Нужны подписи, управление без перетаскивания, закрытие по Escape, возврат фокуса и озвучивание результата замены. Ориентир [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/), включая [перестроение при 320 CSS px](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) и [контраст текста](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html).
+### Design handoff
 
-### Передача в разработку
+Check Figma libraries against code first. Prepare editable layers, color and spacing variables, text styles and components for items, compositions, daily context, swaps, buttons, messages and partner offers. Define default, focus, pressed, loading, disabled and error states where applicable. Prototype first use, repeat choice and recognition correction.
 
-В следующей фазе собрать редактируемые слои и компоненты по процессу Figma. Сначала проверить доступные библиотеки и соответствие коду. Для нового набора определить переменные цветов и отступов, стили текста и компоненты «Предмет», «Композиция», «Контекст дня», «Замена», «Кнопка», «Сообщение», «Предложение партнёра». Для каждого описать состояния по умолчанию, фокус, нажатие, загрузку, недоступность и ошибку, где применимо. Собрать три сквозных пути — первый образ, повторный выбор, исправление распознавания.
+Compare screenshots with designs, inspect loaded fonts, clipping and layer structure, and walk through on a real phone. Keep the reference bitmap out of the interactive interface.
 
-Приёмка включает сравнение скриншотов с макетом, проверку фактически загруженных шрифтов и обрезки текста, просмотр дерева слоёв и прохождение на реальном телефоне. Визуальный ориентир из PNG не должен становиться фоном рабочего интерфейса.
+## 06. Outfit selection
 
-## 06. Как работает подбор
+Begin with deterministic rules that work offline and explain decisions. Vision helps enter garments. A language model might later interpret descriptions. Both can make mistakes, so constrain decisions to confirmed items and verifiable conditions.
 
-Сначала построить воспроизводимый алгоритм на правилах. Он работает без сетевой модели и объясняет конкретный выбор. Зрение помогает занести вещь, языковая модель позже разбирает свободное описание. Обе могут ошибиться, поэтому решение ограничено подтверждённым гардеробом и проверяемыми условиями.
+### Garment information
 
-### Сведения о вещи
+| Group | Fields | Confirmation |
+| --- | --- | --- |
+| Identity | Owner, unique ID, name, category, layer, main color and status | Person or chosen template |
+| Comfort | Warmth 0–4, wind and rain resistance, walking comfort | Ask the person. Preserve unknowns. |
+| Appearance | Secondary color, pattern, volume, length, formality and style | Editable suggestions |
+| Fit | Loose, fitted or tight, discomfort areas and preferred fit | Person only. Get fabric from a label or manual entry. |
+| Availability | Available, laundry, set aside until a date, archived or deleted | Explicit action, date and undo |
+| Provenance | Template, photo or manual entry, model version, field confidence and corrections | Retain origin and prioritize manual edits. |
 
-| Группа | Поля | Кто подтверждает |
-|---|---|---|
-| Основа | Владелец, уникальный ID, имя, категория, слой, основной цвет, состояние | Человек или выбранный шаблон |
-| Комфорт | Теплота по шкале 0–4, защита от ветра и дождя, удобство ходьбы | Человек. Для неизвестного свойства хранить «не знаю» |
-| Вид | Дополнительный цвет, рисунок, объём, длина, степень формальности, стили | Подсказка при вводе, доступная правка |
-| Посадка | Свободно / по фигуре / тесно, где неудобно, любимая посадка | Только человек. Материал по этикетке или ручному вводу |
-| Доступность | Доступна, в стирке, отложена до даты, в архиве, удалена | Явное действие, дата и возможность отмены |
-| Происхождение | Шаблон, фото или ручной ввод, версия модели, уверенность по полям, исправления | Система хранит происхождение, ручная правка приоритетна |
+### Weather and context
 
-### Погода и обстоятельства
+For the city, use hourly apparent temperature, precipitation and wind from departure to return in local time. Check both windows on a two-outing day. Explain the main factor, such as rain on the way home. Short walks from a car can make indoor overheating more relevant. Keep “I usually run cold” separate from “warmer today.”
 
-Для заданного города взять почасовые температуру по ощущениям, осадки и ветер от выхода до возвращения в местном часовом поясе. Для двух выходов смотреть оба окна. Показывать главную причину, например «На обратном пути ожидается дождь». При коротком переходе от машины до помещения учитывать риск перегреться внутри. Сохранять индивидуальную поправку «мне обычно холодно» и разовый ответ «сегодня потеплее» отдельно.
+Consider [Open-Meteo forecast fields](https://open-meteo.com/en/docs) with fixed fixtures for tests. Check attribution and limits and choose [commercial access](https://open-meteo.com/en/pricing) or another suitable provider for paid use. Cache by city and time window for a proposed 30 minutes. On failure, display forecast age. After two hours without refresh, request manual conditions and avoid confident weather claims.
 
-Как рабочий вариант использовать [поля прогноза Open-Meteo](https://open-meteo.com/en/docs). Для тестов брать фиксированные данные. Для коммерческого использования выбрать подходящий [платный доступ](https://open-meteo.com/en/pricing) либо источник с подходящими условиями. Проверить атрибуцию и лимиты перед подключением. Кэшировать по городу и часовому окну, предлагаемый срок 30 минут. При сбое показывать возраст последнего прогноза. Через 2 часа без обновления запросить ручную поправку и убрать уверенные утверждения о погоде.
+Start with apparent temperatures below 5°C, 5–12°C, 13–19°C, 20–26°C and 27°C or above. Allow neighboring choices near boundaries and tune from feedback. A long walk at 13–19°C suggests a base and removable layer. For prolonged rain, exclude known leaky shoes and ask about unknown protection. Explain the limits of ordinary comfort advice for extreme conditions or specialist equipment.
 
-Для проверки правил завести условные диапазоны ощущаемой температуры ниже 5°, 5–12°, 13–19°, 20–26°, от 27°. На границах допускать соседние варианты, корректировать по отзывам. Пример для 13–19° с долгой прогулкой — базовый верх и съёмный слой. Для дождя и долгого пути исключать заведомо промокающую обувь, при неизвестной защите запрашивать подтверждение. Эти ориентиры служат подбору комфорта. Для экстремальной погоды и специальной экипировки сервис должен сообщить о пределах рекомендации.
+### Version 1 algorithm
 
-### Алгоритм версии 1
+1. Snapshot the wardrobe, context and rule versions. Remove other owners' items, unavailable pieces, exclusions and unconfirmed drafts. Check pin conflicts separately.
+2. Form a top and bottom or a one-piece base. Add shoes and required layers according to context and personal rules. Add accessories last.
+3. Enforce prohibitions, mandatory dress code, coverage, availability, layer compatibility and consequential weather constraints. Ask about critical unknowns. Every selected ID must exist.
+4. Score feasible looks with initial weights of 30 for comfort and weather, 25 for appropriateness, 20 for preferences, 15 for color and proportions and 10 for variety. Normalize each feature to 0–1. Drop missing soft features and redistribute weights. Advertising bids have no role.
+5. In bolder mode, allocate up to five variety points to a suitable editorial tip. In ordinary mode it gets zero. A negative rating lowers the specific combination while keeping its individual pieces eligible.
+6. Use stable tie-breaking. Show one outfit and up to two materially different alternatives. Hide the counter for a single result. If empty, explain the most useful change, such as the lack of available rain shoes.
+7. Give two verified reasons. “Dark trousers and loafers suit the meeting. You'll want the jacket this evening.” Recheck the result before saving intent if the wardrobe changed.
 
-1. Снять снимок текущего шкафа, контекста и версий правил. Убрать чужие, недоступные, исключённые и неподтверждённые вещи. Отдельно проверить конфликт закрепления.
-2. Собрать основы «верх + низ» или «цельная вещь». Добавить обувь и необходимые слои. Обязательные элементы задаются контекстом и личными правилами. Аксессуары подключать последними.
-3. Проверить жёсткие условия — явные запреты, обязательный дресс-код, требуемая закрытость, доступность, совместимость слоёв и существенные погодные ограничения. Неизвестное критичное свойство требует уточнения. Не допускать генерации отсутствующих ID.
-4. Оценить оставшиеся варианты. Начальные доли в баллах — комфорт и погода 30, уместность 25, личные предпочтения 20, цвет и пропорции 15, разнообразие 10. Каждый признак нормирован от 0 до 1. Если информации нет, убрать соответствующий мягкий признак и пересчитать доли остальных. Рекламных ставок здесь нет.
-5. При выборе «Смелее» отдать до пяти баллов из разнообразия подходящему редакторскому приёму. В обычном режиме вклад тренда равен нулю. Негативный отзыв о конкретном сочетании снижает его место, не блокируя каждый предмет по отдельности.
-6. Отсортировать, при равенстве использовать стабильный порядок. Показать первый образ и до двух альтернатив при наличии содержательных различий. Если остался один, убрать счётчик. Если ни одного, объяснить наиболее полезное одно изменение, например «Нет доступной обуви для дождя».
-7. Объяснение собрать из двух проверенных причин. «Тёмные брюки и лоферы подходят для встречи. Куртка пригодится вечером». При обновлении шкафа перепроверить результат перед «Надену».
+**Worked score.** Ratings of 0.9, 1, 0.8, 0.8 and 0.5 yield 27 + 25 + 16 + 12 + 5 = 85 out of 100. Putting the shoes in laundry disqualifies the look regardless of score. Keep scores for debugging. Users need explanations and quick swaps.
 
-**Проверить на числах.** Для оценок 0,9 / 1 / 0,8 / 0,8 / 0,5 итог равен 27 + 25 + 16 + 12 + 5 = 85 из 100. Если туфли отправлены в стирку, комплект исключается независимо от балла. Эти баллы нужны для отладки. Пользователю важнее понять причину и быстро заменить вещь.
+Compare with exhaustive enumeration for small wardrobes. For large ones, shortlist compatible bases and expand with layers and shoes under a candidate cap. Compare quality on identical fixtures. If capped search finds nothing, retry a broader search before declaring a gap. Test 5, 30, 150 and 500 items.
 
-Для небольшого шкафа сравнивать с полным перебором. Для большого — сначала отбирать лучшие совместимые основы, затем расширять по слоям и обуви с ограничением числа кандидатов. Сравнивать качество на одинаковых тестовых шкафах. Если ограничение поиска вернуло пустой список, повторить расширенный поиск до объявления нехватки вещей. Тестировать 5, 30, 150 и 500 предметов.
+### Learn personal taste
 
-### Как учиться на личном вкусе
+- Prioritize explicit preferences over inferred behavior. Let people inspect and reset pins, never-wear choices, fabric limits and fit restrictions.
+- Ask whether cold affected feet, top layers or the whole outfit. Favor warmer options in similar conditions without making one rating permanent.
+- Adjust formality for a particular occasion after “too dressy.” Dirty clothes carry no taste signal. A skipped question has no negative weight.
+- Compare personalized and baseline rankings on future dates. Require improved wear without extra complaints or subgroup regressions before adopting a learned model.
 
-- Явные предпочтения сильнее наблюдаемых. Закрепление, «никогда не ношу», ограничение по ткани или фасону можно просмотреть и сбросить.
-- После «было холодно» уточнить, относилось ли это к ногам, верхнему слою или всему образу. В похожих условиях поднять оценку более тёплых вариантов. Единичная оценка не меняет профиль навсегда.
-- При «слишком нарядно» менять формальность в этом контексте. Отказ «грязное» не учит модель вкусу. Пропуск вопроса не считается отрицательной оценкой.
-- После накопления истории сравнить персонализированный порядок с базовым на последующих датах. До внедрения обучаемой модели требовать улучшения носки без роста жалоб и провалов по отдельным группам.
+## 07. Garment photos, measurements and sizing
 
-## 07. Фото одежды, фигура и размер
+### Capture a wardrobe
 
-### Сканирование шкафа
+Start with one garment per frame against a plain background. Show one example, allow repeated shots and display the full queue. Treat camera and library equally. Offer files and manual entry when permission is denied.
 
-**Первый рабочий вариант** поддерживает серию снимков по одной вещи. Человек держит телефон над вещью на нейтральном фоне, нажимает несколько раз и видит всю очередь. В начале достаточно показать пример кадра. Камера и галерея равноправны. Отказ в доступе к камере оставляет загрузку файла и ручной ввод.
+1. Check format, size, orientation, blur and subject visibility. Give useful advice such as “Lay the whole garment flat so both sleeves show.” Offer local cropping for faces or private surroundings before transmission.
+2. Extract a mask, thumbnail, likely category, colors and visible attributes. Validate output against a schema. A blue denim jacket may be recognizable while fabric composition, exact size and waterproofing remain unknown.
+3. Compare against the owner's existing pieces. Ask whether a similar blue jacket is the same item. Allow identical shirts with separate availability.
+4. Present a draft grid. Permit batch confirmation of confident results. For uncertain ones, ask only about disputed fields and keep drafts out of recommendations.
+5. Retry failed frames individually and preserve progress when leaving. Cancellation and deletion override late model results. Earlier predictions cannot overwrite newer manual edits.
 
-1. Проверить формат, размер, ориентацию, размытость и наличие предмета. Для неподходящего кадра показать «Разложи вещь целиком, сейчас не видно рукавов». Если есть лицо или личная обстановка, предложить локальную обрезку перед отправкой.
-2. Получить отдельную маску, миниатюру, предполагаемую категорию, цвета и видимые признаки. Проверять ответ по схеме. Например, модель может предложить «синяя джинсовая куртка». Состав ткани, точный размер и непромокаемость остаются неизвестными.
-3. Сравнить с уже загруженными вещами этого пользователя. «Похоже на твою синюю куртку. Это та же вещь?» Разрешить сохранить две одинаковые футболки с разной доступностью.
-4. Показывать сетку черновиков. Уверенные результаты можно выделить вместе и подтвердить одной кнопкой. Для сомнительных спросить только спорное поле. Не помещать сомнительную вещь в рекомендацию автоматически.
-5. Повторять только неудачные кадры. Сохранять прогресс при уходе со страницы. Отмена и удаление имеют приоритет над поздним ответом модели. После ручной правки старый ответ не затирает новое значение.
+**Next stage.** Support a photo of an outfit or small group. Offer separate boxes with discard, split and merge actions. Measure misses, extras and correction minutes. For heavily overlapping clothes in a closet, ask for smaller groups instead of promising a complete inventory.
 
-**Следующий уровень** — одно фото целого образа или нескольких вещей. Вернуть отдельные рамки и предложить убрать лишнее, разделить или объединить фрагменты. Замерять пропуски, лишние предметы и минуты исправлений. Кадр закрытого шкафа с перекрывающимися вещами не даёт достоверной полной описи. Предлагать повторную съёмку небольшими группами.
+**Vision study.** Collect at least 200 consented photos across categories, backgrounds, lighting and cameras. Separate owners between tuning and independent evaluation. Report category sample sizes, precision, recall, correction rate, edge quality, latency and cost per confirmed item. Initially require at least 95% correct categories among confident results covering at least half of frames for bulk confirmation. Route rare or weak categories to review. The practical test is adding ten items faster than manual entry with comparable mistakes.
 
-**Проверка зрения.** До включения собрать с разрешения владельцев набор минимум из 200 тестовых кадров разных категорий, фонов, освещения и камер. Разнести владельцев между настройкой и независимой проверкой. Для каждой категории показывать объём выборки, точность и полноту, долю исправлений, качество краёв, задержку и стоимость одной подтверждённой вещи. Стартовая цель для массового подтверждения — не менее 95% верных категорий среди уверенных ответов при покрытии хотя бы половины кадров. Редкие и слабые категории отправлять на проверку. Главный тест — добавить десять вещей быстрее ручного ввода с сопоставимым числом ошибок.
+### Optional sizing
 
-### Профиль и добровольный подбор размера
+| Goal | Minimum input | Response |
+| --- | --- | --- |
+| Wear existing clothes | Comfort and availability | Familiar items without requiring measurements |
+| Find a cut | Length, ease, usual pressure points and a favorite example | Explained cut options |
+| Check a product | A successful size, brand, size system, relevant measurements and that model's chart | One or two sizes to try with uncertainty disclosed |
+| Speed up measuring | Separate consent, prescribed views and height for scale if needed | Editable, removable draft measurements |
 
-| Что хочет человек | Минимальный ввод | Что возвращаем |
-|---|---|---|
-| Одеться из своего | Комфорт и доступность | Подходящие знакомые вещи, без требования мерок |
-| Найти подходящий крой | Длина, желаемая свобода, где обычно жмёт, любимый образец | Понятные варианты кроя и причина |
-| Проверить товар | Размер удачной вещи, марка, размерная система, нужные мерки и таблица конкретной модели | Один или два размера для примерки с указанием неопределённости |
-| Ускорить снятие мерок | Отдельное согласие, заданные ракурсы, рост как масштаб при необходимости | Черновые мерки с возможностью поправки и удаления |
+Allow manual height with units. Request weight only if a validated method requires it. Adult confirmation suffices for the pilot. Avoid assigning style by age or inferring height, weight or age from an ordinary selfie. Explain any new field and retain a manual path.
 
-Рост можно ввести вручную с указанием единиц. Вес предлагать только при проверенной необходимости конкретного метода. Возраст в годах не использовать для назначения стиля. Для взрослого пилота достаточно подтверждения участия совершеннолетнего. Не пытаться угадывать рост, вес и возраст по обычному селфи. При изменении требований к методу объяснить, зачем нужно каждое новое поле, и сохранить ручную ветку.
+**Measurement experiment.** Test separately after the wardrobe launch. Guide clothed front and side capture with distance, camera position, face concealment and deletion options. Check tilt, framing and silhouette visibility. Suggest tape measurement when uncertain. Separate body and garment dimensions and account for ease and stretch. Require charts when moving between brands.
 
-**Эксперимент с телом.** Выделить отдельный сценарий после запуска гардероба. Провести съёмку в одежде спереди и сбоку с подсказками по дистанции и положению камеры, возможностью скрыть лицо и удалить кадры. Проверить наклон, обрезку и видимость силуэта. При сомнительной оценке предложить мерку сантиметровой лентой. Измерения тела и мерки самого изделия хранить раздельно, учитывать прибавку на свободу и эластичность. Не переносить один размер между марками без таблицы.
+For the same products, compare usual size, manual measurements and photo estimates in real fittings. Record absolute measurement error against controls, first-size success, photo refusals, fit returns and differences by category, device and participant characteristics. Withhold automation where data are sparse or simple methods perform as well. Avoid centimeter accuracy claims without validation.
 
-На примерках сравнить три пути для одинаковых моделей — привычный размер, ручные мерки, оценка по фото. Собирать абсолютное отклонение измерений от контрольных, частоту удачного первого размера, отказы от съёмки, возвраты из-за посадки и разброс по категориям, устройствам и параметрам пользователей. Не включать автоматическое предложение там, где оно не улучшает выбор относительно простого способа или данных мало. Точность в сантиметрах без этой проверки не обещать.
+## 08. Keeping style suggestions current
 
-## 08. Как обновлять стиль
+Represent a trend as a technique someone can recreate from existing clothes. A neutral base with one saturated accent is a teaching example whose local relevance still needs checking.
 
-Тренд описывается как приём, который можно повторить из своих вещей. Например, «Один насыщенный цвет» подбирает нейтральную основу и один яркий предмет. Пример учебный, его актуальность для конкретного города ещё предстоит проверить.
+1. **Monday review.** Compare local stylist observations, permitted collections and search interest. [Google Trends](https://support.google.com/trends/answer/4365533?hl=en) samples searches. Interest alone cannot establish wear or sales.
+2. **Document each tip.** Record source, date, city or region, season, compatible items, contexts, exclusions, display period and author. Keep advertisers out of trend selection.
+3. **Preview.** Test small and large wardrobes, different silhouettes and coverage preferences. Require no purchase and reject tips that only change a caption.
+4. **Offer a choice.** Explain a bolder option briefly, permit return to the original and allow hiding one tip or all updates.
+5. **Review in two weeks.** Compare actual wear, refusals and returns to the classic option on comparable exposures. Expire rules automatically after a period such as 28 days pending review. Preserve saved looks.
 
-1. **По понедельникам** редактор сверяет локальные наблюдения стилиста, доступные с разрешения подборки и поисковый интерес. [Google Trends](https://support.google.com/trends/answer/4365533?hl=en) основан на выборке запросов. Высокий интерес сам по себе не доказывает носку или продажи.
-2. **На каждый приём** записывает источник, дату, город или регион, сезон, совместимые предметы, контексты, исключения, срок показа и автора. Рекламный отдел не назначает товар трендом.
-3. **Перед показом** прогоняет правило на маленьких и больших шкафах. Проверяет, что оно работает с разными силуэтами, допускает закрытые образы и не требует покупки. Исключает случаи, где меняется только подпись.
-4. **В продукте** предлагает «Попробовать смелее» с коротким пояснением и возвратом к исходному варианту. Можно скрыть приём или отключить новинки целиком.
-5. **Через две недели** сравнивает фактическую носку, отказы и возврат к классическому варианту на сопоставимых показах. По окончании срока, например 28 дней, правило автоматически выключается до пересмотра. Сохранённые образы остаются у владельцев.
+With sufficient data, suggest combinations to editors using aggregated voluntary feedback. Limit contributions from individuals and small groups. Base styling remains available without current rules.
 
-При достаточном объёме данных разрешить системе предлагать редактору сочетания из агрегированных добровольных отзывов. Ограничивать вклад одного пользователя и малых групп. Без актуальных правил работает базовый стилист.
+## 09. Local stores and revenue
 
-## 09. Местные магазины и деньги
+### A useful reason to shop
 
-### Полезная причина открыть магазин
+Let the user open **What’s missing?** or start from an item. Ask for district, budget, radius, optional size and nearby or online preference. Allow a metro area without precise coordinates. Request location only after an explicit action. District-level data cannot support a walking distance.
 
-Человек спрашивает «Чем дополнить?» или выбирает свою вещь и нажимает «Что к ней подойдёт?». Указывает район, бюджет, доступный радиус, размер при желании и предпочтение «рядом / онлайн». Для «рядом» можно выбрать район метро без точных координат. Геопозиция запрашивается только отдельным действием. Если известен лишь район, не показывать выдуманное расстояние пешком.
+**Count useful additions.** With two suitable shirts, one pair of trousers and loafers, another compatible pair of trousers creates two new bases. If one shirt conflicts with the dress code, show only one.
 
-**Показать разницу в гардеробе.** Пусть сейчас есть две подходящие рубашки, одни брюки и лоферы. Ещё одни совместимые брюки дадут две новые базы. Если с одной рубашкой они не подходят по дресс-коду, остаётся одна. Показать реальные варианты, а не математический максимум.
+- Compute feasible personal outfits for the selected occasions. Freeze wardrobe and rule versions.
+- Add one virtual candidate and recompute only its combinations. Group near-identical results by core items, color and purpose. Accessory changes add no count.
+- Remove close duplicates of existing options. Show up to three examples and explain pairings. For bounded search, say “Found two combinations” without implying exhaustive coverage.
+- Suppress even paid slots for zero benefit, excess price, hidden categories or expired stock. Show an existing equivalent first.
 
-- Рассчитать допустимые образы из своего для выбранных случаев. Зафиксировать версию шкафа и правил.
-- Добавить один кандидат виртуально. Пересчитать только варианты с новым предметом. Группировать почти одинаковые варианты по основным вещам, цвету и назначению. Замена аксессуара не увеличивает счётчик.
-- Убрать близкие дубликаты уже доступных образов. Показать до трёх наглядных примеров и объяснить, с какой одеждой это носить. Если поиск был ограничен, написать «Нашли 2 сочетания», избегать обещаний полного охвата.
-- При нулевой полезности, превышении бюджета, скрытой категории или просроченном остатке исключить слот, даже если он оплачен. Если в шкафу уже есть подходящий аналог, первым показать его.
+A fictional training card in a separate advertising area might read as follows.
 
-**Учебная карточка** с вымышленными данными и отдельной зоной рекламы
+> **Ad · Example Store**
+>
+> Dark straight-leg trousers · 89 AZN
+>
+> Pair with your ivory and blue shirts. View two combinations.
+>
+> Central branch · EU 48 · Updated 12 minutes ago
+>
+> Check with store · Hide offer
 
-> **Реклама · Магазин «Пример»**  
-> Прямые тёмные брюки · 89 AZN  
-> Подойдут к молочной и голубой рубашкам. Посмотреть 2 сочетания.  
-> Филиал «Центр» · размер 48 EU · обновлено 12 минут назад.  
-> Проверить у магазина · Скрыть предложение
+Explain placement and permit disabling ads. Limit the pilot to one paid offer per shopping session. Advertisers receive aggregates without photos, measurements, wardrobe lists or precise location. Reserve every daily styling slot for personal recommendations.
 
-Пользователь видит причину показа и может полностью выключить рекламу. Для пилота максимум одно платное предложение за сессию магазина. Рекламодатель получает агрегированные результаты без фото, мерок, списка вещей и точной геопозиции. В основном подборе подсистеме рекламы не передаётся управление ни одним местом.
+### Data agreement and daily operations
 
-### Договор данных и ежедневная работа
+| Topic | Required data or action | On invalid data |
+| --- | --- | --- |
+| Branch | Partner, branch code, address, coordinates, hours, time zone and contact | Hide routes and unsupported proximity. |
+| Variant | Model and variant IDs, category, color, size and system, chart and photo rights | Report row errors. Avoid fit promises without charts. |
+| Price and stock | Branch, variant, price, currency, stock, observation and expiry | Exclude expired, negative, conflicting or unknown quantities from paid results. |
+| Fulfillment | View, ask the seller or confirm a numbered reservation and expiry | Distinguish reported stock from a confirmed hold. |
+| Campaign | Dates, cap, fee, disclosure, cancellation and refund policies, eligible branches | Stop on budget exhaustion, errors or revoked access. |
 
-| Что согласовать | Обязательные поля или действие | Если данные испорчены |
-|---|---|---|
-| Филиал | Партнёр, код точки, адрес, координаты, часы, часовой пояс, контакт | Скрыть маршрут и недостоверную близость |
-| Вариант | ID модели и варианта, категория, цвет, размер и система, таблица мерок, права на фото | Поместить строку в отчёт об ошибках. Без таблицы не обещать подходящий размер |
-| Цена и остаток | Код точки, ID варианта, цена, валюта, наличие, время наблюдения, срок актуальности | Просроченное, отрицательное, конфликтующее или неизвестное наличие исключить из платной выдачи |
-| Способ получения | Просмотр, запрос продавцу, подтверждённый резерв с номером и сроком | Всегда различать «по данным магазина» и «отложено для вас» |
-| Кампания | Период, лимит, оплата, маркировка, политика отмен и возвратов, допустимые точки | Останавливать показы при достижении лимита, ошибках или отзыве доступа |
+Start with an agreed CSV for one branch. Validate full files before atomic replacement and remove absent rows. Deltas affect listed rows only. Retain the previous snapshot until expiry if a file fails. Reject older updates over newer ones. Propose a maximum age of 60 minutes nearby or a stricter store limit. With daily exports, offer to contact the seller without promising current availability. Recheck before reservations.
 
-Начать с согласованного CSV одного филиала. Различать полную выгрузку и изменения. Полный файл проверять до атомарной замены, отсутствующие позиции снимать. Дельта меняет только перечисленные строки. При ошибке файла сохранять прежний снимок до его срока годности. Более старое обновление не затирает новое. Для пилота рядом предложить максимальный возраст 60 минут с более строгим ограничением магазина при наличии. Если выгрузка раз в сутки, использовать запрос продавцу без обещания, что вещь есть сейчас. Повторно проверять перед переходом к резерву.
+An operator should reconcile the catalog and report manually at first. Consider a partner console after a second paid campaign and repeatable work. Roles include organization owner, branch operator and analyst. Provide upload history, row errors, card previews, budget, pause, report export and change records. Isolate organizations.
 
-Сначала оператор вручную согласует каталог и отчёт. Партнёрский кабинет добавлять после второй оплаченной кампании и появления повторяемых операций. Роли — владелец организации, оператор филиала, аналитик. Нужны история загрузок, список ошибок по строкам, предпросмотр карточки, бюджет, пауза, выгрузка отчёта, запись изменений. Партнёры видят только свою организацию.
+### Test promotional value
 
-### Как проверить ценность продвижения
+1. Obtain sample stock, spot-check sizes on site and agree on a pilot fee, duration, return window and confirmed event definition. Exclude unverified stock from charges.
+2. With consent and independent sales matching, randomize eligible users by stable assignment. A sees ordinary service without a paid slot. B sees a labeled product. C sees that product with wardrobe combinations. Keep price and terms equal. B versus A tests placement. C versus B tests personalization.
+3. Include every assigned participant, even without clicks. Prespecify one primary metric, acceptable error, minimum useful effect and sample size from partner baseline conversion. The first 30 wardrobe users cannot establish lift.
+4. If only promo codes exist, count attributed orders after cancellations and returns. The unexposed control is unobservable. Report “Sales lift was not measured.” Consider randomly alternating comparable periods or branches with aggregate checkout data later.
+5. Compare costs, stock complaints, ad hides, repeat wear and renewal interest. Stop for systematic stock inaccuracies, data exposure or budget violations.
 
-1. Получить образец остатков, сверить несколько размеров на месте, договориться о стоимости небольшого пилота, продолжительности, окне возвратов и том, что является подтверждённым событием. Не брать оплату за неподтверждённое наличие.
-2. Если есть независимый способ сопоставить продажи с группами при согласии участников, случайно разделить подходящих пользователей по стабильному признаку эксперимента. Группа A видит обычный сервис без платного показа, B — маркированный товар, C — тот же товар с сочетаниями из шкафа. Цена и условия одинаковы. Результат B против A оценивает влияние размещения, C против B — добавку персонализации.
-3. Для оценки учитывать всех распределённых участников, включая тех, кто не перешёл по ссылке. Заранее выбрать одну основную метрику, допустимую ошибку, минимальный полезный эффект и размер выборки по базовой конверсии партнёра. Не делать выводов о приросте по 30 пользователям первого теста.
-4. Если доступен только промокод, считать атрибутированные заказы после отмен и возвратов. Контроль без промокода при таком учёте не наблюдается. В отчёте прямо писать «Прирост продаж не измерен». Для будущего теста рассмотреть случайное чередование сравнимых периодов или точек с общей статистикой кассы.
-5. Сверять издержки, жалобы на наличие, скрытия рекламы, повторные носки и желание партнёра продлить договор. Остановить кампанию при систематически ложных остатках, утечке данных или нарушении бюджета.
+### Economics and sensitivity
 
-### Экономика без выдуманного прогноза
+Start with a fixed pilot price and report. After reliable reconciliation, test payment for a collected reservation or a share of a paid order after the return window. Combining fee models requires a separate agreement.
 
-Для первого договора проще предложить фиксированную цену пилота и отчёт. После появления надёжной сверки можно испытать оплату за полученный резерв или долю от оплаченной покупки после окна возврата. Не суммировать модели оплаты без отдельного соглашения.
+| Measure | Formula |
+| --- | --- |
+| Commission revenue | Net paid orders × average discounted basket × commission rate |
+| Variable costs | Recognition and retries + photo storage and delivery + weather + order handling and support |
+| Campaign contribution | Contract revenue less variable costs and manual support |
+| Partner benefit | Incremental gross profit after returns less service fees and internal expenses |
+| Project break-even | Total contribution covers development, acquisition, editorial work, infrastructure and other fixed costs. |
 
-| Расчёт | Формула |
-|---|---|
-| Выручка при комиссии | Чистые оплаченные заказы × средний чек после скидок × ставка |
-| Переменные затраты | Распознавание и повторы + хранение и выдача фото + погода + обработка заказов и поддержка |
-| Вклад кампании | Доход по договору минус переменные затраты и ручное сопровождение |
-| Польза партнёру | Дополнительная валовая прибыль после возвратов минус плата за сервис и собственные расходы |
-| Окупаемость проекта | Суммарный вклад покрывает разработку, привлечение, редактуру, постоянную инфраструктуру и остальные постоянные расходы |
+**Illustrative AZN sensitivity.** Of 1,000 shop visitors, 5% buy and 20% of orders are fully refunded. With a 100 AZN basket and 8% commission, 40 orders yield 320 AZN. Variable costs of 220 AZN leave 100 AZN before fixed costs. At 2.5% conversion and the same total costs, revenue falls to 160 AZN and the loss is 60 AZN. Covering 220 AZN requires at least 28 net orders at 8 AZN each. All assumptions are hypothetical.
 
-**Проверка чувствительности в AZN.** Если 1 000 человек открыли магазин, 5% купили, 20% заказов вернули полностью, средний чек 100, комиссия 8%, остаётся 40 заказов и 320 AZN выручки. При условных переменных расходах 220 AZN вклад составит 100 AZN до постоянных затрат. При конверсии 2,5% и тех же общих расходах останется 160 AZN выручки и убыток 60 AZN. Для покрытия 220 AZN нужны минимум 28 чистых заказов по 8 AZN. Все ставки и расходы в примере условны.
+Include costs of people who never shop. Compare monthly costs per active user, confirmed item and day with a worn look. If placements are rare and commissions fall short, independently test a trip-planning subscription or paid stylist consultation. Preserve the core morning experience.
 
-В полном расчёте учесть расходы на всех пользователей шкафа, включая тех, кто никогда не открывает магазин. Ежемесячно сравнивать затраты на одного активного человека, одну подтверждённую вещь и один день с надетым комплектом. Если показы редки и комиссия не покрывает обслуживание, отдельно проверить подписку на планирование поездок или платную консультацию стилиста. Основной утренний сценарий оставить доступным.
+## 10. Technical plan
 
-## 10. Технический план
+### Build in stages
 
-### Порядок усложнения
+**Standalone prototype.** Use responsive React and TypeScript, IndexedDB for the local wardrobe, a test catalog, pure rule functions and a replaceable weather adapter. Consider installation after testing repeat visits. Share the initial client across devices. A voluntary diary or separate de-identified pilot events are enough for research.
 
-**Самостоятельный прототип.** Адаптивное веб-приложение на TypeScript и React. Локальный гардероб в IndexedDB, тестовый каталог, правила как чистые функции, прогноз через заменяемый адаптер. Можно подготовить устанавливаемую версию после проверки повторных визитов. Не начинать с двух отдельных мобильных клиентов. Для задач исследования достаточно добровольного дневника или отдельного сбора обезличенных событий пилота.
+**Synchronized version.** The original proposal for an empty repository considered Next.js, PostgreSQL, private object storage and one queued background worker. Keep wardrobe, context, selection, photos and partners as modules of one application. Split services only after measuring load. Choose compatible supported versions, lock dependencies and document local setup. The current implementation uses Vite and Fastify. See [operations](docs/OPERATION.md) for actual runtime details.
 
-**Синхронизируемая версия.** Рабочий выбор — Next.js, PostgreSQL, приватное объектное хранилище и один фоновый обработчик с очередью задач. Единое приложение с модулями гардероба, контекста, подбора, фотографий и партнёров. Отдельные сервисы выделять только после измерения нагрузки. Перед началом выбрать совместимые поддерживаемые версии, закрепить зависимости и задокументировать локальный запуск. Это проектное решение для пустого репозитория.
+**Data flow.** The browser collects context. The app fetches a city forecast, reads available items owned by the user and applies rules. The client draws a composition by ID. Storage and a worker handle photo import. Existing clothes remain usable if recognition or the commercial catalog fails. Explicit shop requests can use compatibility results while raw wardrobe data stays in the personal module.
 
-**Путь данных.** Браузер собирает контекст. Приложение получает прогноз по городу, запрашивает доступные вещи владельца и вызывает модуль правил. Клиент рисует композицию по ID. Хранилище и обработчик участвуют в добавлении фото. Сбой распознавания или коммерческого каталога не блокирует выбор уже известных вещей. Магазин по отдельному запросу получает результат проверки совместимости, сырые данные шкафа остаются в личном модуле.
+### Core entities
 
-### Основные сущности
+| Entity | Store | Invariant |
+| --- | --- | --- |
+| User, Profile, Consent | Language, optional city, comfort, consent version and withdrawal | Separate permission for body and clothing images. |
+| Garment, Asset, RecognitionJob | Owner, version, attributes, status, object reference and attempts | Drafts stay outside confirmed wardrobes. |
+| DayContext, Forecast | Local date, outings, occasion, city and forecast time | Keep no precise movement history. |
+| Outfit, OutfitItem | Wardrobe and rule versions, contents, reason and source | One owner per personal outfit. |
+| Decision, Wear, Feedback | Intent, actual items, day and swap reason | Repeated events preserve counts. |
+| TrendRule | Expiry, region, rule, sources and review status | Expired rules cannot affect new recommendations. |
+| Organization, Store, Variant, Stock | Partner, branch, model, variant, price and expiry | One current stock row per partner, branch and variant. |
+| Campaign, Exposure, Conversion | Limits, experiment, event, amount and refund | Duplicate orders cannot trigger repeat payment. |
 
-| Сущность | Что хранить | Инвариант |
-|---|---|---|
-| User, Profile, Consent | Язык, город по желанию, комфорт, версия разрешения и отзыв | Фото тела отделены от согласия на обработку одежды |
-| Garment, Asset, RecognitionJob | Владелец, версия, признаки, статус, ссылка на объект, попытки | Черновик не попадает в подтверждённый шкаф |
-| DayContext, Forecast | Локальная дата, окна выхода, повод, город, время прогноза | Не хранить журнал точных перемещений |
-| Outfit, OutfitItem | Версии шкафа и правил, состав, причина, источник | В собственном комплекте только вещи одного владельца |
-| Decision, Wear, Feedback | Намерение, фактический состав, день, причина замены | Повторная отправка одного события не увеличивает счётчики |
-| TrendRule | Срок, регион, правило, источники, статус проверки | Истёкшее правило не влияет на новые рекомендации |
-| Organization, Store, Variant, Stock | Партнёр, точка, модель, вариант, цена, срок | Уникальный текущий остаток на пару «филиал + вариант» внутри партнёра |
-| Campaign, Exposure, Conversion | Лимиты, эксперимент, событие, сумма, возврат | Повторное сообщение заказа не приводит к повторной оплате |
+### Proposed integration contracts
 
-### Контракты, которые нужно зафиксировать до интеграции
+These endpoints describe proposed operation semantics. Consult the implementation for the live API. Define schemas, size limits, clear error codes, retry eligibility and a request ID. Derive ownership from the session. Local versions can implement the same operations without a separate server.
 
-| Запрос | Вход и ответ | Повтор и ошибка |
-|---|---|---|
-| `POST /v1/garments` | Клиентский ID, категория, признаки → вещь и версия | Повтор с тем же ключом возвращает тот же результат |
-| `PATCH /v1/garments/{id}` | Версия, частичные изменения → новая версия | При конфликте показать актуальные данные и предложить повторить изменение |
-| `POST /v1/imports` | Подтверждённые файлы → ID отдельных задач | Проверять лимиты до обработки. Отмена по одному кадру |
-| `GET /v1/imports/{id}` | Состояние, черновики и коды причин | Доступ только владельцу, поддержать повтор неудачных |
-| `POST /v1/outfits` | Дата, контекст, закрепления, исключения → варианты, причины, версия или пробелы | Пустой допустимый набор — штатный ответ |
-| `POST /v1/outfits/{id}/swap` | Слот, запреты, закрепления → допустимые замены | При изменении шкафа заново проверять затронутые вещи |
-| `POST /v1/wears` | ID решения, дата, подтверждение, реальный состав → запись дневника | Учитывать исправления, отмену, часовой пояс и повтор |
-| `POST /v1/shop/matches` | Бюджет, район, фильтры → подходящие варианты и маркировка | Нет актуальных данных — пустой результат |
-| `POST /v1/partner/inventory` | Файл и тип обновления → отчёт по строкам | Проверять организацию, версии и повтор файла |
-| `DELETE /v1/me` | Подтверждённый запрос → статус удаления | Закрыть чтение сразу, отслеживать очистку копий и производных |
+| Request | Input and response | Retry and error behavior |
+| --- | --- | --- |
+| `POST /v1/garments` | Client ID, category and attributes → item and version | Same key returns the same result. |
+| `PATCH /v1/garments/{id}` | Version and partial changes → new version | Show current data on conflict and offer retry. |
+| `POST /v1/imports` | Approved files → individual job IDs | Validate limits first. Allow cancellation per frame. |
+| `GET /v1/imports/{id}` | Status, drafts and reason codes | Owner access only. Retry failed frames. |
+| `POST /v1/outfits` | Date, context, pins and exclusions → options, reasons, version or gaps | An empty feasible set is a normal response. |
+| `POST /v1/outfits/{id}/swap` | Slot, restrictions and pins → valid swaps | Recheck affected items if the wardrobe changed. |
+| `POST /v1/wears` | Decision ID, date, confirmation and actual items → diary entry | Handle corrections, undo, time zones and duplicates. |
+| `POST /v1/shop/matches` | Budget, district and filters → eligible variants and labels | Return an empty list without fresh data. |
+| `POST /v1/partner/inventory` | File and update type → row report | Check organization, versions and repeat files. |
+| `DELETE /v1/me` | Confirmed request → deletion status | Revoke read access immediately. Track copies and derivatives. |
 
-Для каждого контракта определить схему, ограничения размера, понятный код ошибки, признак возможности повтора и идентификатор обращения. Владелец определяется из сессии. На локальном этапе тот же смысл операций реализуется без отдельного сервера.
+### Sync, failure and cost controls
 
-### Синхронизация, сбои и стоимость
+- Show local wardrobe size before registration. After sign-in, offer merging, duplicate review or keeping local data separate. Resume poor-network imports at the last confirmation. Remove originals only after verifying transfer or by explicit choice.
+- Version records across devices. Deletion wins over stale offline edits. Clear private caches and thumbnails on shared-device sign-out. Never transfer a local wardrobe automatically to the next account.
+- Keep the latest dated outfit accessible offline. Offer manual weather and templates when providers fail. Disable ads when inventory expires.
+- Run recognition on addition or explicit retry. Bound duplicate file costs, retries, daily quotas and queue spending. Preserve manual input at limits.
+- Provide independent switches for clothing photos, experimental measurements, editorial rules and commercial offers. Revert to previous rules without losing wardrobe data.
 
-- Перед регистрацией показать объём локального шкафа. После входа предложить объединить данные, просмотреть совпадения или оставить локальные отдельно. При плохой сети импорт продолжать с последней подтверждённой записи. Оригинал удалять только после проверки переноса или явного выбора владельца.
-- Для двух устройств применять версию записи. Удаление имеет приоритет над старой офлайн-правкой. При выходе на общем устройстве очищать личный кэш и приватные миниатюры. Не передавать локальный шкаф следующему аккаунту автоматически.
-- Сохранять последний доступный комплект для офлайн-просмотра с датой. При недоступном прогнозе принимать ручные условия. При недоступной модели использовать шаблоны. При устаревших остатках отключать рекламу.
-- Распознавать вещь при добавлении или явном повторе. Повтор одного файла внутри аккаунта не должен бесконечно расходовать бюджет. Ограничить попытки, дневные квоты и стоимость очереди. При достижении лимита сохранять ручной ввод.
-- Независимые переключатели для фото одежды, экспериментальных мерок, редакторских правил и коммерческих предложений. При откате возвращать предыдущую версию правил без потери данных шкафа.
+## 11. Privacy and control
 
-## 11. Приватность и контроль данных
+Treat clothing, home and body photos and related parameters as personal data. These retention periods are design targets. Before launch in a chosen jurisdiction, review processing grounds, consent, ad labeling, processor contracts, cross-border transfers, storage and image rights. Avoid claims of compliance with any specific law while jurisdiction remains open.
 
-Считать фотографии одежды, дома, тела и связанные с ними параметры личными данными по внутренним правилам проекта. Предлагаемые сроки ниже — цели проектирования. Перед запуском в выбранной стране проверить основания обработки, требования к согласию и маркировке рекламы, договоры с обработчиками, трансграничную передачу, хранение и права на изображения. Пока юрисдикция не определена, не заявлять о соответствии конкретному закону.
+| Data | Proposed handling | Verify before real use |
+| --- | --- | --- |
+| Guest templates | Device only until clearing or explicit transfer | Explain browser data loss, export and deletion. |
+| Clothing photo | Delete original after processing, with a 24-hour failure ceiling. Retain the confirmed cutout. | Inspect derivatives for private backgrounds and geotags. |
+| Body photos | Disabled by default. Obtain separate permission and delete immediately after calculation. | Require providers to support agreed deletion. |
+| Measurements | Store separately at the owner's discretion. | Owner or requested sizing module only. Allow independent deletion. |
+| Weather and stores | City or district. Precise coordinates for current request only. | Exclude coordinates from events, logs and route histories. |
+| Pilot analytics | Random participant ID. Raw events up to 30 days after review. | Separate contacts, aggregate and delete on schedule. |
+| Account deletion | Block access immediately. Target 24 hours to clear live copies and 30 days for backup rotation. | Check objects, thumbnails, jobs, caches, processors and deletion replay after restore. |
 
-| Данные | Предлагаемый режим | Проверка перед доступом реальных пользователей |
-|---|---|---|
-| Шаблоны гостя | На устройстве до очистки или явного переноса | Объяснение риска потери при очистке браузера, экспорт и удаление |
-| Снимок одежды | Оригинал удалять после обработки, предельная цель 24 часа при сбое. Сохранить подтверждённую вырезку | Убедиться, что фон и геометки не попали в производные |
-| Фото тела | По умолчанию сценарий выключен. Для эксперимента отдельное разрешение и удаление сразу после расчёта | Не подключать провайдера, если он не обеспечивает согласованный режим удаления |
-| Мерки | Отдельное сохранение по выбору владельца | Доступ только владельцу и модулю размера по запросу, отдельное удаление |
-| Погода и магазины | Город или район. Точные координаты использовать только для текущего запроса | Не записывать координаты в события, журналы или историю маршрутов |
-| Аналитика пилота | Случайный ID участника, исходные события до 30 дней после разбора | Раздельное хранение контактов, удаление по окончании срока, агрегирование |
-| Удаление аккаунта | Сразу блокировать доступ, целевой срок очистки рабочих копий 24 часа, ротация резервных копий до 30 дней | Проверить очистку объектов, миниатюр, задач, кэшей, обработчиков и повтор удаления после восстановления |
+Allow approved file types, validate content and decoded dimensions, correct orientation, remove metadata, convert safely and assign private names. Limit upload size, pixels and frequency. Grant short-lived image access after owner verification. Exclude originals, complete access URLs, measurements and user free text from logs. See OWASP guidance on [file uploads](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) and [authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).
 
-Для фотографий предусмотреть список разрешённых типов, проверку содержимого и размеров после декодирования, исправление ориентации, удаление метаданных, безопасное преобразование и приватные имена. Ограничить загрузки по размеру, пикселям и частоте. Выдавать краткосрочный доступ к изображениям после проверки владельца. В логах не должно быть исходных фото, полных ссылок доступа, мерок и свободного текста пользователя. Ориентиры для реализации — [OWASP по загрузке файлов](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) и [проверке прав](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).
+For external models, explain processing before sending the minimum necessary image. Exclude customer materials from training by default. Document fields, retention, processing locations and deletion procedures for every external system. Support staff should work without viewing photos until there is a separate process with explicit owner permission and logged actions.
 
-Внешним моделям передавать минимально нужное изображение только после объяснения способа обработки. Не использовать пользовательские материалы для обучения по умолчанию. Для каждой внешней системы вести список передаваемых полей, сроков хранения, мест обработки и способа удаления. Для доступа поддержки к материалам нужен отдельный процесс с явным разрешением владельца и журналом действий. До его появления поддержка работает без просмотра фотографий.
+**Incident response.** Disable the affected feature, revoke access, establish exposure, preserve only the evidence needed for review and check applicable notification deadlines. Restore service after resolving the cause, verifying isolation and repeating deletion tests.
 
-**При инциденте** отключить затронутую функцию, прекратить выдачу доступа, установить объём затронутых данных, сохранить минимально необходимые сведения для разбора, проверить сроки уведомлений по применимым требованиям. Возвращать функцию после устранения причины, проверки изоляции и повторного теста удаления.
+## 12. Analytics and quality
 
-## 12. Аналитика и контроль качества
+### Measures
 
-### Что считать
+For an established service, track the share of a weekly cohort confirming suggested looks on at least two distinct days the following week. Report confirmed days per person separately. The first pilot uses its own three-day threshold over 14 days to decide whether to continue.
 
-Главный показатель устойчивой версии — доля участников недельной когорты, которые подтвердили предложенные комплекты минимум в два разных дня следующей недели. Отдельно считать число подтверждённых дней на человека. Порог трёх дней за 14 суток в первом пилоте отвечает на вопрос о продолжении эксперимента и ведётся отдельно.
+| Events | Measure | Interpretation |
+| --- | --- | --- |
+| `setup_started`, `base_ready`, `first_outfit_seen` | Time to first outfit and completion rate | Exclude demo use from conversion and retain dropouts. |
+| `choice_started`, `outfit_seen`, `intent_saved` | Time from starting a choice to saving intent | Separate first and repeat days. Report incomplete sessions. |
+| `no_match`, `swap_requested`, `swap_done` | Reasons for missing alternatives and swap success | Distinguish absent items, conflicts and technical errors. |
+| `wear_confirmed`, `wear_edited`, `wear_skipped` | Confirmed days, modifications and gaps | Deduplicate by participant and local date. Honor undo. |
+| `photo_reviewed`, `item_confirmed` | Entry time and share of corrected fields | Omit images and personal field contents. |
+| `shop_opened`, `offer_seen`, `offer_hidden`, `stock_mismatch` | Demand, ad hides and inaccurate stock | Include nonshoppers in economic calculations. |
+| `order_paid`, `order_refunded` | Net revenue, returns and campaign contribution | Reconcile with partners. Count each order once. |
 
-| События | Показатель | Как не ошибиться |
-|---|---|---|
-| `setup_started`, `base_ready`, `first_outfit_seen` | Время до первого образа, доля завершивших | Убрать демонстрационный режим из конверсии, сохранить отказы |
-| `choice_started`, `outfit_seen`, `intent_saved` | Время от начала выбора до «Надену» | Считать отдельно первый и повторные дни, долю незавершённых сессий |
-| `no_match`, `swap_requested`, `swap_done` | Почему не хватило вариантов, частота удачной замены | Различать отсутствие вещи, конфликт и техническую ошибку |
-| `wear_confirmed`, `wear_edited`, `wear_skipped` | Подтверждённые дни, самостоятельные изменения, пропуски | Дедупликация по участнику и местной дате, учитывать отмену |
-| `photo_reviewed`, `item_confirmed` | Время добавления и доля полей с правками | Не записывать изображение или содержание личных полей |
-| `shop_opened`, `offer_seen`, `offer_hidden`, `stock_mismatch` | Спрос, скрытия и ложное наличие | Учитывать тех, кто не заходил в магазин, при расчёте экономики |
-| `order_paid`, `order_refunded` | Чистая выручка, возвраты, вклад кампании | Отдельная сверка с партнёром. Повтор события не создаёт новый заказ |
+Record rule version, broad device class, wardrobe size band, event type, duration, reason code and experiment group. Omit personal item names and meeting details. Each week review the path from first visit to actual wear, top five rejection reasons, cost per recommended day and device differences. Choose one next test.
 
-Хранить версию правил, устройства крупными классами, диапазон количества вещей, тип события, длительность, код причины и экспериментальную группу. Не включать личные названия вещей или подробности встречи. Раз в неделю смотреть путь от первого посещения до подтверждённой носки, пять самых частых отказов, стоимость дня с рекомендацией и изменение по устройствам. На основании отчёта выбирать одну следующую проверку.
+### Acceptance scenarios
 
-### Приёмочные сценарии
+| ID | Condition or action | Expected result |
+| --- | --- | --- |
+| T01 | First visit without permissions or account | Build a personal outfit manually. Demo clothes stay separate. |
+| T02 | A dress and matching shoes on a warm day | No demand for trousers. Hide empty navigation arrows for a single look. |
+| T03 | Patterned socks pinned, quieter look requested | Preserve socks and select other eligible items. |
+| T04 | Loafers enter laundry, then undo | Remove from new decisions and restore after undo. |
+| T05 | Evening rain with only leaky shoes | Explain the gap without inventing shoes or showing ads. |
+| T06 | No city and offline | Local wardrobe and manual weather work. Label stale conditions accurately. |
+| T07 | Strict dress code conflicts with a pin | Ask the user. Preserve restrictions until resolved. |
+| T08 | Two of ten photos fail | Eight remain ready to confirm. Correct two without paying for the full batch again. |
+| T09 | Delete an item during processing or offline | Late results cannot restore it. Mark affected saved looks incomplete. |
+| T10 | Two accounts on one phone in succession | Second account sees none of the first account's images, data or history. |
+| T11 | Partner bid rises tenfold | Identical personal result for the same wardrobe and context. |
+| T12 | Size only at another branch or expired stock | Hide the offer at this branch and prevent false reservations. |
+| T13 | Repeat wear, order and refund events | One confirmed day, one order and one adjustment. |
+| T14 | Expired editorial tip and updates disabled | Base rules work and saved history remains intact. |
+| T15 | Keyboard, screen reader, long names and zoom | Announce the look, show focus and keep controls unclipped and usable without gestures. |
+| T16 | Delete a profile and restore a test backup | Personal data stays inaccessible. Complete the cleanup report. |
 
-| № | Условия и действие | Ожидаемый результат |
-|---|---|---|
-| T01 | Первый визит без разрешений и аккаунта | Получить личный образ вручную. Демонстрационные вещи не попадают в шкаф |
-| T02 | Есть платье и подходящие туфли в тёплый день | Сервис не требует добавить брюки. Один комплект показывается без пустых стрелок |
-| T03 | Закреплены носки с узором, пользователь просит спокойнее | Носки остаются, остальные вещи подбираются из допустимых |
-| T04 | Лоферы в стирке, затем отмена | Лоферы исчезают из новых решений и возвращаются после отмены |
-| T05 | Вечером дождь, есть только промокающая обувь | Выдать понятный пробел без выдуманной пары и рекламы |
-| T06 | Город не указан, сеть недоступна | Ручные условия и локальный шкаф работают. Устаревшая погода не выдаётся за свежую |
-| T07 | Конфликт строгого дресс-кода и закреплённой вещи | Выбор остаётся у пользователя, запрет не снят молча |
-| T08 | Из десяти кадров два не распознаны | Восемь доступны для подтверждения, два можно исправить без повторной оплаты всей серии |
-| T09 | Удаление вещи во время обработки или офлайн | Запоздалый ответ не возвращает удалённое. Сохранённый образ отмечен как неполный |
-| T10 | Два аккаунта по очереди на одном телефоне | У второго нет изображений, данных и истории первого |
-| T11 | Ставка партнёра выросла в десять раз | При одинаковом контексте и шкафе основной результат полностью совпадает |
-| T12 | Размер есть только в другом филиале или данные устарели | В выбранной точке нет такого предложения. Нельзя показать ложный резерв |
-| T13 | Повтор события носки, заказа и возврата | Подтверждён один день, заказ учтён один раз, сумма пересчитана один раз |
-| T14 | Приём редактора истёк, пользователь отключил новинки | Подбор работает по базовым правилам. Сохранённая история не меняется |
-| T15 | Клавиатура, экранный диктор, длинные названия, увеличение | Комплект озвучен, фокус видим, действия доступны без жестов и обрезки |
-| T16 | Удаление профиля и тестовое восстановление копии | Личные данные не становятся доступными повторно, отчёт очистки завершён |
+**Automation.** Unit-test rules and dates, check invariants on generated wardrobes, integrate contracts and queues and run journeys in Chromium, Firefox and WebKit. Compare screenshots with fixed fonts, dates and weather. Test camera, rotation, large photos, network interruption and tab recovery on physical devices with iOS Safari and Android Chrome.
 
-**Автоматизация.** Модульные тесты правил и календаря, проверки инвариантов на сгенерированных гардеробах, интеграционные тесты контрактов и очереди, сквозные тесты ключевых путей в Chromium, Firefox и WebKit. Сравнение скриншотов с зафиксированными шрифтами, датой и прогнозом. Дополнительно на реальных iOS Safari и Android Chrome проверить камеру, ориентацию, большие снимки, прерывание сети и восстановление вкладки.
+**Performance.** Aim for local recomputation within 300 ms at p95 for 150 garments on an agreed phone. Target [Core Web Vitals](https://web.dev/articles/vitals) at p75 separately on phones and computers with LCP ≤ 2.5 s, INP ≤ 200 ms and CLS ≤ 0.1. Begin in the lab and verify on real traffic. Serve appropriately sized thumbnails, reserve dimensions and keep remote recognition out of the home screen's loading path.
 
-**Скорость.** Проектная цель локального пересчёта до 300 мс на 95-м процентиле для 150 вещей на согласованном тестовом телефоне. Для загруженной страницы целиться в [Core Web Vitals](https://web.dev/articles/vitals) на 75-м процентиле отдельно для телефона и компьютера — LCP до 2,5 с, INP до 200 мс, CLS до 0,1. Сначала провести лабораторные замеры, затем проверить на реальном трафике. Загружать миниатюры подходящего разрешения, заранее резервировать размеры и не ждать удалённого распознавания на главном экране.
+## 13. Development sequence
 
-## 13. Очерёдность разработки
+Estimates assume one experienced developer with design and editorial review. Schedule interviews, recruitment, two weeks of observation, contracts, external checks and access delays separately. Recalculate after the first two stages using observed pace.
 
-Оценки даны в рабочих днях одного опытного разработчика при доступности дизайнера и редактора для проверки. Они нужны для расстановки приоритетов. Интервью, набор, две недели наблюдения, договоры, внешние проверки и ожидание доступа к системам идут отдельным календарём. После первых двух этапов пересчитать оценки по фактическому темпу.
+| Stage | Dependency | Work | Working days | Exit criteria |
+| --- | --- | --- | --- | --- |
+| A. Design | Start decision | Journey, item shelf, states, mobile and wide layouts, swap prototype | 3–5 | Test empty wardrobe through swap and review on phone. |
+| B. Foundation | A | Project, types, local storage, fixtures, export and manual entry | 3–5 | Items survive reload and can be erased. |
+| C. Stylist | B | Context, fixed and manual weather, rules, pins, swaps and explanations | 4–7 | T01–T07 pass and all results belong to the owner. |
+| D. Pilot | C | Intent, diary, repeat visits, metrics, responsiveness, fixes and private build | 3–5 | T13 for wear, T15, offline use and reproducible instructions. |
+| E. Accounts | Pilot decision | Sessions, database, guest sync, permissions, export, deletion and backups | 5–9 | T09, T10 and T16 on test data. |
+| F. Photos | E and worker validation | Uploads, jobs, masks, drafts, edits and cost measurement | 7–12 | T08–T10, faster than manual entry and verified cleanup. |
+| G. Style | C and editor | Versioned rules, expiry, reversal and comparison against baseline | 2–4 | T14 and an option without shopping. |
+| H. Stores | Confirmed partner and E for accounts | Import, filters, outfit comparison, labels, payments and refunds | 7–12 | T11–T13, a real trial report and renewal decision. |
+| I. Measurements | Fitting data and consent | Separate research prototype, error and utility analysis | Estimate after method selection | Demonstrate advantage over usual sizing for stated categories. |
 
-| Этап | Зависимость | Работа | Оценка | Условие завершения |
-|---|---|---|---|---|
-| A. Дизайн | Сигнал на старт | Карта пути, полка вещей, состояния, мобильный и широкий макеты, прототип замены | 3–5 дней | Проверен путь от пустого шкафа до замены. Визуальная проверка на телефоне |
-| B. Основа | A | Каркас проекта, типы, локальное хранилище, тестовые шкафы, экспорт, ручное добавление | 3–5 дней | После перезагрузки вещи на месте, данные можно стереть |
-| C. Стилист | B | Контекст, фиксированные прогнозы и ручной режим, правила, закрепление, замена, объяснение | 4–7 дней | T01–T07 проходят, в выдаче только собственные предметы |
-| D. Пилот | C | Намерение, дневник, возврат, метрики, адаптивность, исправления и закрытая сборка | 3–5 дней | T13 для носки и T15, работа без сети, воспроизводимая инструкция |
-| E. Аккаунт | Решение по пилоту | Сессии, база, синхронизация с гостем, права, экспорт, удаление, резервные копии | 5–9 дней | T09, T10 и T16 на тестовых данных |
-| F. Фото | E и проверка обработчика | Загрузка, фоновые задачи, маски, черновики, правки и замер стоимости | 7–12 дней | T08–T10, пользователь быстрее ручного пути, подтверждена очистка |
-| G. Тренды | C и редактор | Версии правил, срок, обратимость, сравнение с базовой выдачей | 2–4 дня | T14, выбор доступен без покупки |
-| H. Магазин | Подтверждённый партнёр, E для учётных записей | Первый импорт, фильтры, сравнение комплектов, маркировка, сверка оплат и возвратов | 7–12 дней | T11–T13, отчёт по реальному тесту, решение о продлении |
-| I. Мерки | Данные примерок и разрешения | Отдельный исследовательский прототип, оценка ошибок и пользы | Оценить после выбора метода | Показано преимущество над привычным размером в заявленных категориях |
+The first technical milestone A–D totals **13–22 working days** under these assumptions. Demonstrate early and test with five people before the final build. Store interviews can start at A. Partner availability should never block local wardrobe work.
 
-Первая техническая цель A–D занимает ориентировочно **13–22 рабочих дня** при этих предпосылках. Первые демонстрации и тесты с пятью людьми проводить до окончательной сборки. Разговоры с магазинами можно вести с этапа A. Наличие внешнего партнёра не должно тормозить работу над локальным шкафом.
+### First Persistent Mode session
 
-### Первая рабочая сессия в Persistent Mode
+1. Read this plan, inspect repository state and tools, preserve owner edits and keep a log of completed work and risks.
+2. Prepare English scenarios and three fixtures for a minimal wardrobe, daily capsule and incomplete rainy-day wardrobe. Define expected outcomes before wiring the UI.
+3. Prototype with separate interactive elements. Refine Today at 390 and 1440 px, then check 320 px, tablet and short landscape. Include ordinary user photography.
+4. Build the first local journey from choosing clothes and an occasion to seeing a real computed outfit, swapping shoes, saving intent and returning after reload. Keep fixed examples separate.
+5. Expand to D. Run type checks, builds, rule tests, end-to-end checks and visual review. Fix and repeat. Document startup, test data and what actually passed.
+6. If forecasts, research photos or a partner are unavailable, continue independent work on clearly labeled fixtures. Keep fictional inventory private. Automated checks cannot establish user interest.
 
-1. Прочитать этот план, проверить состояние репозитория и доступные инструменты. Сохранить изменения владельца. Вести список выполненного и оставшихся рисков в рабочем журнале.
-2. Подготовить сценарии на русском и набор из трёх тестовых шкафов — минимального, повседневного и неполного для дождя. Зафиксировать правила ожидаемого результата до подключения интерфейса.
-3. Собрать интерактивный путь на макетах с раздельными элементами. Сначала добиться качества экрана «Сегодня» на 390 и 1440 px, затем проверить 320 px, планшет и низкий ландшафт. Добавить состояние с обычными пользовательскими фото.
-4. Реализовать первый сквозной сценарий локально. Пользователь выбирает свои вещи, задаёт повод, видит образ, меняет обувь, нажимает «Надену» и возвращается после обновления страницы. Не встраивать в результат фиксированный пример.
-5. Расширить покрытие до этапа D. Запустить проверку типов, сборку, тесты правил, сквозные проверки и визуальный осмотр. Исправить ошибки и повторить. Подготовить инструкцию запуска, описание тестовых данных и отчёт о том, что действительно проверено.
-6. Если нет доступа к прогнозу, фотографиям для исследования или партнёру, продолжить независимые задачи на явно помеченных тестовых данных. Не публиковать вымышленные остатки. Не выдавать прохождение автоматических тестов за подтверждённый интерес пользователей.
+### Future scope
 
-### Что добавить позже и что убрать
+| Idea | Decision | Revisit when |
+| --- | --- | --- |
+| Start with one chosen item, laundry, skip today, warmer | First cycle | Review frequency and ease of swaps. |
+| Plan tonight, trip packing, weekly capsule | After repeat wear is established | People regularly choose several days ahead. |
+| Fitting-room photo check | Promising follow-up | Recognition and incremental combination counts work. |
+| Receipt import, calendar, reminders | Separate opt-in tools | Observed time savings justify new permissions. |
+| Virtual try-on and 3D avatar | Research backlog | Budget, consent and independent garment fidelity checks exist. |
+| Endless feed, public appearance ratings, mandatory body photos, hidden ads | Exclude | These conflict with quick, respectful choice. |
 
-| Идея | Решение | Когда вернуться |
-|---|---|---|
-| «Уже выбрал одну вещь», стирка, «не сегодня», «потеплее» | В первом цикле | Проверить частоту и удобство замены |
-| Сборы с вечера, список в поездку, капсула на неделю | После доказанной повторной носки | Люди регулярно выбирают на несколько дней вперёд |
-| Проверка покупки по фото в примерочной | Сильный следующий сценарий | Работает распознавание и подсчёт новых сочетаний |
-| Импорт покупок из чеков, календарь, напоминания | Отдельные добровольные функции | Наблюдаемая экономия времени оправдывает новые разрешения |
-| Виртуальная примерка и 3D-аватар | Исследовательский резерв | Есть бюджет, согласия и независимая проверка соответствия вещи |
-| Бесконечная лента, публичный рейтинг внешности, обязательное фото тела, скрытые рекламные позиции | Исключить | Эти механики конфликтуют с быстрым и уважительным выбором |
-
-**Итоговая проверка замысла.** Представь, что магазины выключены, интернет пропал, куртка в стирке, а до выхода минута. Если сервис всё ещё помогает выбрать реальную одежду или точно объясняет, чего не хватает, у него есть самостоятельная ценность. Следующий вопрос уже коммерческий — может ли конкретный магазин с пользой для человека эту ценность дополнить.
+**Final test.** Stores are off, the internet is down, the jacket is in the wash and there's a minute left to leave. Can the service still help someone choose real clothes or explain exactly what is missing? Once it can, ask whether a particular store can add something useful.

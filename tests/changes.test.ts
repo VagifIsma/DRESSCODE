@@ -10,10 +10,10 @@ test('T09 changes after a common revision keep remote additions, local edits and
   base.items = [byAsset.cream, byAsset.jeans, byAsset.loafers, byAsset.bomber]
   base.day.pinned = [byAsset.loafers.id]
   base.day.selected = base.items.map((i) => i.id)
-  base.saved = [{ id: 'save1', title: 'Вечер', date: base.day.date, at: 1, items: base.day.selected }]
+  base.saved = [{ id: 'save1', title: 'Evening', date: base.day.date, at: 1, items: base.day.selected }]
   const earlier = {
     ...base,
-    items: [{ ...byAsset.cream, name: 'Свой джемпер' }, byAsset.jeans, byAsset.loafers],
+    items: [{ ...byAsset.cream, name: 'My sweater' }, byAsset.jeans, byAsset.loafers],
     profile: { ...base.profile, shoeSize: '43' },
   }
   const local = { ...earlier, items: [...earlier.items, byAsset.blazer] }
@@ -22,20 +22,20 @@ test('T09 changes after a common revision keep remote additions, local edits and
   const remote: Vault = {
     ...base,
     items: [byAsset.cream, { ...byAsset.jeans, favorite: true }, byAsset.bomber, byAsset.boots],
-    profile: { ...base.profile, name: 'Олег' },
+    profile: { ...base.profile, name: 'Oliver' },
   }
   const result = reconcile(local, remote, all)
   assert.deepEqual(
     result.items.map((i) => i.id),
     [byAsset.cream.id, byAsset.jeans.id, byAsset.blazer.id, byAsset.boots.id],
   )
-  assert.equal(result.items[0].name, 'Свой джемпер')
+  assert.equal(result.items[0].name, 'My sweater')
   assert.equal(result.items[1].favorite, true)
-  assert.deepEqual([result.profile.name, result.profile.shoeSize], ['Олег', '43'])
+  assert.deepEqual([result.profile.name, result.profile.shoeSize], ['Oliver', '43'])
   assert.deepEqual(result.day.pinned, [])
   assert.deepEqual(result.day.selected, [])
   assert.deepEqual(result.saved, base.saved)
-  assert.doesNotMatch(JSON.stringify(all), /джемпер|43|Олег/)
+  assert.doesNotMatch(JSON.stringify(all), /sweater|43|Oliver/)
 })
 
 test('same-day diary decisions stay unique and withdrawal discards offline pilot events', () => {
@@ -44,7 +44,7 @@ test('same-day diary decisions stay unique and withdrawal discards offline pilot
     id: 'old',
     date: base.day.date,
     items: [],
-    title: 'Прогулка',
+    title: 'Walk',
     at: 1,
     status: 'planned',
     occasion: 'walk',

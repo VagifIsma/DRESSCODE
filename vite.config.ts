@@ -9,11 +9,11 @@ export default defineConfig(({ mode }) => ({
         registerType: 'prompt',
         injectRegister: null,
         manifest: {
-          name: 'DRESSCODE — Мой гардероб',
+          name: 'DRESSCODE — My wardrobe',
           short_name: 'DRESSCODE',
           background_color: '#f8f6f0',
           theme_color: '#f8f6f0',
-          lang: 'ru',
+          lang: 'en',
           display: 'standalone',
           scope: '/',
           start_url: '/',

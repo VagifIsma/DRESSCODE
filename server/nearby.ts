@@ -7,7 +7,7 @@ export function nearby(app: FastifyInstance) {
     { config: { rateLimit: { max: 60, timeWindow: '1 minute' } } },
     async (req, reply) => {
       const v = venues.find((x) => x.key === (req.params as { shop: string }).shop)
-      if (!v) return reply.code(404).send({ error: 'Нет такой точки.' })
+      if (!v) return reply.code(404).send({ error: 'Store not found.' })
       const old = cache.get(v.key)
       const now = Date.now()
       const request =
@@ -29,7 +29,7 @@ export function nearby(app: FastifyInstance) {
         return await request
       } catch {
         if (cache.get(v.key)?.request === request) cache.set(v.key, { until: now + 30000, request })
-        return reply.code(503).send({ error: 'Уточни наличие у магазина.' })
+        return reply.code(503).send({ error: 'Check availability with the store.' })
       }
     },
   )

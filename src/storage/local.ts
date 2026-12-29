@@ -80,7 +80,7 @@ export class StaleTab extends Error {}
 export class DamagedShelf extends Error {
   owner: string
   constructor(owner: string) {
-    super('Не удалось прочитать данные гардероба.')
+    super('Couldn’t read your wardrobe data.')
     this.owner = owner
   }
 }

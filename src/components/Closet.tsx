@@ -56,8 +56,8 @@ export function Closet() {
               : i.status === status) &&
       [i.name, colors[i.color][0], i.brand, i.size, i.material, i.note]
         .join(' ')
-        .toLocaleLowerCase()
-        .includes(q.trim().toLocaleLowerCase()),
+        .toLowerCase()
+        .includes(q.trim().toLowerCase()),
   )
   const add = () => open({ kind: 'pick' })
   const reset = () => {
@@ -75,9 +75,9 @@ export function Closet() {
     }))
     setStatus('all')
     notify(
-      'Вещи снова доступны',
+      'Items available again',
       () => patch((s) => ({ ...s, items: s.items.map((i) => washing.find((x) => x.id === i.id) ?? i) })),
-      'Отменить',
+      'Undo',
     )
   }
   return (
@@ -85,18 +85,18 @@ export function Closet() {
       <div className="section-title">
         <div>
           <div className="eyebrow">
-            В шкафу · {itemCount(v.items.filter((i) => i.status !== 'archive').length)}
+            In wardrobe · {itemCount(v.items.filter((i) => i.status !== 'archive').length)}
           </div>
-          <h1>Гардероб</h1>
+          <h1>Wardrobe</h1>
         </div>
         <div className="title-actions">
           <button className="outline" onClick={() => open({ kind: 'photo' })}>
             <Camera size={20} />
-            По фото
+            From photo
           </button>
           <button className="primary" onClick={add}>
             <Plus size={20} />
-            Добавить вещь
+            Add item
           </button>
         </div>
       </div>
@@ -108,11 +108,11 @@ export function Closet() {
             ))}
           </div>
           <Empty
-            title="Начни с любимых вещей"
-            copy="Для первого образа хватит верха, низа и обуви. Или платья и пары туфель."
+            title="Start with your favorites"
+            copy="For your first outfit, choose a top, bottoms and shoes, or a dress and shoes."
           >
             <button className="text-link" onClick={add}>
-              Открыть каталог <ArrowRight size={19} />
+              Browse catalog <ArrowRight size={19} />
             </button>
           </Empty>
         </div>
@@ -120,8 +120,8 @@ export function Closet() {
         <>
           <div className="closet-tools">
             <Chips
-              options={{ all: 'Все', ...slots }}
-              label="Категории вещей"
+              options={{ all: 'All', ...slots }}
+              label="Item categories"
               value={cat}
               change={setCat}
             />
@@ -129,13 +129,13 @@ export function Closet() {
               <label className="search">
                 <Search size={18} />
                 <input
-                  aria-label="Поиск по гардеробу"
+                  aria-label="Search wardrobe"
                   value={q}
                   onChange={(e) => search(e.target.value)}
-                  placeholder="Найти в шкафу"
+                  placeholder="Find an item"
                 />
                 {q && (
-                  <button aria-label="Очистить поиск" onClick={() => search('')}>
+                  <button aria-label="Clear search" onClick={() => search('')}>
                     <X size={16} />
                   </button>
                 )}
@@ -143,7 +143,7 @@ export function Closet() {
               <IconButton
                 onClick={() => show(!filters)}
                 pressed={filters || status !== 'all'}
-                label="Фильтры"
+                label="Filters"
               >
                 <SlidersHorizontal size={20} />
               </IconButton>
@@ -153,20 +153,20 @@ export function Closet() {
             <div className="availability">
               <Chips
                 options={{
-                  all: 'Все',
-                  ready: 'Доступны',
-                  fav: 'Любимые',
-                  wash: 'В стирке · ' + washing.length,
-                  skip: 'Отложены',
-                  archive: 'Архив',
+                  all: 'All',
+                  ready: 'Available',
+                  fav: 'Favorites',
+                  wash: 'In laundry · ' + washing.length,
+                  skip: 'Set aside',
+                  archive: 'Archive',
                 }}
                 value={status}
                 change={setStatus}
-                label="Доступность"
+                label="Availability"
               />
               {status === 'wash' && washing.length > 0 && (
                 <button className="text-link" onClick={restore}>
-                  Вернуть все из стирки
+                  Return all from laundry
                 </button>
               )}
             </div>
@@ -182,7 +182,7 @@ export function Closet() {
                     i.status !== 'ready'
                       ? statuses[i.status]
                       : i.skip === v.day.date
-                        ? 'Не сегодня'
+                        ? 'Skip today'
                         : i.brand || slots[i.slot]
                   }
                 >
@@ -191,23 +191,23 @@ export function Closet() {
               ))}
             </div>
           ) : (
-            <Empty title="Здесь пока пусто" copy="Попробуй изменить условия поиска.">
+            <Empty title="Nothing here yet" copy="Try changing your search or filters.">
               <button className="text-link" onClick={reset}>
-                Сбросить фильтры
+                Clear filters
               </button>
             </Empty>
           )}
           <button className="row compare-entry" onClick={() => open({ kind: 'compose' })}>
             <Plus size={22} />
             <span className="grow">
-              Собрать из своих вещей<small>Готовый комплект можно сохранить</small>
+              Build your own outfit<small>Save it when you’re done</small>
             </span>
             <ArrowRight size={20} />
           </button>
           <button className="row" onClick={() => open({ kind: 'shop' })}>
             <ShoppingBag size={22} />
             <span className="grow">
-              Проверить покупку<small>С чем из моего шкафа её носить?</small>
+              Check a purchase<small>What can I wear it with?</small>
             </span>
             <ArrowRight size={20} />
           </button>
@@ -235,7 +235,7 @@ export function Details({ id }: { id: string }) {
   async function addShots(files: File[]) {
     if (!files.length) return
     if (files.length + shots.length > 12) {
-      warn('У одной вещи может быть до 12 ракурсов.')
+      warn('Each item can have up to 12 views.')
       return
     }
     loading(true)
@@ -252,7 +252,7 @@ export function Details({ id }: { id: string }) {
       }))
       showAngle(shots.length)
     } catch {
-      warn('Не получилось открыть фото. Попробуй другой файл.')
+      warn('Couldn’t open this photo. Try a different file.')
     } finally {
       loading(false)
     }
@@ -266,7 +266,7 @@ export function Details({ id }: { id: string }) {
     const { apply, undo } = changeAvailability(i, diff, v.day)
     patch(apply)
     close()
-    notify(message, () => patch(undo), 'Отменить')
+    notify(message, () => patch(undo), 'Undo')
   }
   const pin = () => {
     const conflicts = v.items.filter(
@@ -288,19 +288,14 @@ export function Details({ id }: { id: string }) {
         },
       }))
       go('today')
-      notify(pinned ? 'Вещь откреплена' : 'Вещь закреплена на сегодня')
+      notify(pinned ? 'Item unpinned' : 'Item pinned for today')
     }
     if (conflicts.length)
       open({
         kind: 'confirm',
-        title: 'Сменить закрепление?',
-        text:
-          'Вместо «' +
-          conflicts.map((x) => x.name).join(', ') +
-          '» в образе останется «' +
-          i.name +
-          '».',
-        button: 'Сменить',
+        title: 'Change pinned item?',
+        text: 'Replace “' + conflicts.map((x) => x.name).join(', ') + '” with “' + i.name + '”?',
+        button: 'Change',
         action: run,
       })
     else run()
@@ -311,7 +306,7 @@ export function Details({ id }: { id: string }) {
         <div className="preview-item">
           <ItemImage item={shots[angle] ? { ...i, photo: shots[angle] } : i} />
           <IconButton
-            label={i.favorite ? 'Убрать из любимых' : 'В любимые'}
+            label={i.favorite ? 'Remove from favorites' : 'Add to favorites'}
             pressed={i.favorite}
             onClick={() => edit({ favorite: !i.favorite })}
           >
@@ -326,7 +321,7 @@ export function Details({ id }: { id: string }) {
                   {shots.map((src, index) => (
                     <button
                       key={index}
-                      aria-label={'Ракурс ' + (index + 1)}
+                      aria-label={'View ' + (index + 1)}
                       aria-pressed={index === angle}
                       onClick={() => showAngle(index)}
                     >
@@ -339,7 +334,7 @@ export function Details({ id }: { id: string }) {
                     className="text-link"
                     onClick={() => replaceShots([shots[angle], ...shots.filter((_, n) => n !== angle)])}
                   >
-                    На обложку
+                    Set as cover
                   </button>
                 )}
                 <button
@@ -347,21 +342,21 @@ export function Details({ id }: { id: string }) {
                   onClick={() =>
                     open({
                       kind: 'confirm',
-                      title: 'Удалить ракурс?',
-                      text: 'Другие ракурсы останутся в карточке.',
-                      button: 'Удалить фото',
+                      title: 'Delete this view?',
+                      text: 'The other views will stay with this item.',
+                      button: 'Delete photo',
                       danger: true,
                       action: () => replaceShots(shots.filter((_, n) => n !== angle)),
                     })
                   }
                 >
-                  Удалить ракурс
+                  Delete view
                 </button>
               </>
             )}
             {shots.length < 12 && (
               <label className="outline angle-add">
-                {busy ? 'Обрабатываем…' : '+ Добавить ракурс'}
+                {busy ? 'Processing…' : '+ Add view'}
                 <input
                   type="file"
                   accept="image/*"
@@ -376,8 +371,8 @@ export function Details({ id }: { id: string }) {
             )}
             {mergeable.length > 0 && (
               <details className="angle-merge">
-                <summary>Объединить с другой карточкой</summary>
-                <p>Выбери второй снимок этой же вещи. Его ракурсы перейдут сюда.</p>
+                <summary>Merge with another item</summary>
+                <p>Choose another photo of this item. We’ll move all its views here.</p>
                 {mergeable.map((x) => (
                   <button
                     key={x.id}
@@ -385,14 +380,14 @@ export function Details({ id }: { id: string }) {
                     onClick={() =>
                       open({
                         kind: 'confirm',
-                        title: 'Объединить ракурсы?',
+                        title: 'Merge views?',
                         text:
-                          'Снимки из «' +
+                          'We’ll move the photos from “' +
                           x.name +
-                          '» перейдут в «' +
+                          '” to “' +
                           i.name +
-                          '». Сохраним описание и статус текущей вещи. Вторая карточка исчезнет, ссылки в образах и дневнике обновятся.',
-                        button: 'Объединить',
+                          '” and keep this item’s details and status. We’ll remove the duplicate and update your outfits and diary.',
+                        button: 'Merge',
                         action: () => {
                           patch((s) => mergeAngles(s, id, x.id))
                           showAngle(0)
@@ -418,9 +413,9 @@ export function Details({ id }: { id: string }) {
             i.brand,
             i.size,
             i.material,
-            i.wind === 'yes' ? 'Защита от ветра' : '',
-            i.rain === 'yes' ? 'Не промокает' : '',
-            i.source === 'template' ? 'Похожая вещь' : '',
+            i.wind === 'yes' ? 'Windproof' : '',
+            i.rain === 'yes' ? 'Waterproof' : '',
+            i.source === 'template' ? 'Similar item' : '',
           ]
             .filter(Boolean)
             .join(' · ')}
@@ -430,64 +425,64 @@ export function Details({ id }: { id: string }) {
           {available(i, v.day) && (
             <Row
               icon={Plus}
-              title="Создать свой комплект"
+              title="Create an outfit"
               action={() => open({ kind: 'compose', initial: [id] })}
             />
           )}
           {available(i, v.day) && (
             <Row
               icon={ShoppingBag}
-              title="Что к ней подойдёт?"
+              title="What goes with this?"
               action={() => open({ kind: 'shop', anchor: id })}
             />
           )}
-          <Row icon={Pencil} title="Изменить" action={() => open({ kind: 'manual', item: i })} />
+          <Row icon={Pencil} title="Edit" action={() => open({ kind: 'manual', item: i })} />
           {i.status === 'ready' && (
             <Row
               icon={Clock}
-              title={skipped ? 'Вернуть на сегодня' : 'Не сегодня'}
+              title={skipped ? 'Use today' : 'Skip today'}
               action={() =>
                 setAvailability(
                   { skip: skipped ? undefined : v.day.date },
-                  skipped ? 'Снова в шкафу' : 'Отложили до завтра',
+                  skipped ? 'Back in wardrobe' : 'Set aside until tomorrow',
                 )
               }
             />
           )}
           <Row
             icon={WashingMachine}
-            title={i.status === 'wash' ? 'Вернуть из стирки' : 'В стирку'}
+            title={i.status === 'wash' ? 'Return from laundry' : 'Send to laundry'}
             action={() =>
               setAvailability(
                 { status: i.status === 'wash' ? 'ready' : 'wash', skip: undefined },
-                i.status === 'wash' ? 'Снова в шкафу' : 'Вещь в стирке',
+                i.status === 'wash' ? 'Back in wardrobe' : 'Item in laundry',
               )
             }
           />
           <Row
             icon={i.status === 'archive' ? Undo2 : Archive}
-            title={i.status === 'archive' ? 'Вернуть из архива' : 'В архив'}
+            title={i.status === 'archive' ? 'Restore from archive' : 'Archive item'}
             action={() =>
               setAvailability(
                 { status: i.status === 'archive' ? 'ready' : 'archive' },
-                i.status === 'archive' ? 'Снова в шкафу' : 'Отправлено в архив',
+                i.status === 'archive' ? 'Back in wardrobe' : 'Item archived',
               )
             }
           />
           <Row
             icon={Trash2}
-            title="Удалить вещь"
+            title="Delete item"
             action={() =>
               open({
                 kind: 'confirm',
-                title: 'Удалить вещь?',
-                text: 'Фото и данные вещи удалятся. В сохранённых образах отметим, что вещи не хватает.',
-                button: 'Удалить',
+                title: 'Delete this item?',
+                text: 'This will delete the photo and item details. We’ll mark the item as missing in saved outfits.',
+                button: 'Delete',
                 danger: true,
                 action: () => {
                   patch((s) => forget(s, id))
                   go('closet')
-                  notify('Вещь удалена')
+                  notify('Item deleted')
                 },
               })
             }
@@ -497,7 +492,7 @@ export function Details({ id }: { id: string }) {
       {available(i, v.day) && (
         <div className="drawer-footer">
           <button className="primary" onClick={pin}>
-            {pinned ? 'Открепить' : 'Собрать образ с этой вещью'}
+            {pinned ? 'Unpin' : 'Build an outfit around this item'}
             {pinned ? <PinOff size={20} /> : <Pin size={20} />}
           </button>
         </div>
@@ -508,7 +503,7 @@ export function Details({ id }: { id: string }) {
 
 export function ColorPicker({ value, change }: { value: Color[]; change: (c: Color) => void }) {
   return (
-    <div className="swatches" role="group" aria-label="Цвет">
+    <div className="swatches" role="group" aria-label="Color">
       {keys(colors).map((c) => (
         <button
           type="button"
@@ -533,20 +528,22 @@ export function GarmentForm({ item, setItem }: { item: Garment; setItem: (i: Gar
         <ItemImage item={item} />
       </div>
       {item.photo && (
-        <small>Теплоту и стиль подсказали по типу вещи. Проверь их, а также посадку и удобство.</small>
+        <small>
+          We estimated warmth and style from the item type. Check those details, fit and comfort.
+        </small>
       )}
       <label className="field">
-        Название
+        Name
         <input
           value={item.name}
           required
           maxLength={64}
-          placeholder="Например, тёмная рубашка"
+          placeholder="e.g. Dark shirt"
           onChange={(e) => change({ name: e.target.value })}
         />
       </label>
       <div className="field">
-        Категория
+        Category
         <Chips
           options={slots}
           value={item.slot}
@@ -561,12 +558,12 @@ export function GarmentForm({ item, setItem }: { item: Garment; setItem: (i: Gar
               active: false,
             })
           }
-          label="Категория вещи"
+          label="Item category"
         />
       </div>
       {!item.photo && (
         <label className="field">
-          Силуэт на иллюстрации
+          Illustration style
           <select
             value={illustration(item)}
             onChange={(e) => {
@@ -591,56 +588,56 @@ export function GarmentForm({ item, setItem }: { item: Garment; setItem: (i: Gar
                 </option>
               ))}
           </select>
-          <small>Цвет на иллюстрации примерный. Настрой его ниже.</small>
+          <small>The illustration shows an approximate color. Adjust it below.</small>
         </label>
       )}
       <div className="field">
-        Цвет · {colors[item.color][0]}
+        Color · {colors[item.color][0]}
         <ColorPicker value={[item.color]} change={(color) => change({ color })} />
       </div>
       {(item.slot === 'shoes' || item.slot === 'outer') && (
         <div className="field">
-          Защита от дождя
+          Rain protection
           <Chips
-            options={{ yes: 'Не промокает', no: 'Промокает', unknown: 'Не знаю' }}
+            options={{ yes: 'Waterproof', no: 'Soaks through', unknown: 'Not sure' }}
             value={item.rain}
             change={(rain) => change({ rain })}
-            label="Защита от дождя"
+            label="Rain protection"
           />
         </div>
       )}
       {item.slot === 'shoes' && (
-        <Switch title="Удобно долго ходить" on={item.walk} change={(walk) => change({ walk })} />
+        <Switch title="Comfortable for long walks" on={item.walk} change={(walk) => change({ walk })} />
       )}
       <div className="field">
-        Теплота
+        Warmth
         <Chips
-          options={{ '0': 'Лето', '1': 'Лёгкая', '2': 'Тёплая', '3': 'Зима', '4': 'Мороз' }}
+          options={{ '0': 'Summer', '1': 'Light', '2': 'Warm', '3': 'Winter', '4': 'Extreme cold' }}
           value={String(item.warmth)}
           change={(n) => change({ warmth: +n })}
-          label="Теплота"
+          label="Warmth"
         />
       </div>
       <div className="field">
-        Стиль
+        Style
         <Chips
           options={{
-            '0': 'Спорт',
-            '1': 'На каждый день',
-            '2': 'Сдержанный',
-            '3': 'Нарядный',
-            '4': 'Торжественный',
+            '0': 'Sporty',
+            '1': 'Everyday',
+            '2': 'Smart casual',
+            '3': 'Dressy',
+            '4': 'Formal',
           }}
           value={String(item.formal)}
           change={(n) => change({ formal: +n, active: +n === 0 || item.active })}
-          label="Стиль вещи"
+          label="Item style"
         />
       </div>
       <details className="more-fields">
-        <summary>Посадка, размер и другие детали</summary>
+        <summary>Fit, size and other details</summary>
         <div className="pair">
           <label className="field">
-            Марка
+            Brand
             <input
               maxLength={48}
               value={item.brand}
@@ -648,55 +645,55 @@ export function GarmentForm({ item, setItem }: { item: Garment; setItem: (i: Gar
             />
           </label>
           <label className="field">
-            Размер
+            Size
             <input maxLength={24} value={item.size} onChange={(e) => change({ size: e.target.value })} />
           </label>
         </div>
         <label className="field">
-          Материал
+          Material
           <input
             maxLength={80}
             value={item.material ?? ''}
-            placeholder="Например, шерсть с кашемиром"
+            placeholder="e.g. Wool and cashmere"
             onChange={(e) => change({ material: e.target.value })}
           />
         </label>
         {item.slot === 'outer' && (
           <div className="field">
-            Защита от ветра
+            Windproof
             <Chips
-              options={{ yes: 'Защищает', no: 'Продувается', unknown: 'Не знаю' }}
+              options={{ yes: 'Blocks wind', no: 'Lets wind through', unknown: 'Not sure' }}
               value={item.wind ?? 'unknown'}
               change={(wind) => change({ wind })}
-              label="Защита от ветра"
+              label="Windproof"
             />
           </div>
         )}
         <label className="field">
-          Заметка
+          Note
           <input
             maxLength={160}
             value={item.note ?? ''}
-            placeholder="Как сидит, с чем носить"
+            placeholder="How it fits and what to wear with it"
             onChange={(e) => change({ note: e.target.value })}
           />
         </label>
         <div className="field">
-          Посадка
-          <Chips label="Посадка" value={item.fit} options={fits} change={(fit) => change({ fit })} />
+          Fit
+          <Chips label="Fit" value={item.fit} options={fits} change={(fit) => change({ fit })} />
         </div>
-        <Switch title="Можно тренироваться" on={item.active} change={(active) => change({ active })} />
+        <Switch title="Suitable for workouts" on={item.active} change={(active) => change({ active })} />
         <Switch
-          title="Подходит для закрытых образов"
+          title="Suitable for modest outfits"
           on={item.covered}
           change={(covered) => change({ covered })}
         />
         <Switch
-          title="Есть узор или принт"
+          title="Patterned or printed"
           on={item.pattern}
           change={(pattern) => change({ pattern })}
         />
-        <Switch title="Любимая вещь" on={item.favorite} change={(favorite) => change({ favorite })} />
+        <Switch title="Favorite item" on={item.favorite} change={(favorite) => change({ favorite })} />
       </details>
     </>
   )
@@ -733,11 +730,11 @@ export function Manual({
     } else if (existing || returnToPicker) close()
     else {
       go(v.items.length ? 'closet' : 'today')
-      notify('Сохранено в гардеробе')
+      notify('Saved to wardrobe')
     }
   }
   return (
-    <SheetFrame title={onCheck ? 'Проверить покупку' : existing ? 'Изменить вещь' : 'Новая вещь'}>
+    <SheetFrame title={onCheck ? 'Check a purchase' : existing ? 'Edit item' : 'New item'}>
       <form
         id="item-form"
         className="drawer-body"
@@ -746,7 +743,7 @@ export function Manual({
           save()
         }}
       >
-        {n > 0 && <p className="muted">Добавлено вещей — {n}</p>}
+        {n > 0 && <p className="muted">Items added — {n}</p>}
         <GarmentForm item={item} setItem={setItem} />
       </form>
       <div className="drawer-footer">
@@ -756,11 +753,11 @@ export function Manual({
             disabled={session.saving || !item.name.trim()}
             onClick={() => save(true)}
           >
-            Ещё одну <Plus size={18} />
+            Add another <Plus size={18} />
           </button>
         )}
         <button className="primary" disabled={session.saving || !item.name.trim()} form="item-form">
-          {onCheck ? 'Сравнить с гардеробом' : 'Сохранить'} <Check size={20} />
+          {onCheck ? 'Compare with wardrobe' : 'Save'} <Check size={20} />
         </button>
       </div>
     </SheetFrame>

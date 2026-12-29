@@ -15,20 +15,20 @@ function canvas(width: number, height = width) {
   return el.getContext('2d', { willReadFrequently: true })!
 }
 export async function decode(file: Blob) {
-  if (!file.size || file.size > 18 * 1024 * 1024) throw Error('Выбери снимок до 18 МБ.')
+  if (!file.size || file.size > 18 * 1024 * 1024) throw Error('Choose a photo up to 18 MB.')
   const bytes = new Uint8Array(await file.arrayBuffer())
   let info
   try {
     info = imageSize(bytes)
   } catch {
-    throw Error('Не удалось прочитать файл. Подойдут JPEG, PNG или WebP.')
+    throw Error('Couldn’t read the file. Choose a JPEG, PNG, or WebP image.')
   }
   if (!['jpg', 'png', 'webp'].includes(info.type ?? ''))
-    throw Error('Подойдут JPEG, PNG или WebP. Для HEIC попробуй экспорт в JPEG.')
+    throw Error('Choose a JPEG, PNG, or WebP image. For HEIC photos, try exporting as JPEG.')
   if (info.width * info.height > 32_000_000 || Math.max(info.width, info.height) > 12000)
-    throw Error('Разрешение больше 32 Мп. Уменьши размер снимка.')
+    throw Error('This photo exceeds 32 megapixels. Resize it and try again.')
   if (Math.min(info.width, info.height) < 64)
-    throw Error('Слишком маленький снимок. Вещь должна быть хорошо видна.')
+    throw Error('This photo is too small. Choose one that shows the item clearly.')
   const blob = new Blob([bytes], { type: 'image/' + (info.type === 'jpg' ? 'jpeg' : info.type) })
   // Use the browser's EXIF-oriented decoder. Older Android WebViews throw on
   // an explicit "from-image" option and may not expose the bitmap API.
@@ -57,7 +57,7 @@ export async function decode(file: Blob) {
     await img.decode()
     return draw(img)
   } catch {
-    throw Error('Не удалось обработать снимок. Попробуй другой файл.')
+    throw Error('Couldn’t process this photo. Try a different file.')
   } finally {
     URL.revokeObjectURL(link)
   }
@@ -126,7 +126,7 @@ export function toPhoto(source: HTMLCanvasElement) {
     ctx.drawImage(source, 0, 0, ctx.canvas.width, ctx.canvas.height)
     data = ctx.canvas.toDataURL('image/webp', 0.81)
   }
-  if (data.length > 900000) throw Error('Слишком большой файл. Попробуй кадрировать снимок.')
+  if (data.length > 900000) throw Error('The file is too large. Try cropping the photo.')
   return data
 }
 
@@ -152,7 +152,7 @@ export class Vision {
         }
         this.onCancel = () => {
           finish()
-          reject(Error('Отменено'))
+          reject(Error('Canceled'))
         }
         androidTask(op, data).then(
           (result) => {
@@ -178,12 +178,12 @@ export class Vision {
       }
       this.onCancel = () => {
         finish()
-        reject(Error('Отменено'))
+        reject(Error('Canceled'))
       }
       worker.onmessage = ({ data: result }) => {
         if (result.id !== id) return
         finish()
-        if (result.failed) reject(Error('Модель не загрузилась'))
+        if (result.failed) reject(Error('The model failed to load'))
         else resolve(result.result)
       }
       worker.onerror = () => this.stop()
@@ -210,7 +210,7 @@ export class Vision {
       if (!plain) throw error
     }
     if (plain) return extractShape(plain, aspect)
-    throw Error('Контур не найден. Попробуй ровный фон и дневной свет.')
+    throw Error('Couldn’t detect the outline. Try a plain background and natural light.')
   }
   async analyze(
     source: HTMLCanvasElement,
@@ -228,7 +228,7 @@ export class Vision {
     const plain = plainBackdrop(pixels)
     if (plain) candidates = separate(plain, crop)
     if (ai) {
-      progress?.('Убираем фон')
+      progress?.('Removing the background')
       try {
         const alpha = await this.task('mask', pixels)
         if (alpha && candidates.length < 2) candidates = separate(alpha, crop)
@@ -238,7 +238,7 @@ export class Vision {
       } catch {
         maskFailed = true
       }
-      progress?.('Определяем вещь')
+      progress?.('Identifying the item')
       try {
         predictions = await this.task('classify', square(el, 224, true))
       } catch {
@@ -259,17 +259,17 @@ export class Vision {
     const warning = contrast
       ? contrast
       : candidates.length > 1
-        ? 'Возможно, в кадре несколько вещей. Проверь границы.'
+        ? 'There may be several items in the photo. Check the outline.'
         : !ai
-          ? 'Укажи название и категорию.'
+          ? 'Enter a name and choose a category.'
           : !best
-            ? 'Модель недоступна. Проверь категорию и заполни название.'
+            ? 'The model is unavailable. Check the category and enter a name.'
             : !suggested
-              ? 'Не удалось уверенно узнать вещь. Укажи название и категорию.'
+              ? 'We’re unsure what this is. Enter a name and choose a category.'
               : maskFailed
-                ? 'Оставили фон. Проверь границы вещи.'
+                ? 'We kept the background. Check the outline of the item.'
                 : predictions[1] && best.score - predictions[1].score < 0.009
-                  ? 'Уточни, что на фото.'
+                  ? 'What’s in the photo?'
                   : ''
     return {
       item,

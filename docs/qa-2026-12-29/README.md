@@ -1,34 +1,44 @@
-# Dress Code · 29 декабря 2026
+# Dress Code QA · December 29, 2026
 
-Три независимые проверки и отдельный контрольный прогон через интерфейс. На старте локальный сервер на порту 4173 не отвечал. После запуска через `./start-dresscode.sh` API и веб-клиент стали доступны. В работе использованы только тестовые профили. Код работающего приложения и его данные не редактировались.
+Three testers reviewed the web app independently. A separate run checked the same issues through the interface. The local server on port 4173 initially failed to respond. Running `./start-dresscode.sh` brought both the API and the web client online. The testers used only test profiles and left the running app’s code and data untouched.
 
-## Что расходится с замыслом
+These reports describe the build before the update. The [retest](RETEST.md) covers the subsequent fixes. The reports and logs are English translations. The [original screenshots and results](https://github.com/snopshot26/DRESSCODE/tree/867381c/docs/qa-2026-12-29) show the Russian interface used at the time.
 
-В [плане](../../PLAN.md) раздел 04 начинает знакомство с демонстрации и заполнения гардероба. В разделе 07 мерки служат для сверки с таблицей конкретной модели. Раздел 09 предлагает покупку как дополнение к существующим вещам. По исходной идее человеку должна быть доступна персональная помощь ещё до того, как он разберёт шкаф. Отсюда разрыв между ожиданием и возможностью приложения даже там, где код действует по плану.
+## Where the experience fell short
 
-1. [Утро на телефоне](morning/REPORT.md) охватывает первый вход, условия дня и влияние температуры на выбор обуви.
-2. [Фото и профиль](vision/REPORT.md) сравнивает разные мерки при одинаковых вещах, импорт одного общего кадра и четырёх отдельных файлов.
-3. [Покупки](shopping/REPORT.md) проверяют новый профиль, размеры, бюджет и поведение учебных остатков.
+The original idea was to offer personal advice before someone had cataloged their wardrobe. The [plan](../../PLAN.md) took a different starting point. Section 04 opened with a demo and wardrobe setup. Section 07 used measurements to check a particular garment’s size chart. Section 09 treated shopping as a way to complement items people already owned. Even where the code followed the plan, a new user could struggle to get personal advice.
 
-## С чего начать исправления
+- [Morning routine on a phone](morning/REPORT.md) covers first use, plans for the day and how temperature affected shoe choices.
+- [Photos and personalization](vision/REPORT.md) compares two measurement profiles with identical wardrobes and tests one group photo against four separate files.
+- [Shopping](shopping/REPORT.md) covers a new profile, sizes, budgets and sample inventory.
 
-| Порядок | Где искать | Что проверить после правки |
-|---|---|---|
-| 1. Погода | src/domain/weather.ts, src/components/Context.tsx, src/domain/stylist.ts | «Минус пять» и −5 приводят к одинаковому контексту или уточнению. Автоматическое вечернее значение не переносится на другой запрос. На короткий выход при +5 °C приоритет у закрытой обуви |
-| 2. Текст | src/domain/requests.ts, src/components/Context.tsx | «Без» и «не хочу» исключают названные вещи во всех вариантах дня. Если условий слишком много, приложение объясняет конфликт. Учитываются пожелания, сделанные до заполнения шкафа |
-| 3. Размеры | src/components/Shop.tsx, src/domain/market.ts | У обуви и одежды отдельные фильтры. Для EU 42 и 42 с известной европейской системой результаты совпадают. Неизвестная система требует уточнения |
-| 4. Главный экран | src/components/Today.tsx, Profile.tsx, BodyScan.tsx, Photos.tsx | С чистого профиля доступны два самостоятельных сценария. После фото себя можно получить объяснённый пример посадки или список нужных данных. После добавления вещей можно сразу собрать комплект под свой день |
-| 5. Покупки | src/components/Shop.tsx, src/domain/market.ts | Даже без шкафа человек получает сочетание и список вещей. Реклама раскрыта, выдача доступна повторно с изменёнными фильтрами, цены и наличие опираются на реальный источник |
+## Recommended fixes in priority order
 
-## Повторить проверку
+| Area | Relevant files | What to verify |
+| --- | --- | --- |
+| 1. Weather | `src/domain/weather.ts`, `src/components/Context.tsx`, `src/domain/stylist.ts` | “Minus five” and −5 lead to the same conditions or a request for clarification. A new request clears the previous automatic evening temperature. Closed-toe shoes take priority even for a short outing at +5 °C. |
+| 2. Requests | `src/domain/requests.ts`, `src/components/Context.tsx` | “Without” and “I don’t want” exclude the named items from every outfit for the day. The app explains conflicting constraints and honors preferences given before wardrobe setup. |
+| 3. Sizes | `src/components/Shop.tsx`, `src/domain/market.ts` | Shoes and clothing have separate filters. EU 42 and 42 give the same results when the sizing system is known to be European. If it is unknown, the app asks for clarification. |
+| 4. Home screen | `src/components/Today.tsx`, `Profile.tsx`, `BodyScan.tsx`, `Photos.tsx` | A new profile offers two independent paths. After uploading a photo of themselves, users see a fit example with an explanation or a list of missing information. After adding clothes, they can immediately build an outfit for their day. |
+| 5. Shopping | `src/components/Shop.tsx`, `src/domain/market.ts` | Users can get an outfit and a shopping list with an empty wardrobe. The app labels ads, lets users search again with new filters and gets prices and availability from a real source. |
 
-Из корня проекта с Node.js 24, зависимостями проекта и Chromium Playwright выполни
+## Original results and scope
+
+[The first full run](https://github.com/snopshot26/DRESSCODE/blob/867381c/docs/qa-2026-12-29/intent/results.json) included ten checks. Both controls passed and eight checks found discrepancies. Three of the eight failures exposed the same problem with negation. This targeted set cannot estimate the success rate across all user requests.
+
+The screenshots and data cover only the web app. The testers did not assess a hardware camera, a native build, a physical phone, measurement accuracy on people or fulfillment by a real store.
+
+## Run the checks
+
+From the project root, with Node.js 24, project dependencies and Playwright Chromium installed, run
 
 ```sh
 npm run build
 node --import tsx tests/acceptance/intent.mjs
 ```
 
-[Сценарий](../../tests/acceptance/intent.mjs) сам запускает временный сервер с отдельной базой в памяти. Каждый независимый сценарий использует свежий профиль. Внутри проверки смены условий повторный запрос продолжается в том же сеансе. Результаты попадут в `.local/intent-check/`. При расхождениях команда возвращает код 1. Прогон отделён от прежних 140 браузерных проверок.
+The [acceptance script](../../tests/acceptance/intent.mjs) starts a temporary server with its own in-memory database. Each independent scenario gets a fresh profile. The change-of-plans check keeps both requests in one session. The script writes results to `.local/intent-check/` and exits with code 1 on a discrepancy. This run is separate from the original 140 browser checks.
 
-[Протокол первого полного прогона](intent/results.json) содержит десять проверок, из которых две контрольные прошли и восемь выявили расхождения. Восемь сбоев включают три примера одного дефекта отрицаний. Это целевой набор, по нему нельзя оценить процент успешных запросов всех пользователей. Снимки и данные относятся к веб-версии. Аппаратная камера, нативная сборка, физический телефон, точность мерок на людях и реальная поставка магазина в этой серии не проверялись.
+## English edition
+
+All ten [English request checks](intent/results.json) passed on December 29. The screenshots in `intent/` show the corresponding English screens. To reproduce the checks, build the site and run `node --import tsx tests/acceptance/intent.mjs`. The script writes new captures and results to `.local/intent-check/` using a temporary database and isolated browser profiles.

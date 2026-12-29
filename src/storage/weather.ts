@@ -9,7 +9,6 @@ const normalize = (s: string) =>
   s
     .trim()
     .toLowerCase()
-    .replaceAll('ё', 'е')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
 export async function findPlaces(query: string) {
@@ -22,7 +21,7 @@ export async function findPlaces(query: string) {
       throw e
     }))
   const result: (Place & { country: string; match: number })[] = []
-  const regions = new Intl.DisplayNames('ru', { type: 'region' })
+  const regions = new Intl.DisplayNames('en-US', { type: 'region' })
   for (const row of list) {
     const [city, ascii, alt, region, latitude, longitude, timezone] = row
     const matches = [...alt.split('|'), city, ascii].filter((n) => normalize(n).startsWith(q))
@@ -51,11 +50,11 @@ async function requestWeather(url: string) {
       connectTimeout: 8000,
       disableRedirects: true,
     })
-    if (response.status !== 200) throw Error('Погода недоступна.')
+    if (response.status !== 200) throw Error('The forecast is unavailable.')
     return hourlySchema.parse(response.data.hourly)
   }
   const response = await fetch(url, { signal: timeout(8000), credentials: 'omit' })
-  if (!response.ok) throw Error('Погода недоступна.')
+  if (!response.ok) throw Error('The forecast is unavailable.')
   return hourlySchema.parse((await response.json()).hourly)
 }
 export async function weatherFor(place: Place, hour: number) {

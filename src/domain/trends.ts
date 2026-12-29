@@ -2,14 +2,14 @@ import { z } from 'zod'
 import { keys, occasions, plusDay, slots, type Day, type Garment, type Profile } from './model'
 
 export const patterns = {
-  accent: 'Один насыщенный цвет',
-  layers: 'Второй слой',
-  mono: 'Два элемента одного цвета',
-  repeat: 'Один оттенок в обуви и одежде',
-  contrast: 'Светлое с тёмным',
-  line: 'Рубашка или джемпер с прямым низом',
-  quiet: 'Комплект без принта в двух спокойных цветах',
-  pattern: 'Один принт среди однотонных вещей',
+  accent: 'One bold color',
+  layers: 'Layers',
+  mono: 'Two pieces in one color',
+  repeat: 'Match your shoes to your outfit',
+  contrast: 'Light and dark',
+  line: 'Shirt or sweater with straight-leg bottoms',
+  quiet: 'Two muted colors, no prints',
+  pattern: 'A single print with solid colors',
 }
 const text = (n: number) => z.string().trim().min(1).max(n)
 const id = text(64).regex(/^[a-z0-9_-]+$/)
@@ -39,12 +39,15 @@ const ruleSchema = z
       .default([]),
   })
   .strict()
-  .refine((r) => r.start <= r.end && r.end <= plusDay(r.start, 27), 'Срок приёма от 1 до 28 дней.')
-  .refine((r) => !r.contexts.some((c) => r.exclude.includes(c)), 'Противоречивые поводы.')
+  .refine(
+    (r) => r.start <= r.end && r.end <= plusDay(r.start, 27),
+    'A styling tip must run for 1 to 28 days.',
+  )
+  .refine((r) => !r.contexts.some((c) => r.exclude.includes(c)), 'Conflicting occasions.')
   .refine(
     (r) =>
       !(r.requires.includes('one') && (r.requires.includes('top') || r.requires.includes('bottom'))),
-    'Нельзя одновременно требовать платье и раздельный комплект.',
+    'A dress and separates cannot both be required.',
   )
 export const editionSchema = z
   .object({
@@ -55,7 +58,7 @@ export const editionSchema = z
   .strict()
   .refine(
     (e) => new Set(e.rules.map((r) => r.id)).size === e.rules.length,
-    'У каждого приёма должен быть отдельный ID.',
+    'Each styling tip needs a unique ID.',
   )
 export type Edition = z.infer<typeof editionSchema>
 type Rule = Edition['rules'][number]
@@ -63,14 +66,14 @@ export type Trend = Rule & { matches: (items: Garment[]) => boolean }
 
 // These are styling exercises, not claims about popularity or shop inventory.
 const schedule = [
-  ['accent', 'Один яркий акцент', 'Оставь один выразительный цвет на нейтральном фоне.'],
-  ['layers', 'Слой поверх основы', 'Добавь второй слой поверх базового верха.'],
-  ['mono', 'Тон в тон', 'Повтори основной цвет в двух деталях.'],
-  ['contrast', 'Свет и тень', 'Соедини очень светлую вещь с тёмной, чтобы подчеркнуть линии силуэта.'],
-  ['repeat', 'Цветовая рифма', 'Повтори оттенок обуви в одной из вещей.'],
-  ['quiet', 'Два спокойных тона', 'Собери комплект без принтов из двух нейтральных оттенков.'],
-  ['pattern', 'В центре внимания', 'Оставь один принт, а остальные вещи выбери однотонными.'],
-  ['line', 'Прямая линия', 'Попробуй рубашку или джемпер с прямыми брюками или джинсами.'],
+  ['accent', 'A pop of color', 'Let one vibrant shade stand out against a neutral base.'],
+  ['layers', 'Layer up', 'Add a second layer over a simple top.'],
+  ['mono', 'Tone on tone', 'Repeat one color in two pieces.'],
+  ['contrast', 'Light and shade', 'Pair a light piece with a dark one to define the silhouette.'],
+  ['repeat', 'A matching detail', 'Echo the color of your shoes in another piece.'],
+  ['quiet', 'Two neutrals', 'Combine two neutral shades and skip the prints.'],
+  ['pattern', 'In focus', 'Choose one print and keep the rest solid.'],
+  ['line', 'Clean lines', 'Try a shirt or sweater with straight-leg pants or jeans.'],
 ] as const
 const issue = '2026-12-01'
 export const baseEdition = editionSchema.parse({
@@ -82,8 +85,8 @@ export const baseEdition = editionSchema.parse({
     title,
     explanation,
     author: 'DRESSCODE',
-    source: 'Студийная подборка',
-    season: 'Универсальный',
+    source: 'Studio selection',
+    season: 'All regions',
     start: plusDay('2026-12-04', i * 28),
     end: plusDay('2026-12-04', i * 28 + 27),
   })),
@@ -110,8 +113,10 @@ export function matchesRule(rule: Rule, items: Garment[]) {
       )
     case 'line':
       return (
-        items.some((i) => i.slot === 'bottom' && i.fit === 'regular' && /брюк|джинс/i.test(i.name)) &&
-        items.some((i) => i.slot === 'top' && /рубашк|джемпер/i.test(i.name))
+        items.some(
+          (i) =>
+            i.slot === 'bottom' && i.fit === 'regular' && /trousers|pants|jeans|chinos/i.test(i.name),
+        ) && items.some((i) => i.slot === 'top' && /(?<!t-)shirt|sweater|jumper/i.test(i.name))
       )
     case 'quiet':
       return (

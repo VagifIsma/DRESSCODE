@@ -7,8 +7,8 @@ import { amend, figures, inventory, money, post, practice, type Scenario } from 
 import { chooseJson, Demo, Files, Note, Reset, Save, Start, Stat } from './ui'
 
 const stockState = (r: Stock, at: number) =>
-  !r.quantity ? 'Нет в наличии' : visible(r, at) ? 'В наличии' : 'Срок истёк'
-const filters = ['Все статусы', 'В наличии', 'Нет в наличии', 'Срок истёк']
+  !r.quantity ? 'Out of stock' : visible(r, at) ? 'In stock' : 'Expired'
+const filters = ['All statuses', 'In stock', 'Out of stock', 'Expired']
 const size = 12
 export function Shops() {
   const [s, set] = useState<Scenario>()
@@ -38,27 +38,27 @@ export function Shops() {
   if (!s)
     return (
       <Start
-        kicker="01 / Магазины"
+        kicker="01 / Stores"
         title={
           <>
-            Проверка
+            Inventory
             <br />
-            ассортимента
+            review
           </>
         }
-        summary="Проверь наличие по точкам, сроки обновления и расчёт за заказы с учётом возвратов."
+        summary="Check stock by location, see when inventory expires, and review fees after refunds."
         action={
           <Files
-            label="Проверить файлы"
+            label="Check files"
             dark
             multiple
             accept=".csv,.json"
-            help="Выбери вместе два файла — кампанию JSON и полный остаток CSV."
+            help="Select the campaign JSON and the full inventory CSV together."
             load={async (files) => {
               const config = files.find((f) => /\.json$/i.test(f.name)),
                 csv = files.find((f) => /\.csv$/i.test(f.name))
               if (!config || !csv || files.length !== 2)
-                throw Error('Нужны один JSON кампании и один CSV с остатками.')
+                throw Error('Select one campaign JSON and one inventory CSV.')
               const [params, rows] = await Promise.all([config.text(), csv.text()])
               const parsed = inventory(chooseJson(params), rows)
               if (!current.current) apply(parsed)
@@ -73,7 +73,8 @@ export function Shops() {
   const example = training(now)
   const test = s.demo && s.campaign.id === 'preview' && s.campaign.partner === 'preview'
   const change = (f: (value: Scenario) => Scenario) => {
-    if (!current.current || current.current.campaign !== s.campaign) throw Error('Проверка уже закрыта.')
+    if (!current.current || current.current.campaign !== s.campaign)
+      throw Error('This review is already closed.')
     apply(f(current.current))
   }
   const selected = s.rows.filter(
@@ -93,38 +94,38 @@ export function Shops() {
     <div className="report">
       <div className="heading">
         <div>
-          <div className="eyebrow">01 / Магазины</div>
-          <h1>Ассортимент</h1>
+          <div className="eyebrow">01 / Stores</div>
+          <h1>Inventory</h1>
           <p className="sub">
             {s.campaign.partner} · {s.campaign.id} · {summary.status}
           </p>
         </div>
         <div className="right">
           <Demo show={s.demo} />
-          <Reset label="Закрыть проверку" onReset={() => apply()} />
+          <Reset label="Close review" onReset={() => apply()} />
         </div>
       </div>
       <dl className="stats">
         <Stat
           n={summary.available}
-          name="В наличии"
-          sub={'из ' + summary.total + ' вариантов по точкам'}
+          name="In stock"
+          sub={'of ' + summary.total + ' variants across locations'}
         />
-        <Stat n={summary.soldOut} name="Нет в наличии" />
-        <Stat n={summary.expired} name="Просрочено" />
-        <Stat n={summary.canShow} name="Могут попасть в выдачу" sub="До личных фильтров" />
+        <Stat n={summary.soldOut} name="Out of stock" />
+        <Stat n={summary.expired} name="Expired" />
+        <Stat n={summary.canShow} name="Eligible to display" sub="Before personal filters" />
       </dl>
       <div className="spread">
         <div>
           <div className="between">
-            <h2>Остатки</h2>
-            <span className="sub">Найдено · {selected.length}</span>
+            <h2>Inventory</h2>
+            <span className="sub">Matches · {selected.length}</span>
           </div>
           <div className="filters">
             <input
-              aria-label="Поиск по ассортименту"
+              aria-label="Search inventory"
               type="search"
-              placeholder="Название, размер…"
+              placeholder="Item, size…"
               value={q}
               onChange={(e) => {
                 query(e.target.value)
@@ -132,22 +133,22 @@ export function Shops() {
               }}
             />
             <select
-              aria-label="Филиал"
+              aria-label="Branch"
               value={branch}
               onChange={(e) => {
                 pick(e.target.value)
                 go(0)
               }}
             >
-              <option value="">Все точки</option>
+              <option value="">All locations</option>
               {s.campaign.branches.map((b) => (
                 <option key={b} value={b}>
-                  {b} · {s.rows.find((r) => r.branch === b)?.district || 'Без остатков'}
+                  {b} · {s.rows.find((r) => r.branch === b)?.district || 'No stock'}
                 </option>
               ))}
             </select>
             <select
-              aria-label="Наличие"
+              aria-label="Availability"
               value={filter}
               onChange={(e) => {
                 state(e.target.value)
@@ -172,20 +173,18 @@ export function Shops() {
                 </div>
                 <div className="stock-meta">
                   <span>{money(r.price)}</span>
-                  <small>{r.quantity} шт.</small>
+                  <small>Qty · {r.quantity}</small>
                 </div>
                 <small className={visible(r, now) ? 'ok' : 'bad'}>{stockState(r, now)}</small>
               </li>
             ))}
           </ul>
-          {!selected.length && (
-            <Note>По этим условиям вариантов нет. Измени фильтры или строку поиска.</Note>
-          )}
+          {!selected.length && <Note>No variants match. Try different filters or search terms.</Note>}
           {pages > 1 && (
             <div className="pager">
               <button
                 className="light"
-                aria-label="Предыдущая страница"
+                aria-label="Previous page"
                 disabled={!index}
                 onClick={() => go(index - 1)}
               >
@@ -196,7 +195,7 @@ export function Shops() {
               </span>
               <button
                 className="light"
-                aria-label="Следующая страница"
+                aria-label="Next page"
                 disabled={index + 1 >= pages}
                 onClick={() => go(index + 1)}
               >
@@ -206,59 +205,58 @@ export function Shops() {
           )}
           <div className="actions">
             <Files
-              label="Обновить из CSV"
+              label="Update from CSV"
               accept=".csv"
               load={async ([f]) => {
                 const csv = await f.text()
                 change((x) => amend(x, csv))
-                return 'Изменения проверены. Остатки обновлены в этом окне.'
+                return 'Changes verified. Inventory updated in this window.'
               }}
             />
           </div>
           <small>
-            Добавляются только изменения. Варианты старше одного часа или с истёкшим сроком скрыты от
-            покупателей.
+            Only the changes apply. Shoppers can’t see expired listings or inventory more than an hour
+            old.
           </small>
         </div>
         <aside>
-          <h2>Сверка заказов</h2>
+          <h2>Order reconciliation</h2>
           <dl className="lines">
             <div>
-              <dt>Оплачено заказов</dt>
+              <dt>Paid orders</dt>
               <dd>{summary.orders + summary.returns}</dd>
             </div>
             <div>
-              <dt>Полных возвратов</dt>
+              <dt>Full refunds</dt>
               <dd>{summary.returns}</dd>
             </div>
             <div>
-              <dt>После возвратов</dt>
+              <dt>Net orders</dt>
               <dd>{summary.orders}</dd>
             </div>
             <div>
-              <dt>Оборот</dt>
+              <dt>Sales</dt>
               <dd>{money(summary.turnover)}</dd>
             </div>
             <div>
-              <dt>За один заказ</dt>
+              <dt>Fee per order</dt>
               <dd>{money(s.campaign.fee)}</dd>
             </div>
             <div>
-              <dt>Бюджет</dt>
+              <dt>Budget</dt>
               <dd>{money(s.campaign.budget)}</dd>
             </div>
             <div>
-              <dt>Остаток бюджета</dt>
+              <dt>Remaining budget</dt>
               <dd>{money(summary.remaining)}</dd>
             </div>
           </dl>
           <div className="total" role="status">
-            <span>Расчётное начисление</span>
+            <span>Estimated charge</span>
             <strong>{money(summary.charge)}</strong>
           </div>
           <small>
-            Учитывается один платёж за заказ. Дополнительные продажи не измерены. Средства не
-            списываются.
+            We count one payment per order. We don’t measure incremental sales or collect fees here.
           </small>
           {test ? (
             <div className="actions">
@@ -267,55 +265,55 @@ export function Shops() {
                 disabled={paid}
                 onClick={() => change((x) => post(x, [example.payment]))}
               >
-                {paid && <Check />}Учесть оплату
+                {paid && <Check />}Record payment
               </button>
               <button
                 className="light"
                 disabled={!paid || refunded}
                 onClick={() => change((x) => post(x, [example.refund]))}
               >
-                Полный возврат
+                Full refund
               </button>
               {paid && (
                 <button className="text-link" onClick={() => apply({ ...s, events: [] })}>
-                  Сбросить расчёт
+                  Reset totals
                 </button>
               )}
             </div>
           ) : (
             <div className="actions">
               <Files
-                label="Загрузить события"
+                label="Load events"
                 multiple
                 accept=".json"
-                help="Один JSON на оплату или полный возврат. При одновременном выборе сначала идут оплаты."
+                help="Select one JSON file per payment or full refund. Studio processes payments first when you load both together."
                 load={async (list) => {
                   const events = await Promise.all(
                     list.map(async (f) => chooseJson<{ kind?: string }>(await f.text())),
                   )
                   events.sort((a, b) => Number(a?.kind === 'refund') - Number(b?.kind === 'refund'))
                   change((x) => post(x, events))
-                  return 'События обработаны. Дубликаты исключены.'
+                  return 'Events processed. Duplicates excluded.'
                 }}
               />
             </div>
           )}
           {test && (
             <details>
-              <summary>Шаблоны для магазина</summary>
+              <summary>Store templates</summary>
               <div className="actions">
                 <Save name="campaign.json" value={example.campaign}>
-                  Кампания
+                  Campaign
                 </Save>
                 <Save csv name="inventory.csv" value={example.inventory}>
-                  Остатки
+                  Inventory
                 </Save>
                 <Save csv name="delta.csv" value={example.delta}>
-                  Изменения
+                  Changes
                 </Save>
               </div>
               <small>
-                Показ выключен. Подставь реквизиты магазина и актуальные даты перед использованием.
+                Offers are off. Enter your store details and current dates before using these templates.
               </small>
             </details>
           )}
@@ -323,14 +321,14 @@ export function Shops() {
       </div>
       <div className="actions end">
         <Save name="dresscode-stock-summary.json" value={summary}>
-          Скачать сводку
+          Download summary
         </Save>
         <button className="light" onClick={() => window.print()}>
           <Printer />
-          Печать сводки
+          Print summary
         </button>
       </div>
-      <small>В печать попадут сводные показатели и текущая страница остатков.</small>
+      <small>The printout includes the summary and the current page of inventory.</small>
     </div>
   )
 }

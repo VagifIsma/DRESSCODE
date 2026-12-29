@@ -15,24 +15,24 @@ const app = await createServer({
 })
 const cases = []
 const weatherCloset = [
-  'Белая футболка',
-  'Прямые джинсы',
-  'Кроссовки',
-  'Пальто из шерсти',
-  'Стёганый пуховик',
-  'Тёмная водолазка',
-  'Кожаные сандалии',
+  'White T-shirt',
+  'Straight-leg jeans',
+  'Running shoes',
+  'Wool coat',
+  'Quilted puffer',
+  'Dark turtleneck',
+  'Leather sandals',
 ]
 const base = [
-  'Джемпер в рубчик',
-  'Прямые джинсы',
-  'Брюки с защипами',
-  'Белые кеды',
-  'Ботинки челси',
-  'Замшевый бомбер',
-  'Рубашка в полоску',
-  'Кожаные лоферы',
-  'Пальто из шерсти',
+  'Ribbed sweater',
+  'Straight-leg jeans',
+  'Pleated trousers',
+  'White sneakers',
+  'Chelsea boots',
+  'Suede bomber',
+  'Striped shirt',
+  'Leather loafers',
+  'Wool coat',
 ]
 let browser
 try {
@@ -40,7 +40,7 @@ try {
   browser = await chromium.launch()
   async function scenario(name, items, run) {
     const p = await browser.newPage({
-      locale: 'ru-RU',
+      locale: 'en-US',
       timezoneId: 'Asia/Baku',
       viewport: { width: 390, height: 844 },
       hasTouch: true,
@@ -53,11 +53,11 @@ try {
     const snapshot = async (id) =>
       p.screenshot({ path: folder + '/' + id + '.png', animations: 'disabled' })
     async function ask(text, id) {
-      await click('Планы и погода')
-      await p.getByText('Описать день своими словами').click()
-      await label('Описание дня').fill(text)
-      await click('Подобрать образ')
-      await p.getByRole('button', { name: 'Планы и погода', exact: true }).waitFor()
+      await click('Plans and weather')
+      await p.getByText('Describe your day in your own words').click()
+      await label('Day description').fill(text)
+      await click('Suggest an outfit')
+      await p.getByRole('button', { name: 'Plans and weather', exact: true }).waitFor()
       await snapshot(id)
       return {
         text,
@@ -71,10 +71,10 @@ try {
     }
     try {
       await p.goto(url)
-      await click('Выбрать свои вещи')
+      await click('Choose my items')
       for (const item of items) await click(item)
-      await click('Собрать образ')
-      await p.getByText('Из гардероба', { exact: true }).waitFor()
+      await click('Build an outfit')
+      await p.getByText('From your wardrobe', { exact: true }).waitFor()
       await run({ ask, click, verify, p, snapshot, label })
     } catch (error) {
       cases.push({ name, error: error.message, passed: false })
@@ -85,87 +85,96 @@ try {
     }
   }
   for (const [id, temp] of [
-    ['cold-words', 'минус пять'],
+    ['cold-words', 'minus five'],
     ['cold-digits', '-5'],
   ]) {
-    await scenario('Собеседование зимой', weatherCloset, async ({ ask, verify }) => {
+    await scenario('Winter interview', weatherCloset, async ({ ask, verify }) => {
       const result = await ask(
-        'Иду на собеседование, на улице ' + temp + ', пешком 20 минут. Что сегодня надеть?',
+        'Going to an interview, it’s ' +
+          temp +
+          ' outside and I’ll walk for 20 minutes. What should I wear today?',
         id,
       )
       verify(
         id,
-        '−5 °C, тёплый верх, закрытая обувь',
+        '−5 °C, warm outerwear and closed-toe shoes',
         result,
         /[-−]5°/.test(result.weather) &&
-          result.items.some((n) => /пуховик|пальто/i.test(n)) &&
-          !result.items.includes('Кожаные сандалии'),
+          result.items.some((n) => /puffer|coat/i.test(n)) &&
+          !result.items.includes('Leather sandals'),
       )
     })
   }
   await scenario(
-    'Короткий выход в холод',
-    [...weatherCloset, 'Ботинки челси'],
+    'Brief outing in cold weather',
+    [...weatherCloset, 'Chelsea boots'],
     async ({ ask, verify }) => {
       const result = await ask(
-        'На прогулку, на улице 10 минут. Сейчас +6, позже +5, облачно.',
+        'Going for a walk, 10 minutes outside. Now +6, later +5, cloudy.',
         'cold-brief',
       )
       verify(
         'cold-brief',
-        'При +5 °C есть закрытая обувь, открытые сандалии не должны быть первым выбором',
+        'At +5 °C, closed-toe shoes should take priority over sandals if available',
         result,
-        result.items.some((n) => /ботинки|кроссовки/i.test(n)) &&
-          !result.items.includes('Кожаные сандалии'),
+        result.items.some((n) => /boots|running shoes/i.test(n)) &&
+          !result.items.includes('Leather sandals'),
       )
     },
   )
-  await scenario('Новые условия', weatherCloset, async ({ ask, click, verify, label }) => {
-    await ask('Иду на собеседование, на улице -5, пешком 20 минут', 'before-hot')
-    const result = await ask('Иду с друзьями гулять, на улице +29, хочу лёгкую одежду', 'after-hot')
-    await click('Планы и погода')
-    const later = await label('Позже, °C').inputValue()
+  await scenario('Change of plans', weatherCloset, async ({ ask, click, verify, label }) => {
+    await ask('Going to an interview, it’s -5 outside and I’ll walk for 20 minutes', 'before-hot')
+    const result = await ask(
+      'Going for a walk with friends, it’s +29 outside and I want light clothing',
+      'after-hot',
+    )
+    await click('Plans and weather')
+    const later = await label('Later, °C').inputValue()
     verify(
       'after-hot',
-      'При новом запросе старое автоматически подставленное значение −5 не учитывается',
+      'A new request ignores the previous automatically filled value of −5',
       { ...result, later },
-      Number(later) !== -5 && !result.items.includes('Стёганый пуховик'),
+      Number(later) !== -5 && !result.items.includes('Quilted puffer'),
     )
   })
   for (const [id, question, excluded] of [
-    ['no-jeans', 'На каждый день, без джинсов и без кед. +18, сухо.', ['Прямые джинсы', 'Белые кеды']],
+    [
+      'no-jeans',
+      'Everyday, no jeans and no sneakers. +18, dry.',
+      ['Straight-leg jeans', 'White sneakers'],
+    ],
     [
       'no-shirt',
-      'В офис, без рубашки и без лоферов. На такси. +19, ясно.',
-      ['Рубашка в полоску', 'Кожаные лоферы'],
+      'To the office, no shirt and no loafers. Taking a taxi. +19, clear.',
+      ['Striped shirt', 'Leather loafers'],
     ],
     [
       'no-trousers',
-      'На свидание. Не хочу надевать брюки и лоферы. На улице +19, сухо.',
-      ['Брюки с защипами', 'Кожаные лоферы'],
+      'Going on a date. I don’t want to wear trousers or loafers. It’s +19 outside, dry.',
+      ['Pleated trousers', 'Leather loafers'],
     ],
   ]) {
-    await scenario('Явное исключение', base, async ({ ask, verify }) => {
+    await scenario('Explicit exclusions', base, async ({ ask, verify }) => {
       const result = await ask(question, id)
       verify(
         id,
-        'Выбрать альтернативу без вещей из запроса',
+        'Choose an alternative without the excluded items',
         result,
         result.items.length > 0 && !result.items.some((n) => excluded.includes(n)),
       )
     })
   }
   await scenario(
-    'Мой размер',
-    ['Джемпер в рубчик', 'Прямые джинсы', 'Кожаные лоферы', 'Рубашка в полоску'],
+    'My size',
+    ['Ribbed sweater', 'Straight-leg jeans', 'Leather loafers', 'Striped shirt'],
     async ({ click, verify, label, p, snapshot }) => {
-      await click('Профиль')
-      await click(/Размеры и мерки/)
-      await label('Одежда').fill('M')
-      await label('Обувь').fill('EU 42')
-      await click('Сохранить')
-      await click('Образы')
-      await click('Чем дополнить?')
+      await click('Profile')
+      await click(/Sizes and measurements/)
+      await label('Clothing').fill('M')
+      await label('Shoes').fill('EU 42')
+      await click('Save')
+      await click('Outfits')
+      await click('What’s missing?')
       await p.route('**/api/stock', (route) =>
         route.fulfill({
           json: {
@@ -175,24 +184,24 @@ try {
           },
         }),
       )
-      await click('Магазины рядом')
-      await click('Мой размер · M')
-      await click('Обувь')
-      const size = label('Размер')
+      await click('Nearby stores')
+      await click('My size · M')
+      await click('Shoes')
+      const size = label('Size')
       const stayed = await size.inputValue()
-      verify('switch-category', 'Размер одежды не фильтрует обувь', stayed, stayed !== 'M')
-      await click('Мой размер · EU 42')
-      await click('Найти в магазинах')
+      verify('switch-category', 'Clothing size does not filter shoes', stayed, stayed !== 'M')
+      await click('My size · EU 42')
+      await click('Find in stores')
       await snapshot('shoe-eu')
       const offer = async () => p.locator('.sponsor').isVisible()
       const eu = await offer()
       await size.fill('42')
       await snapshot('shoe-number')
       const number = await offer()
-      verify('shoe-number', 'В учебном магазине есть предложение 42', number, number)
+      verify('shoe-number', 'The sample store offers size 42', number, number)
       verify(
         'shoe-eu',
-        'При одинаковой системе размеров кнопка EU 42 находит ту же обувь, что и 42',
+        'Within the same sizing system, EU 42 finds the same shoes as 42',
         { eu, number },
         number && eu,
       )

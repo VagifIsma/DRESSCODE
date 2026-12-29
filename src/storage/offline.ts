@@ -33,14 +33,14 @@ export async function prepareModels(signal: AbortSignal, progress: (n: number) =
       redirect: 'error',
       cache: 'no-store',
     })
-    if (!response.ok || !response.body) throw Error('Распознавание временно недоступно.')
+    if (!response.ok || !response.body) throw Error('Image recognition is temporarily unavailable.')
     const reader = response.body.getReader()
     let received = 0
     const stream = new ReadableStream({
       async pull(controller) {
         const { value, done } = await reader.read()
         if (done) {
-          if (received !== size) throw Error('Файл повреждён.')
+          if (received !== size) throw Error('The file is damaged.')
           controller.close()
           return
         }
@@ -62,6 +62,6 @@ export async function prepareModels(signal: AbortSignal, progress: (n: number) =
     await store.put(path, new Response(stream, { headers }))
     completed += size
   }
-  if ((await remaining()).length) throw Error('Браузер не сохранил все файлы.')
+  if ((await remaining()).length) throw Error('Your browser didn’t save all the files.')
   progress(100)
 }

@@ -8,49 +8,46 @@ test('personal fabric and fit exclusions and a targeted diary answer survive a r
   const click = (name: string | RegExp) => button(name).click()
   await p.goto('/')
   for (const n of [
-    'Выбрать свои вещи',
-    'Джемпер в рубчик',
-    'Кожаные лоферы',
-    'Белые кеды',
-    'Брюки с защипами',
-    'Прямые джинсы',
-    'Собрать образ',
+    'Choose my items',
+    'Ribbed sweater',
+    'Leather loafers',
+    'White sneakers',
+    'Pleated trousers',
+    'Straight-leg jeans',
+    'Build an outfit',
   ])
     await click(n)
-  await click('Профиль')
-  await click(/Мой стиль/)
-  await p.getByText('Исключить посадку или материал').click()
-  await p
-    .getByRole('group', { name: 'Исключить посадку' })
-    .getByRole('button', { name: 'Свободная' })
-    .click()
-  await p.getByLabel('Материалы через запятую').fill('Кожа, шерсть')
-  await click('Сохранить')
-  await click('Сегодня')
+  await click('Profile')
+  await click(/My style/)
+  await p.getByText('Exclude fits or materials').click()
+  await p.getByRole('group', { name: 'Exclude fit' }).getByRole('button', { name: 'Relaxed' }).click()
+  await p.getByLabel('Materials, separated by commas').fill('Leather, wool')
+  await click('Save')
+  await click('Today')
   await p.reload()
-  await expect(p.locator('.cutout.bottom')).toHaveAttribute('title', 'Прямые джинсы')
-  await expect(p.locator('.cutout.shoes')).toHaveAttribute('title', 'Белые кеды')
-  await expect(button('Следующий образ')).toHaveCount(0)
-  await click('Надену')
-  await click('Образы')
-  await click('Удалось надеть?')
-  await click('Да, носил')
-  await click('Холодно')
-  await click('Обувь')
-  await click('Сохранить')
-  await expect(button('Изменить отметку')).toBeVisible()
+  await expect(p.locator('.cutout.bottom')).toHaveAttribute('title', 'Straight-leg jeans')
+  await expect(p.locator('.cutout.shoes')).toHaveAttribute('title', 'White sneakers')
+  await expect(button('Next outfit')).toHaveCount(0)
+  await click("I'll wear this")
+  await click('Outfits')
+  await click('Did you wear it?')
+  await click('Yes, I wore it')
+  await click('Cold')
+  await click('Shoes')
+  await click('Save')
+  await expect(button('Edit entry')).toBeVisible()
   await p.reload()
-  await click('Изменить отметку')
-  await expect(button('Обувь')).toHaveAttribute('aria-pressed', 'true')
-  await click('Комфортно')
-  await expect(button('Обувь')).toHaveCount(0)
-  await click('Сохранить')
-  await click('Профиль')
-  await click(/Мой стиль/)
-  await p.getByText('Исключить посадку или материал').click()
-  await expect(p.getByLabel('Материалы через запятую')).toHaveValue('кожа, шерсть')
-  await click('Вернуть все посадки и ткани')
-  await click('Сохранить')
-  await click('Сегодня')
-  await expect(button('Следующий образ')).toBeVisible()
+  await click('Edit entry')
+  await expect(button('Shoes')).toHaveAttribute('aria-pressed', 'true')
+  await click('Comfortable')
+  await expect(button('Shoes')).toHaveCount(0)
+  await click('Save')
+  await click('Profile')
+  await click(/My style/)
+  await p.getByText('Exclude fits or materials').click()
+  await expect(p.getByLabel('Materials, separated by commas')).toHaveValue('leather, wool')
+  await click('Allow all fits and fabrics')
+  await click('Save')
+  await click('Today')
+  await expect(button('Next outfit')).toBeVisible()
 })

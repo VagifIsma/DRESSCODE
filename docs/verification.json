@@ -1,12 +1,12 @@
 {
   "date": "2026-12-28",
   "environment": "Linux x86-64 · Node.js 24.24.0 · Playwright 1.66.1",
-  "conditions": "Собранный веб-клиент. Последовательный прогон, один процесс, без повторов. Официальное название проекта safari в настройках означает мобильную конфигурацию WebKit. Использованы локальные сервисы и подготовленные данные.",
+  "conditions": "Production web build, one worker, sequential runs without retries. The safari project uses a mobile WebKit configuration. Local services and prepared data.",
   "projects": {
     "desktop": "Chromium 1440×900",
     "phone": "Chromium 390×844",
     "firefox": "Firefox 1280×800",
-    "safari": "WebKit 375×812 на Linux"
+    "safari": "WebKit 375×812 on Linux"
   },
   "passed": {
     "logicAndServer": 49,

@@ -96,7 +96,7 @@ export function summarizePilot(reports: PilotReport[], enrolled: number) {
       byCode.set(r.code, r)
   }
   if (!Number.isInteger(enrolled) || enrolled < byCode.size || enrolled < 1)
-    throw Error('Проверь численность когорты.')
+    throw Error('Check the cohort size.')
   const medians: number[] = [],
     firstTimes: number[] = []
   let eligible = 0,
@@ -147,16 +147,16 @@ export function summarizePilot(reports: PilotReport[], enrolled: number) {
   const medianSeconds = percentile(medians, 0.5)
   const verdict =
     enrolled !== 30 || completed < enrolled
-      ? 'Недостаточно полных данных'
+      ? 'Insufficient complete data'
       : eligible <= 4
-        ? 'Остановить расширение'
+        ? 'Pause expansion'
         : eligible >= 10 &&
             medianSeconds !== null &&
             medianSeconds <= 60 &&
             paired >= 15 &&
             faster > paired / 2
-          ? 'Можно обсудить расширение'
-          : 'Проверить одну причину отказа'
+          ? 'Consider expanding'
+          : 'Investigate one reason for dropping out'
   return {
     enrolled,
     reports: byCode.size,

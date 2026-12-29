@@ -1,131 +1,131 @@
 [
   {
-    "name": "Собеседование зимой",
+    "name": "Winter interview",
     "id": "cold-words",
-    "expected": "−5 °C, тёплый верх, закрытая обувь",
+    "expected": "−5 °C, warm outerwear and closed-toe shoes",
     "actual": {
-      "text": "Иду на собеседование, на улице минус пять, пешком 20 минут. Что сегодня надеть?",
-      "weather": "Вручную\n-5°\nПогода и планы на день",
+      "text": "Going to an interview, it’s minus five outside and I’ll walk for 20 minutes. What should I wear today?",
+      "weather": "Manual\n-5°\nWeather and plans",
       "items": [
-        "Тёмная водолазка",
-        "Прямые джинсы",
-        "Кроссовки",
-        "Стёганый пуховик"
+        "Dark turtleneck",
+        "Straight-leg jeans",
+        "Running shoes",
+        "Quilted puffer"
       ]
     },
     "passed": true
   },
   {
-    "name": "Собеседование зимой",
+    "name": "Winter interview",
     "id": "cold-digits",
-    "expected": "−5 °C, тёплый верх, закрытая обувь",
+    "expected": "−5 °C, warm outerwear and closed-toe shoes",
     "actual": {
-      "text": "Иду на собеседование, на улице -5, пешком 20 минут. Что сегодня надеть?",
-      "weather": "Вручную\n-5°\nПогода и планы на день",
+      "text": "Going to an interview, it’s -5 outside and I’ll walk for 20 minutes. What should I wear today?",
+      "weather": "Manual\n-5°\nWeather and plans",
       "items": [
-        "Тёмная водолазка",
-        "Прямые джинсы",
-        "Кроссовки",
-        "Стёганый пуховик"
+        "Dark turtleneck",
+        "Straight-leg jeans",
+        "Running shoes",
+        "Quilted puffer"
       ]
     },
     "passed": true
   },
   {
-    "name": "Короткий выход в холод",
+    "name": "Brief outing in cold weather",
     "id": "cold-brief",
-    "expected": "При +5 °C есть закрытая обувь, открытые сандалии не должны быть первым выбором",
+    "expected": "At +5 °C, closed-toe shoes should take priority over sandals if available",
     "actual": {
-      "text": "На прогулку, на улице 10 минут. Сейчас +6, позже +5, облачно.",
-      "weather": "Вручную\n6°\nПогода и планы на день",
+      "text": "Going for a walk, 10 minutes outside. Now +6, later +5, cloudy.",
+      "weather": "Manual\n6°\nWeather and plans",
       "items": [
-        "Белая футболка",
-        "Прямые джинсы",
-        "Кроссовки",
-        "Стёганый пуховик"
+        "White T-shirt",
+        "Straight-leg jeans",
+        "Running shoes",
+        "Quilted puffer"
       ]
     },
     "passed": true
   },
   {
-    "name": "Новые условия",
+    "name": "Change of plans",
     "id": "after-hot",
-    "expected": "При новом запросе старое автоматически подставленное значение −5 не учитывается",
+    "expected": "A new request ignores the previous automatically filled value of −5",
     "actual": {
-      "text": "Иду с друзьями гулять, на улице +29, хочу лёгкую одежду",
-      "weather": "Вручную\n29°\nПогода и планы на день",
+      "text": "Going for a walk with friends, it’s +29 outside and I want light clothing",
+      "weather": "Manual\n29°\nWeather and plans",
       "items": [
-        "Белая футболка",
-        "Прямые джинсы",
-        "Кожаные сандалии"
+        "White T-shirt",
+        "Straight-leg jeans",
+        "Leather sandals"
       ],
       "later": "29"
     },
     "passed": true
   },
   {
-    "name": "Явное исключение",
+    "name": "Explicit exclusions",
     "id": "no-jeans",
-    "expected": "Выбрать альтернативу без вещей из запроса",
+    "expected": "Choose an alternative without the excluded items",
     "actual": {
-      "text": "На каждый день, без джинсов и без кед. +18, сухо.",
-      "weather": "Вручную\n18°\nПогода и планы на день",
+      "text": "Everyday, no jeans and no sneakers. +18, dry.",
+      "weather": "Manual\n18°\nWeather and plans",
       "items": [
-        "Рубашка в полоску",
-        "Брюки с защипами",
-        "Кожаные лоферы"
+        "Striped shirt",
+        "Pleated trousers",
+        "Leather loafers"
       ]
     },
     "passed": true
   },
   {
-    "name": "Явное исключение",
+    "name": "Explicit exclusions",
     "id": "no-shirt",
-    "expected": "Выбрать альтернативу без вещей из запроса",
+    "expected": "Choose an alternative without the excluded items",
     "actual": {
-      "text": "В офис, без рубашки и без лоферов. На такси. +19, ясно.",
-      "weather": "Вручную\n19°\nПогода и планы на день",
+      "text": "To the office, no shirt and no loafers. Taking a taxi. +19, clear.",
+      "weather": "Manual\n19°\nWeather and plans",
       "items": [
-        "Джемпер в рубчик",
-        "Брюки с защипами",
-        "Белые кеды"
+        "Ribbed sweater",
+        "Pleated trousers",
+        "White sneakers"
       ]
     },
     "passed": true
   },
   {
-    "name": "Явное исключение",
+    "name": "Explicit exclusions",
     "id": "no-trousers",
-    "expected": "Выбрать альтернативу без вещей из запроса",
+    "expected": "Choose an alternative without the excluded items",
     "actual": {
-      "text": "На свидание. Не хочу надевать брюки и лоферы. На улице +19, сухо.",
-      "weather": "Вручную\n19°\nПогода и планы на день",
+      "text": "Going on a date. I don’t want to wear trousers or loafers. It’s +19 outside, dry.",
+      "weather": "Manual\n19°\nWeather and plans",
       "items": [
-        "Рубашка в полоску",
-        "Прямые джинсы",
-        "Белые кеды"
+        "Striped shirt",
+        "Straight-leg jeans",
+        "White sneakers"
       ]
     },
     "passed": true
   },
   {
-    "name": "Мой размер",
+    "name": "My size",
     "id": "switch-category",
-    "expected": "Размер одежды не фильтрует обувь",
+    "expected": "Clothing size does not filter shoes",
     "actual": "",
     "passed": true
   },
   {
-    "name": "Мой размер",
+    "name": "My size",
     "id": "shoe-number",
-    "expected": "В учебном магазине есть предложение 42",
+    "expected": "The sample store offers size 42",
     "actual": true,
     "passed": true
   },
   {
-    "name": "Мой размер",
+    "name": "My size",
     "id": "shoe-eu",
-    "expected": "При одинаковой системе размеров кнопка EU 42 находит ту же обувь, что и 42",
+    "expected": "Within the same sizing system, EU 42 finds the same shoes as 42",
     "actual": {
       "eu": true,
       "number": true

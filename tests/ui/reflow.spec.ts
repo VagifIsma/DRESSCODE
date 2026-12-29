@@ -8,18 +8,18 @@ test('T15 a very long name allows reading, editing and returning from a short vi
   const button = (name: string) => p.getByRole('button', { name, exact: true })
   await p.goto('/')
   for (const title of [
-    'Выбрать свои вещи',
-    'Красное платье',
-    'Белые кеды',
-    'Собрать образ',
-    'Гардероб',
-    'Красное платье',
-    'Изменить',
+    'Choose my items',
+    'Red dress',
+    'White sneakers',
+    'Build an outfit',
+    'Wardrobe',
+    'Red dress',
+    'Edit',
   ])
     await button(title).click()
-  const name = 'Ш'.repeat(64)
-  await p.getByLabel('Название', { exact: true }).fill(name)
-  await button('Сохранить').click()
+  const name = 'W'.repeat(64)
+  await p.getByLabel('Name', { exact: true }).fill(name)
+  await button('Save').click()
   const details = p.getByRole('dialog', { name })
   await expect(details).toBeVisible()
   for (const viewport of [
@@ -39,11 +39,11 @@ test('T15 a very long name allows reading, editing and returning from a short vi
     expect(await heading.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
     const scrollArea = details.locator('.drawer-inner')
     expect(await scrollArea.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
-    const edit = details.getByRole('button', { name: 'Изменить', exact: true })
+    const edit = details.getByRole('button', { name: 'Edit', exact: true })
     await edit.scrollIntoViewIfNeeded()
     await expect(edit).toBeInViewport({ ratio: 0.8 })
     await edit.click()
-    await expect(p.getByLabel('Название', { exact: true })).toHaveValue(name)
+    await expect(p.getByLabel('Name', { exact: true })).toHaveValue(name)
     await p.keyboard.press('Escape')
     await expect(details).toBeVisible()
   }

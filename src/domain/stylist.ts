@@ -26,32 +26,36 @@ export const raining = (day: Day) => ['rain', 'snow'].includes(day.weather.sky)
 export const available = (i: Garment, d: Day) => i.status === 'ready' && i.skip !== d.date
 const needsCoat = (d: Day) => Math.min(d.weather.temp, d.weather.later) < 7 && d.outside !== 'short'
 export function blockedBy(i: Garment, d: Day, p: Profile) {
-  if (d.omitted?.includes(i.id)) return 'исключено на сегодня'
+  if (d.omitted?.includes(i.id)) return 'excluded for today'
   if (!available(i, d))
-    return i.status === 'wash' ? 'в стирке' : i.status === 'archive' ? 'в архиве' : 'отложено на сегодня'
-  if (p.exclude.includes(i.color)) return 'этот цвет исключён в профиле'
+    return i.status === 'wash'
+      ? 'in the laundry'
+      : i.status === 'archive'
+        ? 'archived'
+        : 'set aside for today'
+  if (p.exclude.includes(i.color)) return 'color excluded in your profile'
   const exclusion = excludedByStyle(i, p)
   if (exclusion) return exclusion
-  if (p.covered && !i.covered) return 'не подходит для закрытого образа'
-  if (d.strict && i.formal < 2 && i.slot !== 'extra') return 'не проходит строгий дресс-код'
+  if (p.covered && !i.covered) return 'too revealing for your coverage preference'
+  if (d.strict && i.formal < 2 && i.slot !== 'extra') return 'does not meet the dress code'
   if (
     (d.occasion === 'sport' || d.second === 'sport') &&
     !i.active &&
     i.slot !== 'extra' &&
     i.slot !== 'outer'
   )
-    return 'не подходит для тренировки'
+    return 'unsuitable for a workout'
   if (i.slot === 'shoes') {
-    if (d.walking && !i.walk) return 'неудобно долго ходить'
+    if (d.walking && !i.walk) return 'uncomfortable for long walks'
     if (raining(d) && i.rain !== 'yes')
-      return i.rain === 'unknown' ? 'нужно проверить защиту от влаги' : 'промокает'
+      return i.rain === 'unknown' ? 'check water resistance first' : 'not water resistant'
     if ((needsCoat(d) || Math.min(d.weather.temp, d.weather.later) < 12) && i.warmth < 1)
-      return 'слишком легко для холода'
+      return 'too light for the cold'
   }
   if (i.slot === 'outer' && raining(d) && d.outside !== 'short' && i.rain !== 'yes')
-    return 'нужна защита от осадков'
-  if (i.slot === 'outer' && needsCoat(d) && i.warmth < 2) return 'нужна более тёплая верхняя одежда'
-  if (i.slot === 'bottom' && needsCoat(d) && !i.warmth) return 'прохладно для долгой прогулки'
+    return 'rain protection needed'
+  if (i.slot === 'outer' && needsCoat(d) && i.warmth < 2) return 'warmer outerwear needed'
+  if (i.slot === 'bottom' && needsCoat(d) && !i.warmth) return 'too light for a long walk'
   return ''
 }
 export function validParts(pieces: Garment[], day: Day) {
@@ -67,7 +71,8 @@ export function validParts(pieces: Garment[], day: Day) {
 export const titleOf = (day: Day) => {
   const first = occasions[day.occasion],
     second = day.second && occasions[day.second]
-  return second && second !== first ? first + ' и ' + second.toLowerCase() : first
+  if (day.occasion === 'office' && day.second === 'dinner') return 'From work to dinner'
+  return second && second !== first ? first + ' and ' + second.toLowerCase() : first
 }
 const formalTarget = {
   sport: 0,
@@ -215,28 +220,28 @@ function explain(pieces: Garment[], c: Context, trend?: Trend) {
   const shoes = pieces.find((i) => i.slot === 'shoes')
   const notes: string[] = []
   if (low < -15 || d.weather.temp > 36 || d.weather.wind > 70)
-    notes.push('Условия необычные. Проверь, подходит ли твоя одежда для такой погоды.')
+    notes.push('Unusual weather ahead. Double-check that this outfit will keep you comfortable.')
   if (shoes && c.history.shoes && c.history.previousShoes !== undefined) {
     const warmer = c.history.shoes > 0
     const changed = (shoes.warmth - c.history.previousShoes) * c.history.shoes > 0
     notes.push(
       changed
         ? warmer
-          ? 'В похожий день мёрзли ноги. Сегодня обувь теплее.'
-          : 'В похожий день ногам было жарко. Эта пара легче.'
+          ? 'Your feet felt cold in similar weather. This pair is warmer.'
+          : 'Your feet felt hot in similar weather. This pair is lighter.'
         : warmer
-          ? 'В похожий день мёрзли ноги. Проверь, хватит ли тепла в этой паре.'
-          : 'В похожий день ногам было жарко. Проверь эту пару.',
+          ? 'Your feet felt cold in similar weather. Check that this pair is warm enough.'
+          : 'Your feet felt hot in similar weather. Check how this pair feels.',
     )
   } else if (low < 5 && shoes && shoes.warmth < 2)
-    notes.push('В этой обуви на улице может быть холодно. Для долгой прогулки нужна пара потеплее.')
+    notes.push('Your feet might get cold. Choose warmer shoes for a long walk.')
   if (raining(d))
     notes.push(
       d.weather.sky === 'snow'
-        ? 'Для снега выбрана обувь с защитой от влаги.'
-        : 'На случай дождя выбрана непромокаемая обувь.',
+        ? 'These water-resistant shoes will help in the snow.'
+        : 'These shoes will keep your feet dry in the rain.',
     )
-  else if (d.walking) notes.push('В этой паре удобно долго ходить.')
+  else if (d.walking) notes.push('This pair is comfortable for long walks.')
   const upperHeat = pieces.reduce(
     (n, i) => n + (['top', 'one', 'layer', 'outer'].includes(i.slot) ? i.warmth : 0),
     0,
@@ -248,70 +253,69 @@ function explain(pieces: Garment[], c: Context, trend?: Trend) {
   )
     notes.push(
       c.history.upper > 0
-        ? 'По твоей отметке в дневнике верх подобран теплее.'
-        : 'По твоей отметке в дневнике верх подобран легче.',
+        ? 'Your diary suggests a warmer top today.'
+        : 'Your diary suggests a lighter top today.',
     )
   else if (outer && d.weather.later < d.weather.temp - 2)
     notes.push(
-      'К вечеру ' +
+      'Expect ' +
         (d.weather.later > 0 ? '+' : '') +
         d.weather.later +
-        '°. Возьми с собой верхнюю одежду.',
+        '° by evening. Bring an outer layer.',
     )
   else if (outer && d.weather.wind > 28)
     notes.push(
       outer.wind === 'yes'
-        ? 'Выбрана верхняя одежда с защитой от ветра.'
+        ? 'This outer layer blocks the wind.'
         : outer.wind === 'no'
-          ? 'На улице ветрено, а эта вещь продувается. Подумай о дополнительном слое.'
-          : 'Проверь, защитит ли верхняя одежда от ветра.',
+          ? 'It’s windy and this piece lets air through. Consider another layer.'
+          : 'Check how well this outer layer blocks the wind.',
     )
   else if ((outer || layer) && low < 18)
-    notes.push('На улице пригодится ещё один слой. В помещении его можно снять.')
-  else if (low > 23 && !layer && !outer) notes.push('В тёплый день можно обойтись без верхней одежды.')
+    notes.push('Wear an extra layer outside and take it off indoors.')
+  else if (low > 23 && !layer && !outer) notes.push('It’s warm enough to skip an outer layer.')
   if (!outer && !layer && low < 12 && c.layerNeed)
-    notes.push('На улице может быть холодно. Добавь тёплый слой, если он есть.')
-  if (d.strict) notes.push('Все основные вещи подходят для строгого дресс-кода.')
+    notes.push('It might get cold outside. Add a warm layer if you have one.')
+  if (d.strict) notes.push('All the main pieces meet the dress code.')
   if (trend) notes.push(trend.explanation)
   if (!notes.length && shoes?.walk && d.outside !== 'short')
-    notes.push('Удобная обувь подойдёт для прогулки.')
+    notes.push('These shoes are comfortable for walking.')
   if (d.weather.manual && (!d.custom || d.weather.confirmed === false)) {
     notes.length = 0
     if (trend) notes.push(trend.explanation)
     else if (d.pinned.length)
       notes.push(
-        'В основе — ' +
+        'Built around ' +
           pieces
             .filter((i) => d.pinned.includes(i.id))
             .map((i) => i.name.toLowerCase())
-            .join(' и ') +
+            .join(' and ') +
           '.',
       )
-    else if (pieces.some((i) => i.pattern))
-      notes.push('Принт задаёт ритм, однотонные вещи его уравновешивают.')
-    else if (pieces.some((i) => i.favorite)) notes.push('Комплект собран вокруг любимой вещи.')
+    else if (pieces.some((i) => i.pattern)) notes.push('The solid colors balance the print.')
+    else if (pieces.some((i) => i.favorite)) notes.push('This outfit starts with a favorite piece.')
     else if (pieces.some((i) => i.fit === 'loose') && pieces.some((i) => i.fit === 'slim'))
-      notes.push('Свободный крой сочетается с более прилегающим силуэтом.')
-    else if (d.strict) notes.push('Комплект соответствует строгому дресс-коду.')
-    else if (d.walking) notes.push('Удобная обувь пригодится для долгой прогулки.')
+      notes.push('A relaxed cut balances a closer fit.')
+    else if (d.strict) notes.push('This outfit meets the dress code.')
+    else if (d.walking) notes.push('Comfortable shoes will help on a long walk.')
     else
       notes.push(
         d.occasion === 'everyday'
-          ? 'Вещи из твоего шкафа на каждый день.'
-          : 'Образ из твоего гардероба с учётом планов на день.',
+          ? 'Everyday pieces from your wardrobe.'
+          : 'An outfit from your wardrobe for today’s plans.',
       )
-    notes.push('Уточни погоду перед выходом.')
+    notes.push('Check the weather before you head out.')
   }
   if (!notes.length) {
     const accents = pieces.filter(accent)
     notes.push(
       accents.length === 1
-        ? colors[accents[0].color][0] + ' оттенок выделяется на спокойном фоне.'
+        ? colors[accents[0].color][0] + ' stands out against neutral tones.'
         : accents.length === 0
-          ? 'Спокойная палитра объединяет вещи в один комплект.'
-          : 'Оттенки можно поддержать аксессуаром в тон.',
+          ? 'A muted palette ties the outfit together.'
+          : 'Try an accessory that picks up one of these colors.',
     )
-    if (pieces.some((i) => i.favorite)) notes.push('В основе — любимая вещь.')
+    if (pieces.some((i) => i.favorite)) notes.push('The outfit starts with a favorite piece.')
   }
   return notes.slice(0, 2).join(' ')
 }
@@ -430,15 +434,15 @@ export function recommend(v: Vault, edition?: Edition): Answer {
   const pins = new Map<Slot, Garment>()
   for (const id of d.pinned) {
     const i = v.items.find((x) => x.id === id)
-    if (!i) return none('Закреплённой вещи больше нет в шкафу.', true)
+    if (!i) return none('A pinned item is no longer in your wardrobe.', true)
     const why = blockedBy(i, d, v.profile)
-    if (why) return none('«' + i.name + '» — ' + why + '. Измени условия или открепи вещь.', true)
-    if (pins.has(i.slot)) return none('Выбери одну закреплённую вещь в этой категории.', true)
+    if (why) return none('“' + i.name + '” — ' + why + '. Change your plans or unpin this item.', true)
+    if (pins.has(i.slot)) return none('Keep just one pinned item in this category.', true)
     pins.set(i.slot, i)
   }
   const partsPinned = pins.has('top') || pins.has('bottom')
   if (pins.has('one') && partsPinned)
-    return none('Для платья не нужны отдельные верх и низ. Открепи одну из вещей.', true)
+    return none('A dress replaces both the top and bottom. Unpin one of the items.', true)
   for (const i of v.items)
     if (!blockedBy(i, d, v.profile) && (!pins.has(i.slot) || pins.get(i.slot) === i))
       groups[i.slot].push(i)
@@ -453,29 +457,29 @@ export function recommend(v: Vault, edition?: Edition): Answer {
   )
   if (byPreference)
     return none(
-      '«' +
+      '“' +
         byPreference.name +
-        '» — ' +
+        '” — ' +
         excludedByStyle(byPreference, v.profile) +
-        '. Проверь карточку или настройки стиля.',
+        '. Check the item details or your style preferences.',
     )
   if (d.strict && (d.occasion === 'sport' || d.second === 'sport') && !groups.shoes.length)
-    return none('Для тренировки и строгого дресс-кода понадобятся разные комплекты. Выбери один повод.')
+    return none('A workout and a formal event need different outfits. Pick one occasion.')
   if (!groups.shoes.length) {
     if (raining(d) && v.items.some((i) => i.slot === 'shoes' && available(i, d) && i.rain !== 'yes'))
-      return none('Нет доступной обуви для осадков. Проверь защиту от влаги в карточке пары.')
-    if (d.walking) return none('Нужна удобная пара для долгой прогулки.')
-    return none('Добавь подходящую обувь или проверь доступность своей пары.')
+      return none('No shoes available for wet weather. Check water resistance in the shoe details.')
+    if (d.walking) return none('Choose comfortable shoes for a long walk.')
+    return none('Add suitable shoes or check if your pair is available.')
   }
   if (!groups.outer.length && needsCoat(d))
-    return none('Для долгого выхода на холод нужна тёплая верхняя одежда.')
+    return none('You need warm outerwear for a long time outside in the cold.')
   if ((partsPinned || !groups.one.length) && (!groups.bottom.length || !groups.top.length)) {
     if (!groups.bottom.length && !groups.top.length)
-      return none('Нужно платье или сочетание верха и низа.')
+      return none('Choose a dress or pair a top with bottoms.')
     return none(
       !groups.bottom.length
-        ? 'Добавь подходящий низ, например брюки или юбку.'
-        : 'Не хватает верха. Подойдёт рубашка или джемпер.',
+        ? 'Add bottoms, such as trousers or a skirt.'
+        : 'Add a top, such as a shirt or sweater.',
     )
   }
   let limited = false
@@ -557,8 +561,8 @@ export function recommend(v: Vault, edition?: Edition): Answer {
   if (!count && !looks.length)
     return none(
       d.rejected.length
-        ? 'Других вариантов пока нет. Верни пропущенные образы.'
-        : 'Эти слои не сочетаются по посадке. Попробуй заменить один из них.',
+        ? 'No more outfits to show. Bring back the ones you skipped.'
+        : 'These layers do not fit together. Try swapping one of them.',
       !!d.pinned.length,
     )
   const baseIdentity = (o: Outfit) =>

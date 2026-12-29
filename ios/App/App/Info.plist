@@ -65,15 +65,15 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
     <key>NSLocationWhenInUseUsageDescription</key>
-    <string>Чтобы рассчитать расстояние до магазинов на карте Баку.</string>
+    <string>DRESSCODE uses your location to show how far you are from stores on the Baku map.</string>
     <key>NSCameraUsageDescription</key>
-    <string>Снять одежду для добавления в личный гардероб.</string>
+    <string>Take photos of your clothes to add them to your wardrobe.</string>
     <key>NSPhotoLibraryUsageDescription</key>
-    <string>Выбрать снимки вещей из медиатеки для гардероба.</string>
+    <string>Choose photos of clothes from your library to add them to your wardrobe.</string>
     <key>NSPhotoLibraryAddUsageDescription</key>
-    <string>Сохранить снимок по вашему выбору.</string>
+    <string>Save a photo you choose to your library.</string>
     <key>CFBundleLocalizations</key>
-    <array><string>ru</string></array>
+    <array><string>en</string></array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 </dict>

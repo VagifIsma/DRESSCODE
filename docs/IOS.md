@@ -1,27 +1,28 @@
-# DRESSCODE на iPhone и iPad
+# Dress Code for iPhone and iPad
 
-В архиве DRESSCODE-iOS-Xcode находится проект Xcode с готовым интерфейсом и моделями. Для его открытия не требуется собирать сайт из исходников. Для запуска понадобятся Mac, Xcode, соединение с интернетом для первого разрешения Swift-пакетов и учётная запись разработчика для подписи на устройстве. Версия iOS в проекте — от 15.
+The `DRESSCODE-iOS-Xcode` archive contains the Xcode project, built interface and models. You can open it without rebuilding the website. Use a Mac with Xcode, internet access for initial Swift package resolution and a developer account for device signing. The deployment target is iOS 15.
 
-## Проверить в симуляторе
+## Simulator
 
-1. Распакуй весь архив. Оставь рядом папки ios и node_modules. Во второй лежат только локальные Swift-плагины и их лицензии.
-2. Открой `ios/App/App.xcodeproj` в Xcode. Дождись подключения пакетов Capacitor, камеры и файловой системы через Swift Package Manager.
-3. Выбери схему App и симулятор iPhone. Нажми Run. Проверь экран «Сегодня», составление комплекта из двух вещей и повторный запуск. Для проверки медиатеки перенеси в симулятор собственный снимок вещи.
-4. Для проверки сборки из терминала можно выполнить из корня архива
+1. Extract the whole archive. Keep `ios` and `node_modules` next to each other. The latter contains local plugin sources and supporting files.
+2. Open `ios/App/App.xcodeproj`. Wait for Swift Package Manager to resolve Capacitor, camera and filesystem packages.
+3. Select the App scheme and an iPhone simulator. Choose Run. Check Today, build an outfit with two items and relaunch. Drag a garment photo into the simulator to test library access.
+
+To check the build from the archive root, run these commands.
 
 ```sh
 xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App
 xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath .build CODE_SIGNING_ALLOWED=NO build
 ```
 
-## На устройстве
+## Physical device
 
-В настройках таргета App открой Signing & Capabilities и выбери Team. Если идентификатор studio.dresscode.wardrobe занят или недоступен, задай свой. Запусти через Run на подключённом телефоне. Для распространения подготовь архив, подпись и декларации приватности под свою организацию.
+Under the App target, open Signing & Capabilities and select your team. Replace `studio.dresscode.wardrobe` if unavailable. Connect the phone and choose Run. For distribution, prepare an archive, signature and privacy declarations for your organization.
 
-Проверка на телефоне должна охватить отказ в доступе к камере, ограниченную медиатеку, съёмку и обрезку, поворот, клавиатуру, безопасные зоны экрана, работу без сети и системное меню «Поделиться». Проверь расход памяти при обработке фото и перенос личной копии на другое устройство. Для проверки входа задай доверенный HTTPS-адрес в настройках аккаунта. Сервер не нужен для гостевого шкафа.
+Test camera denial, limited library access, capture, cropping, rotation, keyboard, safe areas, offline use and the system share sheet. Check memory during photo processing and transfer a private backup to another device. Enter a trusted HTTPS server in account settings to test sign-in. Guest wardrobes work without a server.
 
-## Обновить интерфейс
+## Updating the interface
 
-Для изменения кода используй полный архив исходников и инструкцию из docs/OPERATION.md. После правок выполни `npm run mobile:sync` в основном проекте. Команда заменяет сгенерированное содержимое ios/App/App/public. Отдельный архив для Xcode создаётся командой `python3 scripts/package-delivery.py ios`.
+Work from the complete source project and follow `docs/OPERATION.md`. Run `npm run mobile:sync` after changes. This replaces generated files in `ios/App/App/public`. Use `python3 scripts/package-delivery.py ios` to create the separate Xcode archive.
 
-Архив подготовлен на Linux. Проверены структура ресурсов, XML, состав локальных Swift-пакетов и соответствие моделей. Запуск в Safari WebKit на Linux не заменяет испытания WKWebView и камеры на iOS. Готовой подписи и файла IPA в комплекте нет.
+The original Linux packaging checks covered resource structure, XML, local Swift packages and model consistency. Linux WebKit tests do not establish WKWebView or camera behavior on iOS. The package excludes signing credentials and a signed IPA.

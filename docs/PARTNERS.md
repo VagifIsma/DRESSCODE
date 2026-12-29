@@ -1,16 +1,14 @@
-# DRESSCODE · Оператор пилота
+# Dress Code pilot operations
 
-Для предварительной проверки без сервера открой [Студию](STUDIO.md). Она сверяет остатки, события продаж и добровольные отчёты пилота, помогает подготовить выпуск редакции. В рабочую базу записывает только оператор.
+Use [Studio](STUDIO.md) offline to review inventory, sales, voluntary pilot reports and editorial editions. The server owner runs all write operations locally. There is no remote inventory editor. Users open partner offers explicitly from an item or **What’s missing?**. Daily outfit selection never reads the campaign table.
 
-Служебные операции выполняются в терминале владельца сервера. Удалённого интерфейса записи остатков нет. У пользователя магазин открывается только через «Чем дополнить?» или «Что к ней подойдёт?». Рекомендации на день не читают таблицу кампаний.
+Run the tools from the same directory and with the same database settings as the server. The source command `npm run partner -- report preview` corresponds to `./runtime/node --env-file-if-exists=.env runtime/partner.mjs report preview` in portable Linux. The same convention applies to `edition.mjs` and `pilot.mjs`.
 
-В исходниках команда выглядит как `npm run partner -- report preview`. В переносимой версии Linux эквивалентом будет `./runtime/node --env-file-if-exists=.env runtime/partner.mjs report preview`. Точно так же доступны `edition.mjs` и `pilot.mjs`. Рабочая папка и настройки базы должны совпадать у оператора и сервера.
+## Practice on an isolated database
 
-## Проверить импорт на учебной базе
+For portable Linux, substitute `./runtime/node runtime/partner-example.mjs` for `npm run partner:example` and `./runtime/node runtime/partner.mjs` for `npm run partner --` in this exercise.
 
-Для переносимой версии Linux запусти `./runtime/node runtime/partner-example.mjs` вместо `npm run partner:example`. Во всех остальных командах блока вместо `npm run partner --` используй `./runtime/node runtime/partner.mjs`.
-
-В папке исходников следующие команды генерируют свежие даты и выключенную кампанию. Блок в скобках работает в отдельной базе. При повторе создания примера перезаписываются только учебные файлы в `.local/operator-example`. Не редактируй в этой папке рабочие файлы.
+The example creates fresh dates and a disabled campaign. The subshell uses a separate database. Regenerating the example overwrites training files in `.local/operator-example`. Keep live files elsewhere.
 
 ```sh
 npm run partner:example
@@ -27,37 +25,39 @@ npm run partner:example
 )
 ```
 
-Начальная полная выгрузка содержит 31 строку. Дельта обнуляет одну позицию. Повтор одного заказа даёт один платёж за результат в 8 AZN. После полного возврата ожидай один возврат, ноль чистых заказов и нулевое начисление. Эти суммы иллюстрируют работу алгоритма. Платежи и выставление счетов во внешней системе не выполняются.
+The full file has 31 rows. The delta sets one quantity to zero. Submitting one sale twice earns a single 8 AZN fee. A full refund leaves one refund, zero net orders and zero fees. The example performs no external payments or invoicing.
 
-## Подключить настоящую точку
+## Connect a store
 
-1. Согласуй географию, валюту, идентификацию вариантов и филиалов, частоту обновления, правила скрытия просроченного товара, домен ссылки, ставку за заказ и обработку полного возврата. Первая версия рассчитана на AZN. Используй отдельный ID для каждой кампании. Уточни права на использование данных и требования к маркировке для конкретного запуска.
-2. Подготовь JSON с полями `partner`, `id`, `start`, `end`, `budget`, `fee`, `enabled`, `branches` и `host`. Сроки указывай в ISO 8601 с часовым поясом. `host` содержит только доменное имя магазина. `fee` — фиксированная сумма в AZN за зачтённый заказ. В первой загрузке поставь `enabled: false`.
-3. Для каждого варианта и филиала создай строку CSV в UTF-8. Первая строка содержит названия колонок. Разделитель — запятая, дробная часть цены отделяется точкой.
+Agree on territory, currency, branch and variant IDs, refresh frequency, expiration, link domain, per-order fee and full refunds. The first version uses AZN. Give each campaign a separate ID. Confirm reuse rights and disclosure requirements for the launch.
+
+Create a JSON object with `partner`, `id`, `start`, `end`, `budget`, `fee`, `enabled`, `branches` and `host`. Use ISO 8601 timestamps with time zones. Enter only the store domain in `host`. The `fee` is a fixed AZN amount per credited order. Start with `enabled: false`.
+
+Prepare one UTF-8 CSV row per branch and variant. Use commas between columns, a decimal point in prices and this header.
 
 ```text
 partner,branch,variant,store,address,district,city,asset,title,size,price,currency,quantity,observed,expires,link,campaign
 ```
 
-| Поля | Что в них указать |
-|---|---|
-| `partner`, `branch`, `variant`, `campaign` | Коды латиницей, цифры, дефис и подчёркивание. Вариант однозначно определяет модель, цвет и размер внутри точки |
-| `store`, `address`, `district`, `city` | Отображаемое название, настоящий адрес, район и город. В интерфейсе нет вычисления расстояний |
-| `asset` и `title` | Ближайший силуэт из `public/wardrobe` без расширения, например `chinos`, и имя реального товара. Картинка помечается как пример. В переносимой версии смотри `dist/wardrobe` |
-| `size` | Строка до 16 символов с системой размера при необходимости. Сравнивается с вводом без учёта регистра |
-| `price`, `currency`, `quantity` | Положительная цена, AZN и целое количество. Ноль снимает вариант с показа |
-| `observed`, `expires` | Момент проверки наличия и срок годности в ISO 8601 с часовым поясом. При показе максимум один час с проверки |
-| `link` | HTTPS-ссылка на согласованном домене без логина и пароля в URL |
+| Fields | Required content |
+| --- | --- |
+| `partner`, `branch`, `variant`, `campaign` | Latin letters, digits, hyphens and underscores. A variant uniquely identifies model, color and size at the branch. |
+| `store`, `address`, `district`, `city` | Display name, physical address, district and city. Partner search does not compute distance. |
+| `asset`, `title` | Closest illustration in `public/wardrobe` without extension, such as `chinos`, and the real product name. The image is labeled as an example. Portable builds use `dist/wardrobe`. |
+| `size` | Up to 16 characters including the size system when needed. Matching ignores case. |
+| `price`, `currency`, `quantity` | Positive price, AZN and an integer quantity. Zero hides the variant. |
+| `observed`, `expires` | ISO 8601 check and expiry timestamps with time zones. Display lasts at most one hour from observation. |
+| `link` | HTTPS on the agreed domain, with no embedded credentials. |
 
-4. Выполни `npm run partner -- inventory campaign.json inventory.csv full`. Один файл содержит до 5000 строк. Для первой загрузки обязателен `full`. Он заменяет снимок кампании, убирая пропавшие строки. `delta` применяет только перечисленные изменения. Неверные даты, неизвестные силуэты, повторы или смена домена при частичной загрузке отклоняются до записи. Предыдущий снимок действует до своего срока.
-5. После проверки данных включи кампанию в JSON и повтори импорт со свежими остатками. Для экстренной остановки вызови `npm run partner -- pause ID`. Также поставь `enabled` в false в файле перед следующей загрузкой, иначе импорт сможет включить кампанию снова.
-6. Проверь на телефоне город, район, размер, цену и время. При пустом результате проверь наличие новой совместимой базы, дубликат в шкафу, закрепления, исключённые цвета и срок. За один просмотр предлагается одна товарная модель. Отдельное действие уточняет свежесть перед переходом по ссылке. Бронь отсутствует.
+1. Run `npm run partner -- inventory campaign.json inventory.csv full`. Each file can contain up to 5,000 rows. The required first `full` load replaces the snapshot, removing absent rows. Later `delta` loads change only listed rows. Invalid dates, unknown illustrations, duplicates or domain changes in a delta fail before writing. The previous snapshot remains valid until expiry.
+2. After review, enable the campaign in JSON and import fresh inventory. To stop it immediately, run `npm run partner -- pause ID`. Also set `enabled` to false in the next file to prevent reactivation.
+3. On a phone, check city, district, size, price and time. If nothing appears, check for new compatible combinations, wardrobe duplicates, pins, color exclusions and expiry. Each view offers one model. Users can recheck freshness before following a link. There are no reservations.
 
-**Сверка.** Загружай событие командой `npm run partner -- event ID событие.json`. Файл содержит `order` (неперсональный код заказа), `campaign`, `kind` (`paid` или `refund`) и положительную `amount` в AZN. Поддерживается полный возврат после оплаты. Повтор события с той же суммой не увеличивает итог. Для сверки используй `npm run partner -- report ID`. При остатке бюджета ниже одной ставки показ прекращается. Действующие рекламные кампании не должны пересекаться для одного и того же варианта и точки.
+**Reconciliation.** Run `npm run partner -- event ID event.json`. Provide `order` (a nonpersonal code), `campaign`, `kind` (`paid` or `refund`) and a positive `amount` in AZN. A full refund must follow payment. Repeated events with the same amount leave totals unchanged. Check `npm run partner -- report ID`. Placements stop when the remaining budget falls below one fee. Avoid overlapping active campaigns for the same variant and branch.
 
-**Ограничения пилота.** Товар сопоставляется с ближайшим шаблоном, фильтры применяются на устройстве. От партнёра нет таблиц лекал и лицензированных товарных снимков. Предусмотрена ручная сверка с таблицей марки. Переход или совпадение кода ещё не доказывает прирост продаж. Сверка не поддерживает частичные возвраты и не заменяет бухгалтерию. Весь выдаваемый список должен укладываться в 20 000 актуальных строк.
+**Limits.** The device applies filters to approximate templates. Partners provide neither pattern measurements nor licensed product photos in the pilot. Check brand charts manually. Clicks and code matches alone cannot establish incremental sales. Reconciliation excludes partial refunds and does not replace accounting. The complete response must fit within 20,000 current rows.
 
-## Выпуски редакции
+## Editorial editions
 
 ```sh
 npm run edition -- current
@@ -65,17 +65,17 @@ npm run edition -- example issue.json
 npm run edition -- check issue.json
 ```
 
-Пример копирует начальный выпуск. Дай новой подборке свой `version`, заполни `issued` и правила. Для каждого укажи уникальный `id`, заголовок `title`, краткое объяснение `explanation`, автора `author`, источник `source`, сезон `season` и диапазон `start`–`end` включительно в формате ГГГГ-ММ-ДД. Срок действия одного приёма до 28 дней. Указывай фактически проверенный источник. Демонстрационные упражнения не являются данными о популярности.
+The example copies the starter edition. Set a new `version`, an `issued` date and rules. Give each rule a unique `id`, `title`, short `explanation`, `author`, verified `source`, `season` and inclusive `start` and `end` dates in YYYY-MM-DD format. Limit each tip to 28 days. Exercises make no claims about popularity.
 
-- `match` выбирается из `accent`, `layers`, `mono`, `repeat`, `contrast`, `line`, `quiet`, `pattern`. Описание и пример сочетания выводит команда `check`.
-- `cities` задаёт написания названий городов. `contexts` — подходящие поводы. `exclude` — исключённые поводы. `requires` — обязательные категории. Пустой список не ограничивает применимость. Первый подходящий приём выигрывает. Профиль и город остаются на устройстве при запросе выпуска.
-- После проверки на контрольном шкафу и редакторского просмотра выполни `npm run edition -- publish issue.json`. Предыдущие версии сохраняются. Чтобы вернуть исходную, вызови `npm run edition -- activate studio-01`. ID выпуска нельзя использовать повторно.
-- Изменения доступны без перезапуска сервера. Клиент запрашивает утверждённый выпуск при открытии, затем перепроверяет раз в час и при восстановлении сети. Вне сети сохраняется последняя валидная версия. По истечении дат работает обычный подбор. Вклад приёма ограничен пятью баллами только в режиме «Смелее».
+- Choose `match` from `accent`, `layers`, `mono`, `repeat`, `contrast`, `line`, `quiet` or `pattern`. The `check` command describes the rule and shows an example.
+- Use `cities` for city spellings, `contexts` for relevant occasions, `exclude` for exceptions and `requires` for required categories. Empty lists impose no restrictions. The first matching rule wins. Edition requests leave city and profile on the device.
+- Test a control wardrobe and complete editorial review before `npm run edition -- publish issue.json`. Old versions remain available. Restore the initial version with `npm run edition -- activate studio-01`. Never reuse an edition ID.
+- No server restart is needed. Clients check on open, hourly and after reconnecting. They retain the last valid version offline. Ordinary selection resumes after expiry. A tip can add at most five points in the bolder mode only.
 
-## Отчёт исследования
+## Research reports
 
-В «Профиль → Данные и приватность» взрослый участник может добровольно включить пилот и ввести времена прежнего выбора в секундах для сопоставимых дней. По завершении он самостоятельно скачивает отчёт. Приложение не рассылает файлы и не подключает стороннюю аналитику.
+Adults can opt in under **Profile → Data and privacy** and enter previous decision times in seconds for comparable days. Participants download their own report. The app never sends files automatically or uses third-party analytics.
 
-Помести в отдельный каталог только согласованные отчёты, без резервных копий. Вызови `npm run pilot -- каталог 30`, где 30 — реальная численность исходной группы. Одна запись на случайный код. При повторах выбирается более длинный период и наиболее полный файл. При нескольких правках с одинаковым числом событий оставь последнюю выгрузку.
+Place consented reports alone in a separate directory. Run `npm run pilot -- reports 30`, replacing `reports` with that directory and `30` with the original enrollment. For each random code the tool prefers the longest period, then the most events. Keep only the newest export when edited reports tie.
 
-Сводка различает намерения, носку предложенного комплекта, самостоятельные изменения и пропуски. Первый выбор исключён из медианы повторного времени. Отрезки длиннее 15 минут отбрасываются из расчёта скорости. Для решения о расширении нужны полные данные по группе и проверка сопоставимости дней исследователем. Код участника не равен логину. Повторное включение после отказа создаёт новый код. Выгружай статистику по завершении 14 дней, пока локальный журнал за 30 дней содержит начало пилота.
+The summary distinguishes intention, confirmed suggested outfits, personal modifications and missed days. Repeat decision medians exclude the first choice and intervals over 15 minutes. Expansion requires complete cohort data and a researcher’s check that days are comparable. Participant codes are separate from logins. Rejoining after withdrawal assigns a new code. Export after day 14 while the 30-day local log still includes the start.

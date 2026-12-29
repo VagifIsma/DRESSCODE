@@ -22,7 +22,7 @@ export function Offline() {
         if (live) show(downloadSize(files))
       })
       .catch(() => {
-        if (live) warn('Браузер не разрешил сохранить файлы.')
+        if (live) warn('Your browser blocked file storage.')
       })
     return () => {
       live = false
@@ -40,7 +40,7 @@ export function Offline() {
       await prepareModels(task.signal, set)
     } catch {
       if (current.current && !task.signal.aborted)
-        warn('Загрузка прервалась. Проверь соединение и свободное место, затем продолжи.')
+        warn('Download interrupted. Check your connection and available storage, then resume.')
     } finally {
       if (current.current === task) {
         current.current = undefined
@@ -54,30 +54,27 @@ export function Offline() {
   if (!supported()) return null
   return (
     <section className="offline-tools">
-      <h3>Работа без сети</h3>
+      <h3>Offline access</h3>
       <p className="muted" role="status">
         {ready
-          ? 'Гардероб и подбор доступны без интернета. Для обновления прогноза понадобится сеть.'
-          : 'Загружаем приложение для работы без сети…'}
+          ? 'Your wardrobe and outfit suggestions work offline. You’ll need a connection to update the forecast.'
+          : 'Downloading the app for offline use…'}
       </p>
       {size !== undefined &&
         (size > 0 ? (
           <div className="mt">
-            <p>
-              Можно заранее загрузить распознавание одежды по фото. Осталось около {size} МБ. Лучше
-              использовать Wi-Fi.
-            </p>
+            <p>Download photo recognition for offline use. About {size} MB left. We recommend Wi-Fi.</p>
             {progress !== undefined ? (
               <div className="prepare-progress">
-                <progress aria-label="Загрузка моделей" max={100} value={progress} />
+                <progress aria-label="Downloading models" max={100} value={progress} />
                 <span>{progress}%</span>
                 <button className="text-link" onClick={() => current.current?.abort()}>
-                  Остановить <X size={16} />
+                  Stop <X size={16} />
                 </button>
               </div>
             ) : (
               <button className="outline mt full" disabled={!ready} onClick={() => void prepare()}>
-                Загрузить распознавание <Download size={18} />
+                Download photo recognition <Download size={18} />
               </button>
             )}
           </div>
@@ -85,16 +82,16 @@ export function Offline() {
           <div className="mt">
             <p className="inline">
               <Check size={19} />
-              Распознавание доступно без сети
+              Photo recognition is available offline
             </p>
             <button
               className="text-link"
               onClick={() =>
                 open({
                   kind: 'confirm',
-                  title: 'Удалить файлы распознавания?',
-                  text: 'Все вещи, фото и сохранённые образы останутся на месте. Для анализа новых снимков нужно будет заново скачать модели.',
-                  button: 'Удалить модели',
+                  title: 'Delete recognition files?',
+                  text: 'Your items, photos and saved outfits will stay here. You’ll need to download the models again to analyze new photos.',
+                  button: 'Delete models',
                   action: async () => {
                     await clearModels()
                     show(downloadSize(await remaining()))
@@ -102,7 +99,7 @@ export function Offline() {
                 })
               }
             >
-              <Trash2 size={18} /> Освободить место
+              <Trash2 size={18} /> Free up space
             </button>
           </div>
         ))}

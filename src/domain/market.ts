@@ -19,7 +19,7 @@ export const stockSchema = z
     address: name,
     district: name,
     city: name,
-    asset: code.refine((s) => Object.prototype.hasOwnProperty.call(byAsset, s), 'Нет такого шаблона'),
+    asset: code.refine((s) => Object.prototype.hasOwnProperty.call(byAsset, s), 'Unknown template'),
     title: name,
     size: z.string().trim().min(1).max(16),
     sizeSystem: z.enum(['EU', 'UK', 'US', 'RU']).optional(),
@@ -36,7 +36,7 @@ export const stockSchema = z
   })
   .refine(
     (r) => Date.parse(r.expires) > Date.parse(r.observed),
-    'Срок не может истечь раньше наблюдения',
+    'Expiry must come after the stock check',
   )
 export type Stock = z.infer<typeof stockSchema>
 export type ShoppingFilters = {
@@ -91,7 +91,7 @@ export function tryItem(v: Vault, candidate: Garment, anchor?: string) {
     return {
       analogue,
       looks: [],
-      reason: 'Эта вещь занимает место закреплённой. Проверь другую категорию или измени закрепление.',
+      reason: 'This would replace a pinned item. Choose another category or change the pin.',
     }
   const day = {
     ...resetSelection(v.day),
@@ -127,12 +127,12 @@ export function bestOffer(v: Vault, stock: Stock[], filters: ShoppingFilters, no
 export function sampleStock(now: number): Stock[] {
   const defaults = {
     partner: 'preview',
-    store: 'Магазин «Пример»',
+    store: 'Example Store',
     campaign: 'preview',
-    city: 'Баку',
-    address: 'Учебная точка',
+    city: 'Baku',
+    address: 'Training location',
     branch: 'first',
-    district: 'Центр',
+    district: 'Downtown',
     currency: 'AZN' as const,
     quantity: 1,
     observed: new Date(now - 12 * 60000).toISOString(),
@@ -161,7 +161,7 @@ export function sampleStock(now: number): Stock[] {
         title: i.name,
         size,
         price: 79 + n * 10,
-        ...(n % 2 === 1 ? { branch: 'second', district: 'Приморский' } : {}),
+        ...(n % 2 === 1 ? { branch: 'second', district: 'Waterfront' } : {}),
       }),
     )
   })

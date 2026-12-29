@@ -29,7 +29,7 @@ import { loadDrafts, writeDrafts } from '../storage/local'
 const MAX = 12
 import { nativePhoto } from '../vision/native'
 function draftFromFile(file: Blob): Draft {
-  return { file, id: uid(), crop: initial, selected: false, progress: 'В очереди' }
+  return { file, id: uid(), crop: initial, selected: false, progress: 'Queued' }
 }
 function PhotoOptions({
   row,
@@ -42,7 +42,7 @@ function PhotoOptions({
 }) {
   if (!row.options || row.options.length < 2) return null
   return (
-    <div className="photo-options chips" role="group" aria-label={'Уточнить вещь на фото ' + number}>
+    <div className="photo-options chips" role="group" aria-label={'Identify item in photo ' + number}>
       {row.options.map((key) => {
         const template = templateFor(key)
         if (!template) return null
@@ -83,13 +83,13 @@ function DraftEditor({
   }, [bounds, row.file])
   if (bounds)
     return (
-      <SheetFrame title="Кадрирование" onExit={() => show(false)} back>
+      <SheetFrame title="Crop photo" onExit={() => show(false)} back>
         <div className="drawer-body">
           <p className="intro">
-            Оставь в светлой рамке одну вещь. Если вещей несколько, каждую можно выделить отдельно.
+            Keep one item inside the light frame. If there are several, crop each one separately.
           </p>
           <div className="crop-frame">
-            <img src={src} alt="Исходный снимок" />
+            <img src={src} alt="Original photo" />
             <div
               className="crop-box"
               style={{
@@ -102,7 +102,7 @@ function DraftEditor({
           </div>
           {(['x', 'y', 'width', 'height'] as const).map((field, index) => (
             <label key={field} className="crop-slider">
-              {['Слева', 'Сверху', 'Ширина', 'Высота'][index]}
+              {['Left', 'Top', 'Width', 'Height'][index]}
               <input
                 type="range"
                 min={index < 2 ? 0 : 10}
@@ -120,35 +120,35 @@ function DraftEditor({
             </label>
           ))}
           <button className="text-link" onClick={() => adjust(initial)}>
-            Сбросить рамку
+            Reset crop
           </button>
         </div>
         <div className="drawer-footer">
           {canCopy && (
             <button className="outline" onClick={() => recrop(crop, true)}>
-              Как новую
+              Save as new item
             </button>
           )}
           <button className="primary" onClick={() => recrop(crop, false)}>
-            Применить
+            Apply
           </button>
         </div>
       </SheetFrame>
     )
   return (
-    <SheetFrame title="Проверь вещь" onExit={close} back>
+    <SheetFrame title="Review item" onExit={close} back>
       <div className="drawer-body">
         <div className="photo-actions">
           <button className="text-link" onClick={() => show(true)}>
             <CropIcon size={17} />
-            Кадрировать
+            Crop
           </button>
           {row.cutout && (
             <button
               className="text-link"
               onClick={() => set({ ...item, photo: item.photo === row.cutout ? row.raw : row.cutout })}
             >
-              {item.photo === row.cutout ? 'Вернуть фон' : 'Убрать фон'}
+              {item.photo === row.cutout ? 'Restore background' : 'Remove background'}
             </button>
           )}
         </div>
@@ -164,7 +164,7 @@ function DraftEditor({
           disabled={!item.name.trim()}
           onClick={() => save({ ...item, name: item.name.trim() })}
         >
-          Подтвердить вещь <Check size={19} />
+          Confirm item <Check size={19} />
         </button>
       </div>
     </SheetFrame>
@@ -213,7 +213,7 @@ export default function Photos({
         }
       })
       .catch(() => {
-        if (live) warn('Не удалось восстановить черновики. Можно загрузить новые снимки.')
+        if (live) warn('Couldn’t restore drafts. You can upload new photos.')
       })
       .finally(() => {
         if (live) loading(false)
@@ -226,7 +226,7 @@ export default function Photos({
   useEffect(() => {
     if (restoring || onCheck || restored) return
     void writeDrafts(owner, keep ? preserve(rows) : []).catch(() =>
-      warn('Черновики не сохранились на устройстве. Подтверди вещи до выхода.'),
+      warn('Drafts weren’t saved on this device. Confirm your items before leaving.'),
     )
   }, [restoring, keep, owner, onCheck, rows, restored])
   const change = (id: string, patch: Partial<Draft>) =>
@@ -272,7 +272,9 @@ export default function Photos({
           ambiguous: result.ambiguous && !duplicate && result.candidates.length < 2,
           candidates: result.candidates,
           cutout: result.masked ? result.item.photo : undefined,
-          warning: duplicate ? 'Похожий снимок уже есть. Проверь перед добавлением.' : result.warning,
+          warning: duplicate
+            ? 'A similar photo already exists. Check before adding this one.'
+            : result.warning,
           draft: result.item,
           selected: !!result.item.name && !duplicate && !result.warning,
           duplicate,
@@ -294,16 +296,16 @@ export default function Photos({
     warn(
       add.length < files.length
         ? onCheck
-          ? 'Для сравнения взяли первый снимок.'
-          : 'За раз можно выбрать до 12 фотографий.'
+          ? 'We used the first photo for comparison.'
+          : 'Select up to 12 photos at a time.'
         : '',
     )
     set((all) => [...all, ...add.map(draftFromFile)])
   }
   function retry(row: Draft, crop = row.crop, copy = false) {
-    const next = { file: row.file, id: uid(), selected: false, progress: 'В очереди', crop }
+    const next = { file: row.file, id: uid(), selected: false, progress: 'Queued', crop }
     if (copy && rows.length >= limit) {
-      warn('В очереди уже 12 кадров.')
+      warn('There are already 12 photos in the queue.')
       return
     }
     if (copy) set((all) => [...all, next])
@@ -314,14 +316,14 @@ export default function Photos({
     if (!row.candidates || row.candidates.length < 2) return
     const crops = row.candidates
     if (rows.length - 1 + crops.length > limit) {
-      warn('Освободи место в очереди. Можно обработать до 12 вещей за раз.')
+      warn('Make room in the queue. You can process up to 12 items at a time.')
       return
     }
     const parts = crops.map((crop) => ({
       file: row.file,
       id: uid(),
       selected: false,
-      progress: 'В очереди',
+      progress: 'Queued',
       crop,
     }))
     set((all) => normalizeGroups(all.flatMap((i) => (i.id === row.id ? parts : [i]))))
@@ -336,7 +338,7 @@ export default function Photos({
       queue(await nativePhoto(take, owner, !!onCheck))
     } catch (e) {
       if (!/cancel/i.test(getError(e)))
-        warn('Не получилось открыть камеру или галерею. Проверь разрешения и выбери файл вручную.')
+        warn('Couldn’t open the camera or photo library. Check permissions and choose a file manually.')
     }
   }
   async function commit() {
@@ -369,7 +371,7 @@ export default function Photos({
       ) ||
       !(await session.flush())
     ) {
-      if (session.problem) warn('Не удалось сохранить вещи. Проверь свободное место.')
+      if (session.problem) warn('Couldn’t save your items. Check available storage.')
       return
     }
     if (committed.length === rows.length) {
@@ -377,7 +379,7 @@ export default function Photos({
       if (returnToPicker) close()
       else {
         go('closet')
-        notify('В шкафу ещё ' + itemCount(items.length))
+        notify('Added to wardrobe · ' + itemCount(items.length))
       }
     } else {
       set((all) => all.filter((r) => !committed.includes(r)))
@@ -388,11 +390,11 @@ export default function Photos({
     if (rows.length && !onCheck && (!keep || rows.some((r) => !r.draft)))
       open({
         kind: 'confirm',
-        title: 'Закрыть очередь?',
+        title: 'Close the queue?',
         text: keep
-          ? 'Обработанные кадры будут доступны при следующем открытии очереди. Незавершённые снимки исчезнут.'
-          : 'Снимки из очереди и неподтверждённые правки исчезнут. Вещи в гардеробе останутся.',
-        button: 'Закрыть очередь',
+          ? 'Processed photos will be here next time you open the queue. Unfinished photos will be lost.'
+          : 'You’ll lose queued photos and unconfirmed edits. Items in your wardrobe will stay.',
+        button: 'Close queue',
         danger: true,
         action: close,
       })
@@ -400,7 +402,7 @@ export default function Photos({
   }
   return (
     <>
-      <SheetFrame title={onCheck ? 'Проверить по фото' : 'Добавить по фото'} onExit={exit}>
+      <SheetFrame title={onCheck ? 'Check from photo' : 'Add from photo'} onExit={exit}>
         <div
           className="drawer-body"
           onDragOver={(e) => e.preventDefault()}
@@ -411,8 +413,8 @@ export default function Photos({
         >
           <p className="intro">
             {onCheck
-              ? 'Сними одну вещь целиком, без ценника и людей в кадре. Сравнение не добавляет её в гардероб.'
-              : 'Сними по одной вещи на ровном фоне или выбери сразу несколько фотографий. До 12 кадров за раз.'}
+              ? 'Photograph one whole item with no price tag or people in the frame. Comparing it won’t add it to your wardrobe.'
+              : 'Photograph one item at a time against a plain background, or select up to 12 photos at once.'}
           </p>
           {!restoring && (
             <>
@@ -420,7 +422,7 @@ export default function Photos({
                 type="file"
                 hidden
                 ref={file}
-                aria-label="Фотографии вещей"
+                aria-label="Item photos"
                 accept="image/png,image/webp,image/jpeg"
                 multiple={!onCheck}
                 onChange={(e) => {
@@ -432,7 +434,7 @@ export default function Photos({
                 type="file"
                 hidden
                 ref={camera}
-                aria-label="Снимок с камеры"
+                aria-label="Camera photo"
                 accept="image/*"
                 capture="environment"
                 onChange={(e) => {
@@ -442,37 +444,37 @@ export default function Photos({
               />
             </>
           )}
-          {restoring && <p role="status">Ищем черновики…</p>}
+          {restoring && <p role="status">Looking for drafts…</p>}
           {!rows.length && !restoring && (
             <>
               <button className="upload-zone" onClick={() => void choose()}>
                 <ImagePlus size={35} />
-                <b>Выбрать фотографии</b>
-                <small>JPEG, PNG, WebP · до 18 МБ</small>
+                <b>Choose photos</b>
+                <small>JPEG, PNG, WebP · up to 18 MB</small>
               </button>
               <button className="outline full" onClick={() => void choose(true)}>
                 <Camera size={19} />
-                Сделать снимок
+                Take photo
               </button>
               <Switch
-                title="Убрать фон и определить вещь"
+                title="Remove background and identify item"
                 subtitle={
                   Capacitor.isNativePlatform()
-                    ? 'Модели работают на устройстве.'
-                    : 'При первом запуске загрузятся модели и модули обработки, около 110 МБ.'
+                    ? 'Models run on this device.'
+                    : 'The first time you use this feature, we’ll download about 110 MB of models and processing tools.'
                 }
                 on={ai}
                 change={enable}
               />
               <p className="privacy-note">
-                Распознавание идёт на устройстве. Проверь название, цвет и категорию. Защиту от дождя и
-                состав ткани укажи самостоятельно.
+                Recognition runs on your device. Check the name, color and category. Enter rain
+                protection and fabric details yourself.
                 {!onCheck &&
-                  ' Снимай одну вещь подряд с разных сторон. Мы предложим объединить похожие фото, а ты сможешь разделить их.'}
+                  ' Take consecutive photos of one item from different angles. We’ll suggest grouping similar photos. You can separate them later.'}
               </p>
               {!onCheck && (
                 <button className="text-link" onClick={() => open({ kind: 'manual', returnToPicker })}>
-                  Добавить без снимка
+                  Add without photo
                 </button>
               )}
             </>
@@ -481,12 +483,12 @@ export default function Photos({
             <>
               {restored && (
                 <p className="intro">
-                  Вернули снимки после перезапуска приложения. Проверь их перед подтверждением.
+                  Photos recovered after the app restarted. Review them before confirming.
                 </p>
               )}
               {recovered > 0 && (
                 <p className="intro">
-                  Черновики восстановлены. Доступны обработанные снимки, без исходных файлов.
+                  Drafts restored. Processed photos are available without the original files.
                 </p>
               )}
               {!onCheck && (
@@ -497,7 +499,7 @@ export default function Photos({
                     onClick={() => void choose()}
                   >
                     <Plus size={18} />
-                    Ещё фото
+                    More photos
                   </button>
                   <button
                     className="outline"
@@ -505,14 +507,14 @@ export default function Photos({
                     onClick={() => void choose(true)}
                   >
                     <Camera size={18} />
-                    Снять
+                    Take photo
                   </button>
                 </div>
               )}
               <p className="muted mt" aria-live="polite">
                 {running
-                  ? 'Обрабатываем на устройстве…'
-                  : 'Проверь результат. Нажми на вещь, чтобы уточнить детали.'}
+                  ? 'Processing on this device…'
+                  : 'Check the results. Tap an item to edit its details.'}
               </p>
               {!running && rows.filter((x) => x.draft).length > 1 && (
                 <div className="angle-tools">
@@ -527,19 +529,19 @@ export default function Photos({
                       })
                     }
                   >
-                    Одна вещь · разные ракурсы
+                    One item · multiple views
                   </button>
                   {rows.some((x) => x.parent) && (
                     <>
                       <p>
-                        Ракурсы сохранятся вместе. Проверь, что это одна вещь. Первый кадр станет
-                        обложкой.
+                        We’ll save these views together. Check that they show the same item. The first
+                        photo will be the cover.
                       </p>
                       <button
                         className="text-link"
                         onClick={() => set((all) => all.map((x) => ({ ...x, parent: undefined })))}
                       >
-                        Разделить все
+                        Separate all
                       </button>
                     </>
                   )}
@@ -554,14 +556,14 @@ export default function Photos({
                           <ItemImage item={row.draft} />
                         </span>
                         <span className="grow">
-                          Ракурс вещи №{rows.findIndex((x) => x.draft?.id === row.parent) + 1}
-                          <small>Фото {n + 1}</small>
+                          View of item #{rows.findIndex((x) => x.draft?.id === row.parent) + 1}
+                          <small>Photo {n + 1}</small>
                         </span>
                         <button
                           className="text-link"
                           onClick={() => change(row.id, { parent: undefined })}
                         >
-                          Отдельная вещь
+                          Separate item
                         </button>
                       </>
                     ) : row.draft ? (
@@ -569,7 +571,7 @@ export default function Photos({
                         <button
                           className="photo-select"
                           aria-pressed={row.selected}
-                          aria-label={'Выбрать снимок ' + (n + 1)}
+                          aria-label={'Select photo ' + (n + 1)}
                           onClick={() =>
                             row.draft?.name ? change(row.id, { selected: !row.selected }) : edit(row.id)
                           }
@@ -581,11 +583,11 @@ export default function Photos({
                             <ItemImage item={row.draft} />
                           </span>
                           <span className="grow">
-                            {row.draft.name || 'Указать название'}{' '}
+                            {row.draft.name || 'Add name'}{' '}
                             {rows.some((x) => x.parent === row.draft?.id) && (
                               <small>
-                                Обложка №{n + 1} ·{' '}
-                                {1 + rows.filter((x) => x.parent === row.draft?.id).length} фото
+                                Cover #{n + 1} ·{' '}
+                                {1 + rows.filter((x) => x.parent === row.draft?.id).length} photos
                               </small>
                             )}
                             <small>
@@ -604,18 +606,18 @@ export default function Photos({
                           {row.progress ? <span className="spin" /> : <ImageOff size={22} />}
                         </span>
                         <span className="grow">
-                          Фото {n + 1}
+                          Photo {n + 1}
                           <small>{row.progress || row.failure}</small>
                         </span>
                         {row.failure && (
-                          <IconButton label="Повторить" onClick={() => retry(row)}>
+                          <IconButton label="Retry" onClick={() => retry(row)}>
                             <RotateCw size={18} />
                           </IconButton>
                         )}
                       </>
                     )}
                     <IconButton
-                      label={'Удалить снимок ' + (n + 1)}
+                      label={'Delete photo ' + (n + 1)}
                       onClick={() => set((all) => normalizeGroups(all.filter((i) => i.id !== row.id)))}
                     >
                       {row.progress ? <X size={18} /> : <Trash2 size={17} />}
@@ -628,17 +630,17 @@ export default function Photos({
                     !rows.some((x) => x.parent === row.draft!.id) && (
                       <select
                         className="angle-select"
-                        aria-label={'Ракурс для фото ' + (n + 1)}
+                        aria-label={'View for photo ' + (n + 1)}
                         value=""
                         onChange={(e) => change(row.id, { parent: e.target.value || undefined })}
                       >
-                        <option value="">Фото {n + 1} · отдельная вещь</option>
+                        <option value="">Photo {n + 1} · separate item</option>
                         {rows.slice(0, n).map(
                           (x, k) =>
                             x.draft &&
                             !x.parent && (
                               <option key={x.id} value={x.draft.id}>
-                                Ракурс №{k + 1} · {x.draft.name || 'Без названия'}
+                                View #{k + 1} · {x.draft.name || 'Untitled'}
                               </option>
                             ),
                         )}
@@ -659,20 +661,20 @@ export default function Photos({
                   )}
                   {!row.parent && !onCheck && row.candidates && row.candidates.length > 1 && (
                     <button className="text-link" onClick={() => split(row)}>
-                      <CropIcon size={17} /> Разделить на {itemCount(row.candidates.length)}
+                      <CropIcon size={17} /> Split into {itemCount(row.candidates.length)}
                     </button>
                   )}
                 </div>
               ))}
               {!running && rows.some((r) => !r.parent && r.draft && !r.draft.name) && (
-                <p className="muted mt">Для снимков без названия сначала заполни карточку.</p>
+                <p className="muted mt">Fill in the details for unnamed photos first.</p>
               )}
             </>
           )}
           {!onCheck && !restoring && !restored && (
             <Switch
-              title="Запоминать черновики"
-              subtitle="Готовые снимки останутся только на этом устройстве. Через 24 часа удалим их при следующем открытии. Отключи, чтобы удалить сохранённые черновики сейчас."
+              title="Save drafts"
+              subtitle="Processed photos stay on this device only. We’ll delete them the next time you open the queue after 24 hours. Turn this off to delete saved drafts now."
               on={keep}
               change={remember}
             />
@@ -680,7 +682,7 @@ export default function Photos({
           <ErrorText message={error} />
           {Capacitor.isNativePlatform() && !restoring && rows.length < limit && (
             <button className="text-link" onClick={() => file.current?.click()}>
-              Выбрать файл
+              Choose file
             </button>
           )}
         </div>
@@ -692,10 +694,10 @@ export default function Photos({
               onClick={commit}
             >
               {onCheck
-                ? 'Сравнить с гардеробом'
+                ? 'Compare with wardrobe'
                 : taken.length
-                  ? 'В гардероб · ' + itemCount(taken.length)
-                  : 'Выбери вещи'}{' '}
+                  ? 'Add to wardrobe · ' + itemCount(taken.length)
+                  : 'Choose items'}{' '}
               <Check size={20} />
             </button>
           </div>

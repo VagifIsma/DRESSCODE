@@ -23,19 +23,19 @@ try {
     action === 'inventory' ? campaignSchema.parse(JSON.parse(readFileSync(key, 'utf-8'))) : undefined
   const previous = await loadFeed(db, campaign?.id ?? key)
   const c = campaign ?? previous?.campaign
-  if (!c) throw Error('Кампания не найдена.')
+  if (!c) throw Error('Campaign not found.')
   let rows = previous?.rows ?? [],
     events = previous?.events ?? []
   if (action === 'inventory') {
-    if (c.fee > c.budget) throw Error('Бюджет меньше ставки за один заказ.')
-    if (kind !== 'full' && kind !== 'delta') throw Error('Укажи full или delta.')
-    if (kind === 'delta' && !previous) throw Error('Для первой загрузки используй full.')
+    if (c.fee > c.budget) throw Error('The budget is lower than the fee for one order.')
+    if (kind !== 'full' && kind !== 'delta') throw Error('Specify full or delta.')
+    if (kind === 'delta' && !previous) throw Error('Use full for the first import.')
     if (
       previous &&
       kind === 'delta' &&
       (c.host !== previous.campaign.host || previous.rows.some((r) => !c.branches.includes(r.branch)))
     )
-      throw Error('При смене домена или филиалов нужно полностью обновить остатки.')
+      throw Error('Run a full inventory import after changing the domain or branches.')
     rows = importStock(readFileSync(file, 'utf-8'), c, rows, kind, Date.now())
   } else if (action === 'event') events = reconcile(c, events, JSON.parse(readFileSync(file, 'utf-8')))
   else if (action === 'pause') c.enabled = false

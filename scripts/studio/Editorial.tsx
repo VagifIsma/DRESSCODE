@@ -65,7 +65,7 @@ export function Editorial() {
     try {
       const data = validateIssue(issue, true)
       download('edition-' + data.version + '.json', data)
-      tell('Выпуск проверен. Файл готов для передачи оператору.')
+      tell('The edition passed validation. You can now send the file to the operator.')
     } catch (e) {
       warn(fileError(e))
     }
@@ -87,7 +87,7 @@ export function Editorial() {
   }
   const remove = () => {
     if (issue.rules.length < 2) return
-    if (!window.confirm('Удалить приём «' + rule.title + '» из текущего черновика?')) return
+    if (!window.confirm('Remove “' + rule.title + '” from this draft?')) return
     change({ ...issue, rules: issue.rules.filter((_, i) => i !== idx) }, Math.max(0, idx - 1))
   }
   const errors = warning && (
@@ -99,31 +99,31 @@ export function Editorial() {
     <div className="report edit">
       <div className="heading">
         <div>
-          <div className="eyebrow">02 / Редакция</div>
-          <h1>Выпуск стиля</h1>
+          <div className="eyebrow">02 / Editorial</div>
+          <h1>Style edition</h1>
         </div>
         <div className="right">
           <Files
-            label="Открыть выпуск"
+            label="Open edition"
             accept=".json"
             load={async ([f]) => {
               const parsed = validateIssue(chooseJson(await f.text()))
               ask(parsed)
             }}
           />
-          <Reset label="Начать заново" onReset={() => change(blankEdition(), 0)} />
+          <Reset label="Start over" onReset={() => change(blankEdition(), 0)} />
         </div>
       </div>
       {pending && (
         <Note>
-          <b>Открыть выпуск «{pending.version}»?</b>
-          <p>Текущий черновик в окне заменится. Скачай его, если он понадобится.</p>
+          <b>Open edition “{pending.version}”?</b>
+          <p>This will replace your draft. Download it first if you want to keep it.</p>
           <div className="actions">
             <button className="solid" onClick={() => change(pending, 0)}>
-              Открыть
+              Open
             </button>
             <button className="light" onClick={() => ask(undefined)}>
-              Отмена
+              Cancel
             </button>
           </div>
         </Note>
@@ -132,7 +132,7 @@ export function Editorial() {
         <div>
           <div className="pair">
             <label>
-              Код выпуска
+              Edition ID
               <input
                 autoCapitalize="off"
                 spellCheck={false}
@@ -145,7 +145,7 @@ export function Editorial() {
               />
             </label>
             <label>
-              Дата выпуска
+              Publication date
               <input
                 type="date"
                 value={issue.issued}
@@ -157,27 +157,27 @@ export function Editorial() {
             </label>
           </div>
           <p className="sub">
-            Задай новый код для каждой версии. Допустимы строчные латинские буквы, цифры, дефис и
-            подчёркивание.
+            Use a new ID for each version. You can use lowercase letters a–z, digits, hyphens, and
+            underscores.
           </p>
           <div className="rule-menu">
             <select
-              aria-label="Выбранный приём"
+              aria-label="Selected tip"
               value={idx}
               onChange={(e) => change(issue, Number(e.target.value))}
             >
               {issue.rules.map((r, i) => (
                 <option key={i} value={i}>
-                  {i + 1}. {r.title || 'Без названия'}
+                  {i + 1}. {r.title || 'Untitled'}
                 </option>
               ))}
             </select>
             <button className="light" onClick={add} disabled={issue.rules.length >= 64}>
               <Plus />
-              Приём
+              Add tip
             </button>
             {issue.rules.length > 1 && (
-              <button className="light" aria-label="Удалить приём" onClick={remove}>
+              <button className="light" aria-label="Delete tip" onClick={remove}>
                 <Trash2 />
               </button>
             )}
@@ -185,11 +185,11 @@ export function Editorial() {
           {issue.rules.length > 1 && (
             <div className="priority">
               <span aria-live="polite" className="sub">
-                Порядок · {idx + 1} из {issue.rules.length}
+                Position · {idx + 1} of {issue.rules.length}
               </span>
               <button className="light" onClick={() => move(-1)} disabled={!idx}>
                 <ArrowUp />
-                Выше
+                Move up
               </button>
               <button
                 className="light"
@@ -197,12 +197,12 @@ export function Editorial() {
                 disabled={idx === issue.rules.length - 1}
               >
                 <ArrowDown />
-                Ниже
+                Move down
               </button>
             </div>
           )}
           <label>
-            Правило сочетания
+            Styling rule
             <select
               value={rule.match}
               onChange={(e) => {
@@ -223,7 +223,7 @@ export function Editorial() {
             </select>
           </label>
           <label>
-            Заголовок
+            Title
             <input
               maxLength={52}
               value={rule.title}
@@ -231,7 +231,7 @@ export function Editorial() {
             />
           </label>
           <label>
-            Пояснение
+            Explanation
             <textarea
               rows={3}
               maxLength={144}
@@ -241,21 +241,20 @@ export function Editorial() {
           </label>
           <div className="pair">
             <label>
-              Первый день
+              Start date
               <input type="date" value={rule.start} onChange={(e) => patch({ start: e.target.value })} />
             </label>
             <label>
-              Последний день
+              End date
               <input type="date" value={rule.end} onChange={(e) => patch({ end: e.target.value })} />
             </label>
           </div>
           <p className="sub">
-            От 1 до 28 дней включительно. В режиме «Смелее» срабатывает первый подходящий приём из
-            списка.
+            Choose a period of 1 to 28 days. Bolder mode uses the first matching tip in the list.
           </p>
           <div className="pair">
             <label>
-              Код приёма
+              Tip ID
               <input
                 maxLength={64}
                 value={rule.id}
@@ -265,7 +264,7 @@ export function Editorial() {
               />
             </label>
             <label>
-              Сезон
+              Season
               <input
                 maxLength={40}
                 value={rule.season}
@@ -274,7 +273,7 @@ export function Editorial() {
             </label>
           </div>
           <label>
-            Источник
+            Source
             <input
               maxLength={120}
               value={rule.source}
@@ -282,7 +281,7 @@ export function Editorial() {
             />
           </label>
           <label>
-            Редактор
+            Editor
             <input
               maxLength={60}
               value={rule.author}
@@ -290,11 +289,11 @@ export function Editorial() {
             />
           </label>
           <label>
-            Города через запятую
+            Cities, separated by commas
             <input
               value={city}
               maxLength={2200}
-              placeholder="Все города"
+              placeholder="All cities"
               onChange={(e) => {
                 write(e.target.value)
                 patch({
@@ -307,21 +306,21 @@ export function Editorial() {
             />
           </label>
           <details>
-            <summary>Поводы и обязательные вещи</summary>
+            <summary>Occasions and required items</summary>
             <Choices
-              label="Для каких поводов"
+              label="Include occasions"
               items={occasions}
               picked={rule.contexts}
               set={(contexts) => patch({ contexts })}
             />
             <Choices
-              label="Исключить поводы"
+              label="Exclude occasions"
               items={occasions}
               picked={rule.exclude}
               set={(exclude) => patch({ exclude })}
             />
             <Choices
-              label="Нужны в комплекте"
+              label="Required categories"
               items={slots}
               picked={rule.requires}
               set={(requires) => patch({ requires })}
@@ -330,7 +329,7 @@ export function Editorial() {
           <div className="actions">
             <button className="solid" onClick={save}>
               <FileDown />
-              Скачать выпуск
+              Download edition
             </button>
           </div>
           {errors}
@@ -340,19 +339,20 @@ export function Editorial() {
             </p>
           )}
           <small>
-            Для публикации передай файл оператору. Загрузка и проверка внутри Студии не меняют сайт.
+            Send the file to the operator for publication. Loading and checking it in Studio leaves the
+            site unchanged.
           </small>
         </div>
         <aside>
-          <div className="eyebrow">Пример из каталога</div>
-          <h2>{rule.title || 'Приём без названия'}</h2>
+          <div className="eyebrow">Catalog example</div>
+          <h2>{rule.title || 'Untitled tip'}</h2>
           {pieces.length ? (
             <>
               <Plate pieces={pieces} />
               <small>{pieces.map((g) => g.name).join(' · ')}</small>
             </>
           ) : (
-            <p className="error">В контрольном шкафу нет такого сочетания.</p>
+            <p className="error">The sample wardrobe has no matching outfit.</p>
           )}
           <p className="intro">{rule.explanation}</p>
         </aside>

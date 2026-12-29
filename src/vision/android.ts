@@ -20,6 +20,6 @@ export async function androidTask(op: VisionRequest['op'], data: Uint8ClampedArr
   const result = await LocalVision.process({ op, pixels: btoa(binary) })
   if (op === 'mask')
     return result.alpha ? Uint8ClampedArray.from(atob(result.alpha), (c) => c.charCodeAt(0)) : null
-  if (!result.vector) throw Error('Не удалось определить вещь')
+  if (!result.vector) throw Error('Couldn’t identify the item')
   return rank(new Float32Array(result.vector))
 }

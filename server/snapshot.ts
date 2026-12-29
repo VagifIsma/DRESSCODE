@@ -15,13 +15,13 @@ async function count(db: DB) {
 // name appears only after checks have passed. Never overwrite an existing file.
 export async function snapshot({ source, destination, journal, restore }: Options) {
   if ([source, destination].some((s) => !s || /^postgres(ql)?:\/\//.test(s) || s === ':memory:'))
-    throw Error('Нужна файловая база SQLite. Для PostgreSQL используй pg_dump.')
+    throw Error('Use a file-based SQLite database. For PostgreSQL, use pg_dump.')
   if (!journal || new Set([source, destination, journal].map((s) => resolve(s))).size !== 3)
-    throw Error('Укажи отдельные пути к исходнику, результату и журналу удалений.')
+    throw Error('Use separate paths for the source, destination, and erasure log.')
   await access(source)
   if (restore) {
     await access(journal).catch(() => {
-      throw Error('Не найден действующий журнал удалений. Проверь ERASURE_LOG.')
+      throw Error('Couldn’t find the active erasure log. Check ERASURE_LOG.')
     })
   }
   await mkdir(dirname(destination), { recursive: true, mode: 0o700 })
@@ -38,8 +38,8 @@ export async function snapshot({ source, destination, journal, restore }: Option
       if (isCopy !== restore)
         throw Error(
           restore
-            ? 'Укажи снимок DRESSCODE, созданный командой save.'
-            : 'Выбрана резервная копия вместо рабочей базы.',
+            ? 'Select a DRESSCODE snapshot created with the save command.'
+            : 'You selected a backup. Select the live database instead.',
         )
       await backup(original, tmp)
     } finally {
@@ -63,8 +63,7 @@ export async function snapshot({ source, destination, journal, restore }: Option
         const [metadata] = await db.read<{ created: number }>(
           'SELECT created FROM dresscode_snapshot WHERE version=1',
         )
-        if (!metadata || !Number.isSafeInteger(metadata.created))
-          throw Error('Неизвестная версия копии.')
+        if (!metadata || !Number.isSafeInteger(metadata.created)) throw Error('Unknown backup version.')
         created = metadata.created
         await db.write('DROP TABLE dresscode_snapshot')
       } else {
@@ -74,8 +73,7 @@ export async function snapshot({ source, destination, journal, restore }: Option
       await db.write('VACUUM')
       const [check] = await db.read<{ quick_check: string }>('PRAGMA quick_check')
       const references = await db.read('PRAGMA foreign_key_check')
-      if (check.quick_check !== 'ok' || references.length)
-        throw Error('Проверка целостности не пройдена.')
+      if (check.quick_check !== 'ok' || references.length) throw Error('Integrity check failed.')
       report = { created, accounts: after, removed: before - after, sessions: 0 }
     } finally {
       await db.close()

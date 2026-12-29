@@ -27,21 +27,16 @@ for (const [dir, name, weight, file] of [
   ['@fontsource-variable/manrope', 'Manrope', '200 800', 'wght'],
   ['@fontsource/prata', 'Prata', '400', '400'],
 ]) {
-  for (const [subset, range] of [
-    ['cyrillic', 'U+0400-052F,U+2116'],
-    ['latin', 'U+0000-00FF,U+2000-206F,U+20BC-20BD,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD'],
-  ]) {
-    const path = join(
-      'node_modules',
-      dir,
-      'files',
-      name.toLowerCase() + '-' + subset + '-' + file + '-normal.woff2',
-    )
-    const font = (await readFile(path)).toString('base64')
-    faces.push(
-      `@font-face{font-family:${name};font-style:normal;font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${font}) format('woff2');unicode-range:${range}}`,
-    )
-  }
+  const path = join(
+    'node_modules',
+    dir,
+    'files',
+    name.toLowerCase() + '-latin-' + file + '-normal.woff2',
+  )
+  const font = (await readFile(path)).toString('base64')
+  faces.push(
+    `@font-face{font-family:${name};font-style:normal;font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${font}) format('woff2')}`,
+  )
 }
 const notices = []
 for (const name of [
@@ -62,16 +57,16 @@ await mkdir('delivery', { recursive: true })
 await writeFile(
   output,
   `<!doctype html>
-<html lang="ru">
+<html lang="en">
 <head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>DRESSCODE · Студия</title>
+<title>DRESSCODE · Studio</title>
 <style>${faces.join('\n')}
 ${css}</style></head>
-<body><div id="studio"></div><noscript>Для работы Студии включи JavaScript в браузере.</noscript>
+<body><div id="studio"></div><noscript>Enable JavaScript in your browser to use Studio.</noscript>
 <template id="licenses"><pre>${notices.join('\n\n')}</pre></template>
 <script>const STUDIO_IMAGES=${JSON.stringify(pictures)};
 ${code}</script></body></html>`,
 )
-console.log(output, '·', Object.keys(pictures).length, 'иллюстрации')
+console.log(output, '·', Object.keys(pictures).length, 'illustrations')

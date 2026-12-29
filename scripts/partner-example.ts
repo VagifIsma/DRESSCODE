@@ -15,4 +15,4 @@ const files = {
   'return.json': json(data.refund),
 }
 for (const [name, value] of Object.entries(files)) await writeFile(path.join(root, name), value)
-console.log('Записаны учебные файлы в', root, '· Предложения выключены.')
+console.log('Saved sample files to', root, '· Offers are disabled.')

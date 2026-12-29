@@ -52,26 +52,26 @@ export function Profile() {
       profile: { ...s.profile, hiddenStyles: [...(s.profile.hiddenStyles ?? []), id].slice(-64) },
     }))
     notify(
-      'Приём скрыт',
+      'Style tip hidden',
       () =>
         patch((s) => ({
           ...s,
           profile: { ...s.profile, hiddenStyles: s.profile.hiddenStyles?.filter((k) => k !== id) },
         })),
-      'Отменить',
+      'Undo',
     )
   }
   const counts = [
     {
       n: v.items.filter((i) => i.status !== 'archive').length,
-      title: 'В шкафу',
+      title: 'In wardrobe',
       icon: Shirt,
       tab: 'closet' as const,
     },
-    { n: v.saved.length, title: 'В избранном', icon: Heart, tab: 'looks' as const },
+    { n: v.saved.length, title: 'In favorites', icon: Heart, tab: 'looks' as const },
     {
       n: v.diary.filter((i) => ['worn', 'changed'].includes(i.status)).length,
-      title: 'Дней носки',
+      title: 'Days worn',
       icon: CalendarDays,
       tab: 'looks' as const,
     },
@@ -80,12 +80,12 @@ export function Profile() {
     <section className="page subpage">
       <div className="section-title">
         <div>
-          <div className="eyebrow">{logged ? 'Мой аккаунт' : 'Гостевой режим'}</div>
-          <h1>{v.profile.name || session.cache?.login || 'Профиль'}</h1>
+          <div className="eyebrow">{logged ? 'My account' : 'Guest mode'}</div>
+          <h1>{v.profile.name || session.cache?.login || 'Profile'}</h1>
         </div>
         <button className="outline" onClick={() => open({ kind: 'account' })}>
           <UserRound size={19} />
-          {logged ? 'Аккаунт и выход' : 'Войти или создать аккаунт'}
+          {logged ? 'Account and sign out' : 'Sign in or create account'}
         </button>
       </div>
       <div className="profile-grid">
@@ -108,27 +108,27 @@ export function Profile() {
             {logged
               ? session.message ||
                 (session.cache?.dirty
-                  ? 'Изменения сохранены здесь и ждут синхронизации.'
-                  : 'Гардероб синхронизируется с аккаунтом.')
-              : 'Гардероб хранится только на этом устройстве. Перед очисткой данных сохрани копию или перенеси вещи в аккаунт.'}
+                  ? 'Changes saved on this device and waiting to sync.'
+                  : 'Your wardrobe syncs with your account.')
+              : 'Your wardrobe is stored only on this device. Save a backup or transfer items to an account before clearing your data.'}
           </p>
           {v.profile.trends && trend && (
             <div className="trend">
               <div className="eyebrow">
                 <span className="red-rule" />
-                Приём редакции
+                Style tip
               </div>
               <h2>{trend.title}</h2>
               <p>{trend.explanation}</p>
               <small className="trend-source">
-                {trend.source} · {trend.author} · До {displayDate(trend.end)}
+                {trend.source} · {trend.author} · Until {displayDate(trend.end)}
               </small>
               <div className="trend-actions">
                 <button className="text-link" onClick={() => open({ kind: 'context', mode: 'bold' })}>
-                  Попробовать «Смелее» <ArrowRight size={18} />
+                  Try “Bolder” <ArrowRight size={18} />
                 </button>
                 <button className="text-link" onClick={() => hideTrend(trend.id)}>
-                  Скрыть приём
+                  Hide tip
                 </button>
               </div>
             </div>
@@ -136,40 +136,40 @@ export function Profile() {
         </div>
         <div className="row-list">
           <Row
-            title="Мой стиль"
+            title="My style"
             icon={SlidersHorizontal}
-            subtitle="Имя, посадка, тепло, цвета и тренды"
+            subtitle="Name, fit, warmth, colors and trends"
             action={() => open({ kind: 'preferences' })}
           />
           <Row
-            title="Размеры и мерки"
+            title="Sizes and measurements"
             icon={Ruler}
-            subtitle="Сохрани ориентиры для примерки"
+            subtitle="Save your measurements for shopping"
             action={() => open({ kind: 'fit' })}
           />
           <Row
-            title="Планы и погода"
+            title="Plans and weather"
             icon={Cloud}
-            subtitle={v.day.weather.place?.city || 'Ручная настройка'}
+            subtitle={v.day.weather.place?.city || 'Manual settings'}
             action={() => open({ kind: 'context' })}
           />
           <Row
-            title="Чем дополнить?"
+            title="What’s missing?"
             icon={ShoppingBag}
-            subtitle="Проверить покупку со своими вещами"
+            subtitle="See how a purchase fits your wardrobe"
             action={() => open({ kind: 'shop' })}
           />
           <Row
-            title="Данные и приватность"
+            title="Data and privacy"
             icon={ShieldCheck}
-            subtitle="Скачать, восстановить или удалить данные"
+            subtitle="Download, restore or delete data"
             action={() => open({ kind: 'data' })}
           />
           {!native && (
             <Row
-              title="Установить приложение"
+              title="Install app"
               icon={Smartphone}
-              subtitle="Быстрый доступ и работа без сети"
+              subtitle="Quick access and offline use"
               action={() => open({ kind: 'install' })}
             />
           )}
@@ -186,17 +186,17 @@ export function Preferences({ fit = false }: { fit?: boolean }) {
   const [materials, setMaterials] = useState(v.profile.avoidMaterials?.join(', ') ?? '')
   const edit = (next: Partial<Settings>) => set((s) => ({ ...s, ...next }))
   const dims = [
-    ['height', 'Рост', 80, 255],
-    ['chest', 'Грудь', 30, 250],
-    ['waist', 'Талия', 25, 250],
-    ['hips', 'Бёдра', 30, 260],
+    ['height', 'Height', 80, 255],
+    ['chest', 'Chest', 30, 250],
+    ['waist', 'Waist', 25, 250],
+    ['hips', 'Hips', 30, 260],
   ] as const
   const [error, warn] = useState('')
   const save = async () => {
     for (const [k, name, min, max] of dims) {
       const val = p[k]
       if (val !== undefined && (val < min || val > max)) {
-        warn(name + ' — от ' + min + ' до ' + max + ' см.')
+        warn(name + ' must be between ' + min + ' and ' + max + ' cm.')
         return
       }
     }
@@ -217,17 +217,17 @@ export function Preferences({ fit = false }: { fit?: boolean }) {
       day: resetSelection(s.day),
     }))
     if (!(await session.flush())) {
-      warn('Не получилось записать профиль. Проверь свободное место или обнови страницу.')
+      warn('Couldn’t save your profile. Check available storage or refresh the page.')
       return
     }
     close()
     if (fit && tab === 'today' && !v.items.length)
-      notify('Мерки сохранены', () => open({ kind: 'photo' }), 'Снять вещи')
-    else notify('Профиль обновлён')
+      notify('Measurements saved', () => open({ kind: 'photo' }), 'Add photos')
+    else notify('Profile updated')
   }
   return (
     <SheetFrame
-      title={fit ? 'Размеры и мерки' : 'Мой стиль'}
+      title={fit ? 'Sizes and measurements' : 'My style'}
       onExit={() => {
         if (!session.saving) close()
       }}
@@ -236,36 +236,36 @@ export function Preferences({ fit = false }: { fit?: boolean }) {
         {fit ? (
           <>
             <Row
-              title="Мерки по двум фото"
-              subtitle="Эксперимент · на этом устройстве"
+              title="Measure from two photos"
+              subtitle="Experimental · on this device"
               icon={ScanLine}
               action={() => open({ kind: 'scan', height: p.height, apply: (values) => edit(values) })}
             />
             <div className="field">
-              Любимая посадка
+              Preferred fit
               <Chips
-                label="Посадка"
+                label="Fit"
                 options={fits}
                 value={p.fit}
                 change={(fit) => edit({ fit, avoidFits: p.avoidFits?.filter((f) => f !== fit) })}
               />
             </div>{' '}
             <p className="intro">
-              Размер по ярлыку любимой вещи поможет при покупке. У разных марок посадка отличается,
-              поэтому сверяйся с их таблицами. Все поля необязательны.
+              Use the size on a favorite item as a starting point. Fit varies by brand, so check each
+              brand’s size chart. All fields are optional.
             </p>
             <div className="pair">
               <label className="field">
-                Одежда
+                Clothing
                 <input
                   value={p.size}
                   maxLength={16}
                   onChange={(e) => edit({ size: e.target.value })}
-                  placeholder="Например, M"
+                  placeholder="e.g. M"
                 />
               </label>
               <label className="field">
-                Обувь
+                Shoes
                 <input
                   value={p.shoeSize}
                   maxLength={16}
@@ -275,10 +275,10 @@ export function Preferences({ fit = false }: { fit?: boolean }) {
               </label>
             </div>
             <label className="field">
-              Марка любимой вещи
+              Favorite item’s brand
               <input value={p.brand} maxLength={48} onChange={(e) => edit({ brand: e.target.value })} />
             </label>
-            <h3>Мерки тела в сантиметрах</h3>
+            <h3>Body measurements in centimeters</h3>
             <div className="pair">
               {dims.map(([k, name, min, max]) => (
                 <label className="field" key={k}>
@@ -299,14 +299,14 @@ export function Preferences({ fit = false }: { fit?: boolean }) {
               className="outline full mt"
               onClick={() => open({ kind: 'chart', body: p, pick: (size) => edit({ size }) })}
             >
-              <Ruler size={18} /> Сверить с таблицей марки
+              <Ruler size={18} /> Check brand size chart
             </button>
             <details className="more-fields">
-              <summary>Как снять мерки</summary>
+              <summary>How to measure</summary>
               <p>
-                Измерь обхваты в тонкой одежде. Держи ленту горизонтально, без натяжения. Грудь и бёдра
-                измеряй по самой широкой части, талию — на уровне естественного сгиба. Для длины брюк
-                ориентируйся на внутренний шов любимой пары.
+                Wear thin clothing. Keep the tape level and snug without pulling it tight. Measure around
+                the fullest part of your chest and hips and where your waist naturally bends. For pants
+                length, measure the inseam of your favorite pair.
               </p>
             </details>
             <button
@@ -315,56 +315,56 @@ export function Preferences({ fit = false }: { fit?: boolean }) {
                 edit({ height: undefined, chest: undefined, waist: undefined, hips: undefined })
               }
             >
-              Очистить мерки
+              Clear measurements
             </button>
           </>
         ) : (
           <>
             <label className="field">
-              Как к тебе обращаться?
+              What should we call you?
               <input
                 value={p.name}
                 maxLength={48}
-                placeholder="Имя"
+                placeholder="Name"
                 onChange={(e) => edit({ name: e.target.value })}
               />
             </label>
             <div className="field">
-              Любимая посадка
+              Preferred fit
               <Chips
-                label="Посадка"
+                label="Fit"
                 options={fits}
                 value={p.fit}
                 change={(fit) => edit({ fit, avoidFits: p.avoidFits?.filter((f) => f !== fit) })}
               />
             </div>
             <div className="field">
-              Как ты ощущаешь температуру?
+              How do you usually feel?
               <Chips
-                label="Ощущение температуры"
-                options={{ '1': 'Часто мёрзну', '0': 'Обычно комфортно', '-1': 'Мне жарко' }}
+                label="Temperature preference"
+                options={{ '1': 'I often feel cold', '0': 'Usually comfortable', '-1': 'I run hot' }}
                 value={String(p.warmth)}
                 change={(n) => edit({ warmth: Number(n) })}
               />
             </div>
             <Switch
-              title="Закрытые образы"
-              subtitle="Брать только вещи, отмеченные как подходящие для закрытого образа"
+              title="Modest outfits"
+              subtitle="Only use items marked as suitable for modest outfits"
               on={p.covered}
               change={(covered) => edit({ covered })}
             />
             <Switch
-              title="Приёмы редакции"
-              subtitle="Учитывать тренды в режиме «Смелее»"
+              title="Style tips"
+              subtitle="Use trends in “Bolder” mode"
               on={p.trends}
               change={(trends) => edit({ trends })}
             />
             {!!p.hiddenStyles?.length && (
               <button className="text-link" onClick={() => edit({ hiddenStyles: [] })}>
-                Вернуть скрытые приёмы
+                Restore hidden tips
               </button>
             )}
-            <h3>Какие цвета исключить?</h3>
+            <h3>Which colors should we avoid?</h3>
             <ColorPicker
               value={p.exclude}
               change={(c) =>
@@ -374,19 +374,19 @@ export function Preferences({ fit = false }: { fit?: boolean }) {
               }
             />
             <p className="muted mt">
-              {p.exclude.map((c) => colors[c][0]).join(', ') || 'Сейчас доступны все цвета.'}
+              {p.exclude.map((c) => colors[c][0]).join(', ') || 'All colors are available.'}
             </p>
             {p.exclude.length > 0 && (
               <button className="text-link" onClick={() => edit({ exclude: [] })}>
-                Вернуть все цвета
+                Allow all colors
               </button>
             )}
             <details className="more-fields">
-              <summary>Исключить посадку или материал</summary>
+              <summary>Exclude fits or materials</summary>
               <p className="muted">
-                Здесь можно исключить крой одежды. Для обуви и аксессуаров посадку не проверяем.
+                Exclude clothing fits here. Fit preferences don’t apply to shoes or accessories.
               </p>
-              <div role="group" aria-label="Исключить посадку" className="chips mt">
+              <div role="group" aria-label="Exclude fit" className="chips mt">
                 {(['slim', 'regular', 'loose'] as const).map((fit) => {
                   const blocked = p.avoidFits?.includes(fit) ?? false
                   return (
@@ -409,21 +409,22 @@ export function Preferences({ fit = false }: { fit?: boolean }) {
                 })}
               </div>
               <label className="field">
-                Материалы через запятую
+                Materials, separated by commas
                 <input
                   maxLength={406}
                   value={materials}
-                  placeholder="Шерсть, акрил"
+                  placeholder="Wool, acrylic"
                   onChange={(e) => setMaterials(e.target.value)}
                 />
               </label>
               <p className="muted">
-                Сверим с полем «Материал» в карточке вещи. Состав ткани по фотографии не определяем.
+                We’ll check the Material field in each item’s details. Photos can’t tell us what a fabric
+                is made of.
               </p>
               {!!materials.trim() && (
                 <Switch
-                  title="Только с указанным составом"
-                  subtitle="Пропускать вещи, у которых не заполнен материал"
+                  title="Only items with material details"
+                  subtitle="Skip items with no material listed"
                   on={!!p.requireMaterial}
                   change={(requireMaterial) => edit({ requireMaterial })}
                 />
@@ -437,7 +438,7 @@ export function Preferences({ fit = false }: { fit?: boolean }) {
                     edit({ avoidFits: undefined, requireMaterial: undefined })
                   }}
                 >
-                  Вернуть все посадки и ткани
+                  Allow all fits and fabrics
                 </button>
               ) : null}
             </details>
@@ -447,7 +448,7 @@ export function Preferences({ fit = false }: { fit?: boolean }) {
       <div className="drawer-footer stack">
         <ErrorText message={error} />
         <button className="primary" disabled={session.saving} onClick={save}>
-          Сохранить <Check size={18} />
+          Save <Check size={18} />
         </button>
       </div>
     </SheetFrame>
@@ -465,7 +466,7 @@ export function DataSettings() {
   const addTime = () => {
     const value = Number(timing.trim().replace(',', '.'))
     if (!Number.isFinite(value) || value < 1 || value > 7200) {
-      warn('Введи время от 1 до 7200 секунд.')
+      warn('Enter a time between 1 and 7,200 seconds.')
       return
     }
     if (v.profile.pilot)
@@ -489,44 +490,43 @@ export function DataSettings() {
     }
     open({
       kind: 'confirm',
-      title: merge ? 'Объединить гардеробы?' : 'Заменить текущий гардероб?',
+      title: merge ? 'Merge wardrobes?' : 'Replace your current wardrobe?',
       text:
         (merge
-          ? 'При совпадении ID сохранятся текущие вещи.'
-          : 'Нынешние данные будут заменены данными из файла.') +
-        (logged ? ' Изменения перейдут в аккаунт.' : ''),
-      button: 'Восстановить',
+          ? 'For matching IDs, we’ll keep your current items.'
+          : 'Data from the file will replace your current data.') +
+        (logged ? ' Your account will reflect these changes.' : ''),
+      button: 'Restore',
       action: () => {
         if (!patch(() => rollDay(result), merge ? undefined : 'replace'))
-          throw Error('Не удалось восстановить гардероб из копии.')
+          throw Error('Couldn’t restore your wardrobe from the backup.')
         go('closet')
-        notify('Данные восстановлены')
+        notify('Data restored')
       },
     })
   }
   return (
-    <SheetFrame title="Данные и приватность">
+    <SheetFrame title="Data and privacy">
       <div className="drawer-body">
         <p className="intro">
-          {itemCount(v.items.length)} ·{' '}
-          {logged ? 'Синхронизация с аккаунтом' : 'Только на этом устройстве'}
+          {itemCount(v.items.length)} · {logged ? 'Synced with account' : 'Only on this device'}
           <small>
-            Копия занимает {(vaultBytes(v) / MiB).toLocaleString('ru', { maximumFractionDigits: 1 })} из{' '}
-            {logged ? 35 : 50} МБ
+            Backup uses {(vaultBytes(v) / MiB).toLocaleString('en-US', { maximumFractionDigits: 1 })} of{' '}
+            {logged ? 35 : 50} MB
           </small>
         </p>
         <Row
-          title="Скачать копию"
-          subtitle="JSON с фото и профилем. Храни файл в надёжном месте."
+          title="Download backup"
+          subtitle="JSON file with photos and profile. Keep it somewhere safe."
           icon={FileDown}
           action={() => void exportVault(v).catch((e) => warn(getError(e)))}
         />
-        <Row title="Восстановить из файла" icon={FileUp} action={() => file.current?.click()} />
+        <Row title="Restore from file" icon={FileUp} action={() => file.current?.click()} />
         <input
           hidden
           ref={file}
           type="file"
-          aria-label="Копия гардероба"
+          aria-label="Wardrobe backup"
           accept=".json,application/json"
           onChange={(e) => {
             const f = e.target.files?.[0]
@@ -543,57 +543,57 @@ export function DataSettings() {
         {backup && (
           <div className="restore">
             <p>
-              В файле — {itemCount(backup.items.length)} и записей в дневнике — {backup.diary.length}.
+              File contents · {itemCount(backup.items.length)} · Diary entries · {backup.diary.length}.
             </p>
             <div className="actions mt">
               <button className="outline" onClick={() => restore(backup, true)}>
-                Объединить
+                Merge
               </button>
               <button className="outline" onClick={() => restore(backup, false)}>
-                Заменить
+                Replace
               </button>
             </div>
           </div>
         )}
-        <h3>Разрешения</h3>
+        <h3>Permissions</h3>
         <Switch
-          title="Запоминать город"
-          subtitle="Можно выбирать его заново при каждом посещении."
+          title="Remember city"
+          subtitle="You can choose a city each time you visit."
           on={v.profile.rememberPlace}
           change={(rememberPlace) => change({ rememberPlace })}
         />
         <Switch
-          title="Предложения партнёров"
-          subtitle="Только в разделе «Чем дополнить?»"
+          title="Partner offers"
+          subtitle="Only in “What’s missing?”"
           on={v.profile.offers}
           change={(offers) => change({ offers })}
         />
         {v.profile.hiddenOffers.length > 0 && (
           <button className="text-link" onClick={() => change({ hiddenOffers: [] })}>
-            Вернуть скрытые предложения
+            Restore hidden offers
           </button>
         )}
         <Switch
-          title="Участвовать в пилоте"
-          subtitle="Для совершеннолетних. Сохранять длительность выбора и события за 30 дней. Файл отчёта можно передать вручную. Отключение очистит статистику пилота."
+          title="Join the pilot"
+          subtitle="Adults only. Save selection times and activity for 30 days. You can share the report file manually. Turning this off clears your pilot statistics."
           on={v.profile.analytics}
           change={(analytics) => patch((s) => participate(s, analytics))}
         />
         {report && (
           <div className="pilot">
-            <h3>Пилот · день {report.observedDays}</h3>
+            <h3>Pilot · day {report.observedDays}</h3>
             <p className="muted">
-              В отчёт попадут случайный код, номера дней участия, статусы носки, события и длительность.
-              В нём нет имени, снимков, города, мерок и названий вещей.
+              Your report includes a random code, day numbers, wear status, events and timing. It
+              excludes your name, photos, city, measurements and item names.
             </p>
             <details className="more-fields">
-              <summary>Сколько времени уходило раньше?</summary>
+              <summary>How long did it take before?</summary>
               <p className="muted">
-                Запиши замеры до начала пилота в похожие дни, без времени на переодевание.
+                Enter times from similar days before the pilot. Exclude time spent getting dressed.
               </p>
               <div className="pair">
                 <label className="field">
-                  Секунды
+                  Seconds
                   <input
                     type="number"
                     inputMode="decimal"
@@ -609,12 +609,12 @@ export function DataSettings() {
                   onClick={addTime}
                   disabled={!timing || report.baselineSeconds.length >= 14}
                 >
-                  Добавить
+                  Add
                 </button>
               </div>
               {report.baselineSeconds.length > 0 && (
                 <>
-                  <p>{report.baselineSeconds.join(' · ')} с</p>
+                  <p>{report.baselineSeconds.join(' · ')} s</p>
                   <button
                     className="text-link"
                     onClick={() =>
@@ -626,7 +626,7 @@ export function DataSettings() {
                       })
                     }
                   >
-                    Убрать последний замер
+                    Remove last time
                   </button>
                 </>
               )}
@@ -640,60 +640,60 @@ export function DataSettings() {
                 ).catch((e) => warn(getError(e)))
               }
             >
-              Скачать отчёт пилота <Download size={18} />
+              Download pilot report <Download size={18} />
             </button>
           </div>
         )}
         {v.profile.analytics && !report && (
-          <small>Чтобы начать новый пилот, отключи и снова включи участие.</small>
+          <small>To start a new pilot, turn participation off and back on.</small>
         )}
-        <h3>Обработка данных</h3>
+        <h3>How we use your data</h3>
         <p className="muted">
-          Распознавание одежды работает на устройстве. При входе в аккаунт сохраняются выбранные фото
-          вещей, настройки, дневник и разрешённые тобой данные. Прогноз использует центр выбранного
-          города. Магазины не получают содержимое шкафа.
+          Clothing recognition runs on your device. When you sign in, your account stores the item photos
+          you select, settings, diary and data you agree to share. Forecasts use the center of your
+          chosen city. Stores can’t see your wardrobe.
         </p>
         <details className="more-fields">
-          <summary>Источники и лицензии</summary>
+          <summary>Sources and licenses</summary>
           <p className="muted">
-            Прогноз{' '}
+            Forecasts by{' '}
             <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
               Open-Meteo
             </a>
-            , справочник{' '}
+            , city data by{' '}
             <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">
               GeoNames
             </a>
-            . Данные отобраны и округлены,{' '}
+            . Data selected and rounded under{' '}
             <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
               CC BY 4.0
             </a>
-            . Распознавание — OpenAI CLIP, U²-Net, ONNX Runtime. Снимки каталога созданы с помощью
-            генеративной модели.
+            . Recognition uses OpenAI CLIP, U²-Net and ONNX Runtime. Catalog photos were created with a
+            generative model.
           </p>
           <p className="muted mt">
             <a href="/licenses.txt" target="_blank">
-              Источники и лицензии
+              Sources and licenses
             </a>
           </p>
         </details>
         {logged ? (
-          <Row title="Управление аккаунтом" icon={UserRound} action={() => open({ kind: 'account' })} />
+          <Row title="Manage account" icon={UserRound} action={() => open({ kind: 'account' })} />
         ) : (
           <Row
-            title="Удалить местные данные"
+            title="Delete local data"
             icon={Trash2}
             action={() =>
               open({
                 kind: 'confirm',
-                title: 'Очистить устройство?',
-                text: 'Вещи, фото, избранное, мерки и дневник в гостевом режиме будут удалены без возможности отмены.',
-                button: 'Удалить всё',
+                title: 'Clear data on this device?',
+                text: 'This permanently deletes your guest wardrobe items, photos, favorites, measurements and diary.',
+                button: 'Delete everything',
                 danger: true,
                 action: async () => {
                   await session.reset()
                   go('today')
-                  notify('Местные данные удалены')
+                  notify('Local data deleted')
                 },
               })
             }
@@ -709,13 +709,13 @@ export function Install() {
   const standalone = ready || native
   const [prompt, save] = useState(installPrompt)
   return (
-    <SheetFrame title="Установить приложение">
+    <SheetFrame title="Install app">
       <div className="drawer-body">
         <div className="app-preview">
           <img src="/icon-192.png" alt="" />
           <div>
             <strong>DRESSCODE</strong>
-            <small>{standalone ? 'Уже открыто как приложение' : 'Гардероб на главном экране'}</small>
+            <small>{standalone ? 'Already open as an app' : 'Your wardrobe on your home screen'}</small>
           </div>
         </div>
         {prompt && !standalone && (
@@ -728,25 +728,25 @@ export function Install() {
             }}
           >
             <Download size={18} />
-            Установить
+            Install
           </button>
         )}
         {!standalone && (
           <>
-            <h3>На iPhone или iPad</h3>
-            <p>Открой сайт в Safari, нажми «Поделиться», затем «На экран Домой» и «Добавить».</p>
-            <h3>На Android</h3>
-            <p>В Chrome открой меню и выбери «Установить приложение» или «Добавить на главный экран».</p>
-            <h3>На компьютере</h3>
-            <p>В Chrome или Edge нажми на значок установки в адресной строке, если он доступен.</p>
+            <h3>On iPhone or iPad</h3>
+            <p>Open the site in Safari, tap Share, then Add to Home Screen and Add.</p>
+            <h3>On Android</h3>
+            <p>Open the Chrome menu and choose Install app or Add to Home screen.</p>
+            <h3>On a computer</h3>
+            <p>In Chrome or Edge, click the install icon in the address bar if available.</p>
           </>
         )}
         <Offline />
         <div className="row">
           <MonitorSmartphone />
           <small>
-            Установка с сайта доступна по HTTPS или на localhost. Для доступа на другом устройстве войди
-            в аккаунт или перенеси копию из раздела данных.
+            You can install the app from an HTTPS site or localhost. To use another device, sign in or
+            transfer a backup from Data and privacy.
           </small>
         </div>
       </div>

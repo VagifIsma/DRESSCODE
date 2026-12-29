@@ -174,7 +174,7 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
           stockKey(x) === stockKey(r) && r.campaign === x.campaign && eligible(x, filters, Date.now()),
       )
       if (!match || r.link !== match.link || r.price !== match.price || r.size !== match.size) {
-        warn('Данные изменились. Проверь обновлённое предложение.')
+        warn('Details have changed. Review the updated offer.')
         return
       }
       const a = document.createElement('a')
@@ -183,7 +183,7 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
       a.rel = 'noopener noreferrer'
       a.click()
     } catch {
-      warn('Не получилось подтвердить наличие. Попробуй позже.')
+      warn('Couldn’t confirm availability. Try again later.')
     }
   }
   function hide(r: Stock) {
@@ -209,10 +209,10 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
     if (!patch((s) => ({ ...s, items: [fromTemplate(item), ...s.items], day: resetSelection(s.day) })))
       return
     go('closet')
-    notify('Вещь появилась в гардеробе')
+    notify('Item added to wardrobe')
   }
   return (
-    <SheetFrame title="Чем дополнить?">
+    <SheetFrame title="What’s missing?">
       <div className="drawer-body">
         {fixed && (
           <div className="product-row anchor-look">
@@ -221,38 +221,38 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
             </span>
             <span className="grow">
               {fixed.name}
-              <small>Подбираем к этой вещи</small>
+              <small>Finding matches for this item</small>
             </span>
             <button className="text-link" onClick={() => setAnchor(undefined)}>
-              Открепить
+              Unpin
             </button>
           </div>
         )}
         <Chips
-          label="Проверка покупки"
-          options={{ test: 'Проверить вещь', local: 'Магазины рядом' }}
+          label="Check a purchase"
+          options={{ test: 'Check item', local: 'Nearby stores' }}
           value={view}
           change={setView}
         />
         {view === 'test' && !selected && (
           <>
             <p className="intro mt">
-              Сфотографируй вещь в примерочной или выбери похожую ниже. Покажем сочетания с тем, что уже
-              есть дома.
+              Take a photo in the fitting room or choose a similar item below. We’ll show you how to wear
+              it with what you already own.
             </p>
             <div className="compare-actions">
               <button className="outline" onClick={() => open({ kind: 'photo', onCheck: check })}>
-                <Camera size={18} /> Проверить по фото
+                <Camera size={18} /> Check from photo
               </button>
               <button className="text-link" onClick={() => open({ kind: 'manual', onCheck: check })}>
-                Ввести вручную
+                Enter manually
               </button>
             </div>
             <Chips
-              options={{ all: 'Все', ...slots }}
+              options={{ all: 'All', ...slots }}
               value={filter}
               change={setFilter}
-              label="Категория покупки"
+              label="Purchase category"
             />
             <div className="mini-grid mt">
               {library
@@ -273,46 +273,45 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
         {view === 'test' && selected && (
           <div className="compare-actions mt">
             <button className="text-link" onClick={() => pick(undefined)}>
-              <ArrowLeft size={16} /> Другая вещь
+              <ArrowLeft size={16} /> Another item
             </button>
             <button
               className="text-link"
               onClick={() => open({ kind: 'manual', item: selected, onCheck: check })}
             >
-              <Pencil size={16} /> Уточнить
+              <Pencil size={16} /> Edit details
             </button>
           </div>
         )}
         {view === 'local' && (
           <>
             <Switch
-              title="Показывать предложения"
+              title="Show offers"
               on={v.profile.offers}
               change={(offers) => patch((s) => ({ ...s, profile: { ...s.profile, offers } }))}
             />
             {v.profile.offers && (
               <>
-                {sync === 'loading' && <p className="intro mt">Проверяем наличие в магазинах…</p>}
+                {sync === 'loading' && <p className="intro mt">Checking store availability…</p>}
                 {sync !== 'loading' && !stock.length && (
                   <div className="shop-note">
                     <ShoppingBag size={26} />
-                    <h3>{sync === 'error' ? 'Каталог недоступен' : 'Нет подтверждённых остатков'}</h3>
+                    <h3>{sync === 'error' ? 'Catalog unavailable' : 'No confirmed stock'}</h3>
                     <p>
-                      Здесь появятся партнёрские предложения. На карте можно посмотреть отдельные витрины
-                      Баку.
+                      Partner offers will appear here. You can browse selected Baku stores on the map.
                     </p>
                     <button className="text-link" onClick={() => go('map')}>
-                      Магазины на карте
+                      Stores on map
                     </button>
                   </div>
                 )}
                 {!!rows.length && (
                   <>
                     <div className="field">
-                      Что ищешь?
+                      What are you looking for?
                       <Chips
-                        label="Категория предложения"
-                        options={{ all: 'Всё', ...slots }}
+                        label="Offer category"
+                        options={{ all: 'All', ...slots }}
                         value={category}
                         change={(next) => {
                           if ((category === 'shoes') !== (next === 'shoes')) setSize('')
@@ -323,7 +322,7 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
                     </div>
                     <div className="pair mt">
                       <label className="field">
-                        Город
+                        City
                         <select
                           value={city}
                           onChange={(e) => {
@@ -332,7 +331,7 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
                             select(0)
                           }}
                         >
-                          <option value="">Все города</option>
+                          <option value="">All cities</option>
                           {!cities.includes(city) && city && <option>{city}</option>}
                           {cities.map((c) => (
                             <option key={c}>{c}</option>
@@ -340,7 +339,7 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
                         </select>
                       </label>
                       <label className="field">
-                        Район
+                        District
                         <select
                           value={district}
                           onChange={(e) => {
@@ -348,7 +347,7 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
                             select(0)
                           }}
                         >
-                          <option value="">Все районы</option>
+                          <option value="">All districts</option>
                           {districts.map((d) => (
                             <option key={d}>{d}</option>
                           ))}
@@ -357,12 +356,12 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
                     </div>
                     <div className="pair">
                       <label className="field">
-                        Бюджет, AZN
+                        Budget, AZN
                         <input
                           type="number"
                           min="0"
                           max="100000"
-                          placeholder="Любой"
+                          placeholder="Any"
                           value={budget}
                           onChange={(e) => {
                             setBudget(e.target.value)
@@ -371,11 +370,11 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
                         />
                       </label>
                       <label className="field">
-                        Размер
+                        Size
                         <input
                           value={size}
                           maxLength={16}
-                          placeholder="Любой"
+                          placeholder="Any"
                           onChange={(e) => {
                             setSize(e.target.value)
                             select(0)
@@ -390,7 +389,7 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
                           setSize(category === 'shoes' ? v.profile.shoeSize : v.profile.size)
                         }
                       >
-                        Мой размер · {category === 'shoes' ? v.profile.shoeSize : v.profile.size}
+                        My size · {category === 'shoes' ? v.profile.shoeSize : v.profile.size}
                       </button>
                     )}
                     {!showing && v.items.length > 0 && (
@@ -401,14 +400,14 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
                           time(Date.now())
                         }}
                       >
-                        Найти в магазинах <ShoppingBag size={18} />
+                        Find in stores <ShoppingBag size={18} />
                       </button>
                     )}
                     {showing && !suggestion && sync !== 'loading' && v.items.length > 0 && (
                       <p className="intro mt">
                         {presented
-                          ? 'Товар скрыт или не подходит по условиям. Новых предложений в этом просмотре не будет.'
-                          : 'Подходящих предложений нет. Покажем только вещи, с которыми можно собрать новый комплект в твоём гардеробе.'}
+                          ? 'This item is hidden or doesn’t match your filters. No new offers will appear in this view.'
+                          : 'No matching offers. We only show items you can pair with your wardrobe to make a new outfit.'}
                       </p>
                     )}
                   </>
@@ -420,9 +419,11 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
         {!v.items.length && (
           <div className="shop-note">
             <Info size={20} />{' '}
-            <p>Сначала добавь свои вещи. Для сравнения покупки нужен хотя бы один предмет в шкафу.</p>
+            <p>
+              Add your items first. You’ll need at least one item in your wardrobe to compare a purchase.
+            </p>
             <button className="text-link" onClick={() => go('closet')}>
-              В гардероб
+              Go to wardrobe
             </button>
           </div>
         )}
@@ -430,7 +431,7 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
           <>
             {view === 'local' && offer && (
               <div className="sponsor" ref={sponsor}>
-                Реклама · {offer.store}
+                Sponsored · {offer.store}
               </div>
             )}
             <div className="product-row">
@@ -441,13 +442,8 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
                 <b>{view === 'local' ? offer?.title : garment.name}</b>
                 <small>
                   {offer
-                    ? offer.price +
-                      ' ' +
-                      offer.currency +
-                      ' · ' +
-                      offer.size +
-                      ' · изображение для примера'
-                    : 'Возможное дополнение'}
+                    ? offer.price + ' ' + offer.currency + ' · ' + offer.size + ' · sample image'
+                    : 'Suggested addition'}
                 </small>
               </div>
             </div>
@@ -469,14 +465,14 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
                 }
               >
                 <Ruler size={18} />{' '}
-                {garment.size ? 'Для примерки · ' + garment.size : 'Сверить с таблицей марки'}
+                {garment.size ? 'Size to try · ' + garment.size : 'Check brand size chart'}
               </button>
             )}
-            {view === 'test' && !test?.analogue && <small>Вещь пока не сохранена в шкафу.</small>}
+            {view === 'test' && !test?.analogue && <small>This item isn’t in your wardrobe yet.</small>}
             {view === 'test' && test?.analogue && (
               <div className="shop-note">
-                <b>Похожая вещь уже есть</b>
-                <p>{test.analogue.name}. Проверь её перед покупкой.</p>
+                <b>You already own something similar</b>
+                <p>{test.analogue.name}. Check it before you buy.</p>
               </div>
             )}
             {outfit ? (
@@ -487,18 +483,18 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
                 <div className="shop-pager">
                   {looks.length > 1 && (
                     <IconButton
-                      label="Предыдущее сочетание"
+                      label="Previous combination"
                       onClick={() => select((position + looks.length - 1) % looks.length)}
                     >
                       <ChevronLeft />
                     </IconButton>
                   )}
                   <b>
-                    Сочетание {position + 1} из {looks.length}
+                    Combination {position + 1} of {looks.length}
                   </b>
                   {looks.length > 1 && (
                     <IconButton
-                      label="Следующее сочетание"
+                      label="Next combination"
                       onClick={() => select((position + 1) % looks.length)}
                     >
                       <ChevronRight />
@@ -514,7 +510,9 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
               </>
             ) : (
               v.items.length > 0 && (
-                <p className="intro mt">{test?.reason || 'Для текущих планов эта вещь не подходит.'}</p>
+                <p className="intro mt">
+                  {test?.reason || 'This item doesn’t suit your current plans.'}
+                </p>
               )
             )}
             {view === 'test' && v.items.length > 0 && (
@@ -522,7 +520,7 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
                 className="text-link"
                 onClick={() => open({ kind: 'context', onSave: (day) => patch((s) => ({ ...s, day })) })}
               >
-                Изменить планы и погоду
+                Change plans and weather
               </button>
             )}
             {view === 'local' && offer && (
@@ -531,18 +529,18 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
                   {offer.city} · {offer.district} · {offer.address}
                 </p>
                 <small>
-                  Размер {offer.size} по данным магазина, обновлено{' '}
-                  {Math.max(0, Math.floor((at - Date.parse(offer.observed)) / 60000))} мин назад. Бронь
-                  не оформлена.
+                  Size {offer.size} according to the store, updated{' '}
+                  {Math.max(0, Math.floor((at - Date.parse(offer.observed)) / 60000))} min ago. No
+                  reservation made.
                 </small>
                 {
                   <button className="primary full mt" onClick={() => void checkStock(offer)}>
-                    Уточнить у магазина <ArrowUpRight size={18} />
+                    Check with store <ArrowUpRight size={18} />
                   </button>
                 }
                 <div className="trend-actions">
                   <button className="text-link" onClick={() => hide(offer)}>
-                    Скрыть предложение
+                    Hide offer
                   </button>
                   {!reported && (
                     <button
@@ -553,7 +551,7 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
                         hide(offer)
                       }}
                     >
-                      Вещи нет в магазине
+                      Out of stock in store
                     </button>
                   )}
                 </div>
@@ -562,14 +560,14 @@ export function Shop({ candidate, anchor: sourceId }: { candidate?: Garment; anc
           </>
         )}
         {reported && view === 'local' && (
-          <small>Предложение скрыто. Сообщение магазину не отправляется.</small>
+          <small>Offer hidden. We haven’t sent a message to the store.</small>
         )}
         <ErrorText message={error} />
       </div>
       {view === 'test' && selected && (
         <div className="drawer-footer">
           <button className="primary" onClick={() => keep(selected)}>
-            У меня есть такая вещь <Check size={18} />
+            I own this item <Check size={18} />
           </button>
         </div>
       )}

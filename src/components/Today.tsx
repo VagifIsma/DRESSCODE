@@ -32,13 +32,13 @@ function Pager({ index, count, shift }: { index: number; count: number; shift: (
   const n = (i: number) => String(i).padStart(2, '0')
   return (
     <div className="pager">
-      <IconButton label="Предыдущий образ" onClick={() => shift((index + count - 1) % count)}>
+      <IconButton label="Previous outfit" onClick={() => shift((index + count - 1) % count)}>
         <ArrowLeft size={24} />
       </IconButton>
-      <span className="digits" aria-label={'Образ ' + (index + 1) + ' из ' + count}>
+      <span className="digits" aria-label={'Outfit ' + (index + 1) + ' of ' + count}>
         {n(index + 1)} <span className="bar" /> <span>{n(count)}</span>
       </span>
-      <IconButton label="Следующий образ" onClick={() => shift((index + 1) % count)}>
+      <IconButton label="Next outfit" onClick={() => shift((index + 1) % count)}>
         <ArrowRight size={24} />
       </IconButton>
     </div>
@@ -75,7 +75,7 @@ export function Today() {
   const pending = v.diary.filter((l) => l.date < day.date && l.status === 'planned').pop()
   const title = curated ? sample.title : titleOf(day)
   const why = edited
-    ? 'Посмотри, как новая вещь сочетается с остальными. Выбери похожие вещи из своего шкафа.'
+    ? 'See how a new piece works with your wardrobe. Choose items like the ones you own.'
     : curated
       ? sample.reason
       : choice?.reason
@@ -125,7 +125,11 @@ export function Today() {
       return
     }
     if (!patch((s) => bookmark(s, items))) return
-    notify(saved ? 'Убрали из избранного' : 'Образ в избранном', () => go('looks', 'saved'), 'Открыть')
+    notify(
+      saved ? 'Removed from favorites' : 'Outfit saved to favorites',
+      () => go('looks', 'saved'),
+      'Open',
+    )
   }
   const choose = () => {
     if (example) {
@@ -138,14 +142,14 @@ export function Today() {
     }
     function save() {
       if (!patch((s) => plan(s, items, Math.round(performance.now() - startTime)))) return
-      notify('План на сегодня сохранён', () => go('looks', 'diary'), 'Дневник')
+      notify('Today’s plan saved', () => go('looks', 'diary'), 'Diary')
     }
     if (planOfDay && planOfDay.status !== 'skipped') {
       open({
         kind: 'confirm',
-        title: 'Сменить образ на сегодня?',
-        text: 'Запись за сегодня в дневнике будет заменена новым комплектом.',
-        button: 'Сменить образ',
+        title: 'Change today’s outfit?',
+        text: 'This outfit will replace today’s diary entry.',
+        button: 'Change outfit',
         action: save,
       })
     } else save()
@@ -153,15 +157,18 @@ export function Today() {
   if (!items.length) {
     return (
       <section className="page gap-page">
-        <div className="eyebrow">Сегодня · {displayDate(day.date)}</div>
-        <Empty title="Соберём другой образ" copy={answer?.gap ?? 'Нужно добавить вещи в гардероб.'}>
+        <div className="eyebrow">Today · {displayDate(day.date)}</div>
+        <Empty
+          title="Let’s try another outfit"
+          copy={answer?.gap ?? 'Add items to your wardrobe first.'}
+        >
           <div className="actions">
             {answer?.conflict && (
               <button
                 className="primary"
                 onClick={() => patch((s) => ({ ...s, day: { ...resetSelection(s.day), pinned: [] } }))}
               >
-                Открепить вещи
+                Unpin items
               </button>
             )}
             {day.rejected.length > 0 && (
@@ -169,30 +176,30 @@ export function Today() {
                 className="outline"
                 onClick={() => patch((s) => ({ ...s, day: resetSelection(s.day) }))}
               >
-                Вернуть пропущенные
+                Restore skipped items
               </button>
             )}
             <button className="primary" onClick={() => setup()}>
-              Добавить вещи <Plus />
+              Add items <Plus />
             </button>
             <button className="outline" onClick={context}>
-              Изменить условия
+              Change plans
             </button>
             <button className="outline" onClick={() => go('ideas')}>
-              Смотреть идеи образов
+              Browse outfit ideas
             </button>
             <button className="text-link" onClick={() => go('map')}>
-              Магазины рядом
+              Nearby stores
             </button>
             {v.profile.avoidFits?.length ||
             v.profile.avoidMaterials?.length ||
             v.profile.exclude.length ? (
               <button className="text-link" onClick={() => open({ kind: 'preferences' })}>
-                Мой стиль
+                My style
               </button>
             ) : null}
             <button className="text-link" onClick={() => go('closet')}>
-              Проверить гардероб
+              Check wardrobe
             </button>
           </div>
         </Empty>
@@ -200,11 +207,11 @@ export function Today() {
     )
   }
   return (
-    <section className="today page" aria-label="Выбор образа">
+    <section className="today page" aria-label="Choose an outfit">
       {!example && pending && (
         <button className="pending" onClick={() => open({ kind: 'worn', id: pending.id })}>
           <CalendarCheck size={18} />
-          {displayDate(pending.date)} · Удалось надеть образ?
+          {displayDate(pending.date)} · Did you wear this outfit?
           <ChevronRight size={18} />
         </button>
       )}
@@ -213,15 +220,15 @@ export function Today() {
           <div className="editorial-top">
             <span className="eyebrow">
               <span className="red-rule" />
-              {example ? 'Пример образа' : 'Из гардероба'}
+              {example ? 'Sample outfit' : 'From your wardrobe'}
             </span>
             <IconButton
               label={
                 example
-                  ? 'Выбрать вещи этого образа'
+                  ? 'Choose items from this outfit'
                   : saved
-                    ? 'Убрать из избранного'
-                    : 'Сохранить образ'
+                    ? 'Remove from favorites'
+                    : 'Save outfit'
               }
               onClick={like}
               className="save-look"
@@ -275,27 +282,27 @@ export function Today() {
             <button
               className="weather"
               onClick={() => open({ kind: 'context', weatherFirst: true })}
-              title="Погода и планы на день"
+              title="Weather and plans"
             >
               {stale ? <CloudOff /> : <WeatherIcon weather={w} />}
-              <span>{curated ? 'Баку' : unset ? 'Погода' : (w.place?.city ?? 'Вручную')}</span>
+              <span>{curated ? 'Baku' : unset ? 'Weather' : (w.place?.city ?? 'Manual')}</span>
               {unset ? null : !stale ? (
                 <>
                   <b>{w.temp}°</b>
                   <span className="dot" /> <span>{condition[w.sky]}</span>
                 </>
               ) : (
-                <span>Обновить погоду</span>
+                <span>Refresh weather</span>
               )}
               <ChevronDown size={16} />
-              <span className="sr-only">Погода и планы на день</span>
+              <span className="sr-only">Weather and plans</span>
             </button>
             {!example && (
               <button
                 className="text-link ask-for-day"
                 onClick={() => open({ kind: 'context', story: true })}
               >
-                Что надеть? <SlidersHorizontal size={18} />
+                What to wear? <SlidersHorizontal size={18} />
               </button>
             )}
           </div>
@@ -304,14 +311,15 @@ export function Today() {
               className={
                 title.length > 18
                   ? 'long-title'
-                  : title === 'На каждый день' || title.includes('трениров')
+                  : title === 'Everyday' || title.includes('Workout')
                     ? 'medium-title'
                     : ''
               }
             >
-              {title === 'В офис и на ужин' ? (
+              {title === 'From work to dinner' ? (
                 <>
-                  В офис <br />и на ужин
+                  From work <br />
+                  to dinner
                 </>
               ) : (
                 title
@@ -320,15 +328,15 @@ export function Today() {
             <span className="dash" />
             <p>
               {stale
-                ? 'Прогноз устарел. Проверь погоду перед выходом.'
+                ? 'The forecast is out of date. Check the weather before you leave.'
                 : unset
-                  ? (why ?? 'Подбор из твоего гардероба.')
+                  ? (why ?? 'Suggestions from your wardrobe.')
                   : why}
             </p>
           </div>
           {!example && day.mode === 'bold' && (
             <div className="trend-feedback">
-              <span>{choice?.trend?.title || 'Подходят привычные сочетания'}</span>
+              <span>{choice?.trend?.title || 'Your usual combinations work well'}</span>
               <button
                 className="text-link"
                 onClick={() =>
@@ -343,37 +351,37 @@ export function Today() {
                   }))
                 }
               >
-                Как обычно
+                As usual
               </button>
             </div>
           )}
           <div className="calls">
             <button className="primary main-action" onClick={choose}>
               {example
-                ? 'Выбрать свои вещи'
+                ? 'Choose my items'
                 : planned
                   ? planOfDay.status === 'planned'
-                    ? 'Надену · отметить носку'
-                    : 'В дневнике'
-                  : 'Надену'}
+                    ? 'Log what I wore'
+                    : 'In diary'
+                  : "I'll wear this"}
               {planned ? <Check /> : <ArrowRight />}
             </button>
             <button className="outline" onClick={() => swap()}>
-              Заменить вещь <RefreshCw size={19} />
+              Swap item <RefreshCw size={19} />
             </button>
           </div>
           <div className="story-foot">
             {example ? (
               <button className="text-link" onClick={() => open({ kind: 'photo' })}>
-                Добавить по фото
+                Add from photo
               </button>
             ) : (
               <>
                 <button className="text-link" onClick={context}>
-                  Планы и погода
+                  Plans and weather
                 </button>
                 <button className="text-link" onClick={() => go('map')}>
-                  Магазины рядом
+                  Nearby stores
                 </button>
                 <button
                   className="text-link"
@@ -389,7 +397,7 @@ export function Today() {
                     }))
                   }
                 >
-                  Не мой стиль
+                  Not my style
                 </button>
               </>
             )}

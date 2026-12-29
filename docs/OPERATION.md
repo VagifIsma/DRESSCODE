@@ -1,18 +1,12 @@
-# DRESSCODE · Запуск и эксплуатация
+# Running Dress Code
 
-Версия 1.0 для закрытой проверки. Веб-интерфейс, сервер аккаунтов и служебные команды можно запускать на одном компьютере. Мобильные приложения хранят интерфейс и модели внутри сборки.
+This guide covers the 1.0 private preview. One computer can run the web client, account server and operator tools. Mobile builds include the interface and both models.
 
-## Локальная версия
+## Local setup
 
-**Готовый архив для Linux x86-64** рассчитан на систему с glibc. Распакуй каталог целиком. Находясь в DRESSCODE, выполни в терминале
+**Portable Linux build.** On x86-64 Linux with glibc, extract the entire archive, change to `DRESSCODE` and run `./start-dresscode.sh`. Open [the local app](http://127.0.0.1:4173/). Stop it with Ctrl+C. The launcher listens on this computer only. To avoid a port conflict, use `PORT=4183 ./start-dresscode.sh`. The browser keeps separate storage for each port.
 
-```sh
-./start-dresscode.sh
-```
-
-Открой [127.0.0.1 на порту 4173](http://127.0.0.1:4173/). Для завершения нажми Ctrl+C. Не используй два экземпляра на одном порту. Запускатель слушает только этот компьютер. Для смены порта можно вызвать `PORT=4183 ./start-dresscode.sh`. У браузера на другом порту будет отдельное местное хранилище.
-
-**Исходный проект** использует Node.js 24 и npm. Каталог, в котором лежит package.json, должен быть текущим. Базовые ресурсы входят в проект. Для установки зависимостей нужен интернет.
+**Source checkout.** Use Node.js 24 and npm from the directory containing `package.json`. The first install and model download require internet access.
 
 ```sh
 npm ci --include=dev
@@ -20,58 +14,58 @@ npm run build
 npm start
 ```
 
-В Linux скрипт `./start-dresscode.sh --build` также подходит для исходников. Он использует установленный Node.js либо местную копию в `.local/tools/node` на машине разработки. Для интерактивной разработки выполни `npm run dev`. Сайт откроется на порту 5173, API на 4174 доступен через прокси Vite. После редактирования кода вновь собери обычную версию. В каталоге dist появятся файлы PWA и модели. Открытие index.html напрямую с диска не запускает сервис.
+On Linux, `./start-dresscode.sh --build` uses the installed runtime or a local copy in `.local/tools/node`. For live reload, run `npm run dev`. Vite serves the app on port 5173 and proxies the API on 4174. Rebuild after changes to refresh the PWA and models in `dist`. Opening `index.html` directly bypasses the server.
 
-На машине разработки команда `./start-dresscode.sh --npm run build` позволяет выполнить команды npm с инструментами из `.local`, даже если в терминале отсутствует Node.js. Точно так же доступны `./start-dresscode.sh --npm run build:android` и `./start-dresscode.sh --npm run test:e2e`. Поиск JDK, Android SDK и WebKit действует только на время команды. Эти инструменты не добавлены в архив исходников.
+On a development machine with tools in `.local`, use `./start-dresscode.sh --npm run build`, `./start-dresscode.sh --npm run build:android` or `./start-dresscode.sh --npm run test:e2e`. The launcher discovers the JDK, Android SDK and WebKit for that command only. The source archive excludes those tools.
 
-## Настройки
+## Configuration
 
-Скопируй `.env.example` в `.env`, если нужно переопределить параметры. Запускай команды из одной папки, по возможности задавай абсолютные пути к постоянным данным. Переменные процесса имеют приоритет над файлом. В переносимой версии вместо `npm start` доступна команда `./runtime/node --env-file-if-exists=.env runtime/start.mjs`.
+Copy `.env.example` to `.env` to override defaults. Process variables take precedence. Use the same working directory for all commands and absolute paths for persistent data. The portable equivalent of `npm start` is `./runtime/node --env-file-if-exists=.env runtime/start.mjs`.
 
-| Ключ | Назначение |
-|---|---|
-| DRESSCODE_HOST, PORT | По умолчанию 127.0.0.1 и 4173. Для прослушивания внешнего интерфейса сервер требует PUBLIC_ORIGIN с HTTPS |
-| PUBLIC_ORIGIN | Полный адрес origin, например `https://wardrobe.example.org`, без завершающего слеша. С ним файлы cookie выдаются с Secure. Все запросы веб-клиента идут к одному сайту |
-| NODE_ENV | Для рабочей инсталляции укажи production |
-| DATABASE_URL | Путь к SQLite, по умолчанию `.local/data/dresscode.sqlite`, или адрес выделенной базы PostgreSQL, начинающийся с `postgresql://`. Для изолированных тестов доступно `:memory:` |
-| ERASURE_LOG | Отдельный постоянный файл JSONL, где хранятся ID и время удаления. Для SQLite по умолчанию рядом с базой с окончанием `.erased.jsonl`. Для PostgreSQL укажи явно |
-| EDITION_DIR | Каталог выпусков редакции. Сохраняй его при обновлении программы |
-| OPEN_METEO_API_KEY | Серверный ключ погодного сервиса. Локальный некоммерческий просмотр может работать без ключа. С PUBLIC_ORIGIN или production при отсутствии ключа доступен ручной ввод |
-| VITE_API_URL | Необязательный адрес HTTPS без пути для собственной мобильной сборки. Применяется во время сборки. Значения VITE_* видны пользователям |
-| DRESSCODE_STATIC_DIR | Если нужно хранить несколько сборок на сервере, здесь задаётся каталог готового сайта. Базовый каталог — dist |
+| Setting | Purpose |
+| --- | --- |
+| `DRESSCODE_HOST`, `PORT` | Default to 127.0.0.1 and 4173. Binding to an external interface requires an HTTPS `PUBLIC_ORIGIN`. |
+| `PUBLIC_ORIGIN` | Full origin such as `https://wardrobe.example.org` without a trailing slash. Enables Secure cookies. Serve the web client and API from the same origin. |
+| `NODE_ENV` | Set to `production` for deployment. |
+| `DATABASE_URL` | SQLite path (default `.local/data/dresscode.sqlite`), a dedicated `postgresql://` database or `:memory:` for isolated tests. |
+| `ERASURE_LOG` | Persistent JSONL file of deleted IDs and timestamps. SQLite defaults to a sibling file ending in `.erased.jsonl`. Set explicitly for PostgreSQL. |
+| `EDITION_DIR` | Preserve this editorial directory across upgrades. |
+| `OPEN_METEO_API_KEY` | Server-side forecast key. Local noncommercial previews can run without it. In production or with `PUBLIC_ORIGIN`, missing keys leave manual weather entry available. |
+| `VITE_API_URL` | Optional HTTPS origin without a path for a custom mobile build. Set at build time. All `VITE_*` values are public. |
+| `DRESSCODE_STATIC_DIR` | Select a built site directory when hosting multiple builds. Defaults to `dist`. |
 
-**Проверка процесса** выполняется без доступа к содержимому аккаунтов
+Check process health without reading accounts.
 
 ```sh
 curl -fsS -H 'x-dresscode: 1' http://127.0.0.1:4173/api/health
 ```
 
-Поле weather показывает доступность настройки. Работу провайдера проверяй запросом прогноза по городу. Для коммерческого использования выбери подходящий [тариф Open-Meteo](https://open-meteo.com/en/pricing). У автономного APK без заданного сервера прогноз идёт прямо в Open-Meteo в режиме частного просмотра. При подготовке коммерческой версии задай VITE_API_URL на сборке и серверный ключ.
+The `weather` field reports configuration. Request a city forecast to test the provider. A standalone preview APK without a server queries Open-Meteo directly. For commercial use, choose an [Open-Meteo plan](https://open-meteo.com/en/pricing), configure a server key and set `VITE_API_URL` at build time.
 
-## Перед доступом с телефона и из интернета
+## Phone and internet access
 
-1. Подготовь отдельный домен и доверенный сертификат. Размести процесс за HTTPS-прокси в корне домена. Оставь процесс на 127.0.0.1 при размещении прокси на одном хосте. Через прокси передавай сайт и /api/ с тем же origin. Укажи PUBLIC_ORIGIN и перезапусти процесс. Никаких внешних адресов эта сборка сама не создаёт.
-2. Разреши передачу до 36 МиБ на PUT /api/vault. В приложении предел синхронизации 35 МиБ с небольшим запасом под обёртку. Сохрани заголовки X-Dresscode, X-Wardrobe, Origin и Cookie. Не кэшируй ответы /api/. Не записывай тела, заголовки доступа, адреса запросов прогноза и данные шкафа в журналы.
-3. Веб-часть использует файлы в корне сайта и маршрут вида /#closet. В production отдавай JavaScript, WebAssembly, WebP и шрифты с корректными типами. Разреши скачивание двух больших файлов ONNX. Перед публикацией обновления проверь открытие старой версии вне сети и предложение обновить её при подключении.
-4. База и журнал удалений хранятся в закрытых каталогах вне dist. Ограничь доступ учётной записью сервиса. Содержимое шкафа в базе и экспортированные копии не имеют сквозного шифрования. Предусмотри шифрование дисков и резервных копий и контроль доступа к ним. Используй отдельную базу для испытаний.
-5. Перед реальным запуском подготовь документы о данных и рекламе для территории работы, проверь права на материалы, согласия, отзыв и сроки удаления. Оцени нагрузку и лимиты по адресам. Текущий сервер рассчитан на один процесс, ограничения частоты и погодный кэш находятся в памяти. При запуске через один прокси часть лимитов может стать общей для всех пользователей.
-6. Проверь на физическом телефоне регистрацию, фото, фильтры, потерю связи и восстановление. Для готового APK адрес можно ввести в настройках входа. Веб-сайт с HTTPS можно установить на домашний экран. На iPhone это также способ проверить сервис без установки Xcode.
+1. Configure a domain and trusted certificate. Serve the app at the domain root behind an HTTPS reverse proxy. Keep the process on 127.0.0.1 for a same-host proxy. Forward both the site and `/api/` on one origin. Set `PUBLIC_ORIGIN` and restart. The build creates no public address.
+2. Allow 36 MiB for `PUT /api/vault` to accommodate the 35 MiB sync limit plus the envelope. Preserve `X-Dresscode`, `X-Wardrobe`, `Origin` and `Cookie`. Disable API caching. Exclude bodies, access headers, forecast request URLs and wardrobe data from logs.
+3. Support root assets and hash routes such as `/#closet`. Serve correct MIME types for JavaScript, WebAssembly, WebP and fonts. Allow both large ONNX downloads. Before deploying an update, test opening the previous version offline and accepting the update on reconnection.
+4. Keep the database and erasure log outside `dist`, accessible only to the service account. Wardrobes and exports lack end-to-end encryption. Protect disks and backups with encryption and access controls. Use a separate test database.
+5. Review rights, consent, withdrawal, retention, advertising disclosures and local data policies before launch. Test load and address limits. The single-process server keeps rate limits and the weather cache in memory. A proxy can cause users to share limits.
+6. On a physical phone, test registration, photos, filters, disconnection and recovery. Enter the HTTPS server in the APK's sign-in settings. An HTTPS site can be added to the home screen, including on an iPhone without Xcode.
 
-## Сохранение и восстановление
+## Storage and recovery
 
-Гостевые вещи живут в IndexedDB устройства. Для них нужна пользовательская выгрузка из «Профиль → Данные и приватность». Серверная копия не содержит гостевые шкафы и неопубликованные черновики. Вход с другого браузера доступен для зарегистрированных пользователей после завершения синхронизации. Сессия рассчитана на 30 дней. Смена пароля завершает другие сеансы. Восстановления пароля через почту в этой сборке нет.
+Guests must export their own data from **Profile → Data and privacy**. Server backups exclude guest wardrobes and unpublished drafts. Registered users can access their wardrobe elsewhere after sync finishes. Sessions last 30 days. Changing a password ends other sessions. Email recovery is unavailable.
 
-### Локальное хранилище на устройстве
+### Device storage
 
-Подтверждённые вещи, снимки и временные черновики сохраняются в IndexedDB. В четвёртой версии внутренней базы большие значения записываются блоками до 24 576 кодовых единиц. Список блоков, данные вещей и версия изменяются в одной транзакции с запросом режима [strict](https://www.w3.org/TR/IndexedDB/#transaction-durability). Готовая пользовательская копия по-прежнему представляет собой один JSON. Браузерный кэш весов моделей хранится отдельно.
+IndexedDB holds confirmed items, images and temporary drafts. Schema v4 splits large values into chunks of up to 24,576 code units. One transaction with [strict durability requested](https://www.w3.org/TR/IndexedDB/#transaction-durability) writes the chunk list, item data and version. User exports remain single JSON files. Model weights use a separate browser cache.
 
-Старые записи читаются при открытии и переходят на новый формат при сохранении. На старом Android WebView чтение одного большого значения могло завершиться ошибкой и отменить всю транзакцию. Подобные ошибки описаны в [заметках Chromium](https://developer.chrome.com/release-notes/130#improved_error_reporting_in_indexeddb_for_large_value_read_failures). Повреждение отдельной фотографии оставляет доступ к остальному шкафу. В аккаунте проверяется серверная копия. Если локальные правки требуют разрешения, приложение блокирует отправку неполных данных.
+Old entries migrate on save. Older Android WebViews could abort an entire transaction on a [large value read failure](https://developer.chrome.com/release-notes/130#improved_error_reporting_in_indexeddb_for_large_value_read_failures). A damaged photo now leaves the other items accessible. Signed-in clients check the server copy and block incomplete uploads when local changes need resolution.
 
-Если экран сообщает «Шкаф не открылся», проверь свободное место и повтори открытие. Для гостя выбери ранее сохранённый JSON, для аккаунта проверь копию клиента на том же сервере. Сверь количество вещей, образов и записей. Замена касается локальной версии выбранного владельца и его временных черновиков. Не удаляй приложение и не очищай данные до проверки копии. После восстановления проверь содержимое и сохрани новый файл.
+If a wardrobe fails to open, check free space and retry. For a guest, select a saved JSON export. For an account, check the copy on the same server. Compare item, outfit and diary counts. Replacement affects the selected owner's local copy and temporary drafts. Keep the app and its data until you verify the backup. Inspect the restored content and export a fresh file.
 
 ### SQLite
 
-Первый запуск создаёт таблицы автоматически. Для рабочего сервера задай постоянный ERASURE_LOG отдельно от места, которое восстанавливаешь из копии. Снимок можно делать во время работы. В примере `/srv/dresscode/private` — собственный закрытый каталог оператора. Везде используй фактический путь к действующему журналу, включая сам сервер.
+Startup creates the tables. Keep a persistent `ERASURE_LOG` separate from any restored location. Use the actual live log path for both server and commands. The example uses a private operator directory. You can save a snapshot during operation. **Stop writes before restoring.**
 
 ```sh
 export ERASURE_LOG=/srv/dresscode/private/erased.jsonl
@@ -79,17 +73,17 @@ npm run snapshot -- save /srv/dresscode/backups/closet-01.sqlite
 npm run snapshot -- restore /srv/dresscode/backups/closet-01.sqlite /srv/dresscode/data/checked-01.sqlite
 ```
 
-В переносимой версии используй `./runtime/node --env-file-if-exists=.env runtime/snapshot.mjs` вместо `npm run snapshot --`. Команды создают новый файл, существующие файлы не заменяют. Для конечного файла требуется поддержка жёстких ссылок в его собственном каталоге. В копии отсутствуют действующие сеансы. Проверяются целостность и внешние ключи. Отчёт показывает дату снимка, число оставшихся аккаунтов и применённых удалений.
+For portable Linux replace `npm run snapshot --` with `./runtime/node --env-file-if-exists=.env runtime/snapshot.mjs`. Both commands require a new destination and support for hard links within its directory. Snapshots exclude active sessions. The tool checks integrity and foreign keys and reports snapshot date, remaining accounts and applied deletions.
 
-**При восстановлении** останови запись, подставь актуальный журнал, затем выполни restore в новый путь. Если журнал утерян, останови восстановление до получения актуальной копии журнала. Нельзя подставлять пустой файл или файл на дату снимка. Пока не проверены удаления, не открывай восстановленный сервер посетителям. Измени DATABASE_URL на полученный новый файл, оставь ERASURE_LOG на прежнем актуальном пути и проверь вход оставшегося тестового пользователя. После восстановления потребуется новый вход. Удалённый пользователь должен оставаться недоступным. Резервный файл save служит входом команды restore. Не указывай его как рабочую базу.
+**If the current log is missing, stop recovery until it is available.** An empty or snapshot-era log could restore deleted accounts. Restore into a new path. Point `DATABASE_URL` to the checked output, keep the current `ERASURE_LOG` and require fresh sign-in. Verify that a surviving test account works and a deleted account remains inaccessible before reopening access. Use the saved snapshot only as input to `restore`.
 
-### PostgreSQL
+### PostgreSQL and retention
 
-Используй отдельную подготовленную БД. Процесс создаёт таблицы и индексы при старте. Делай штатные резервные копии средствами оператора PostgreSQL, исключая данные таблицы sessions. Для восстановления подготовь чистую отдельную БД и актуальный ERASURE_LOG, запусти экземпляр за закрытым доступом и проверь удаление. Перед открытием порта приложение повторяет журнал и чистит записи с отметкой удаления. Служебная утилита snapshot предназначена только для SQLite.
+Use a dedicated database. Startup creates tables and indexes. Use PostgreSQL backup tools and exclude rows from `sessions`. Restore into a clean database with the current `ERASURE_LOG`. Start behind restricted access and verify deletions. Before listening, the server replays the log and cleans up marked records. The snapshot utility supports SQLite only.
 
-**Сроки.** Предложение плана — ротация снимков до 30 дней. Настрой её в месте хранения и проверяй на отдельном восстановлении. Удаление аккаунта убирает его данные из рабочей базы и сеансы. Метка удаления в таблице хранится 35 дней для очистки других подключившихся устройств. Внешний журнал не обрезается автоматически. Храни его актуальным до вывода всех затронутых копий. Устройства без связи и файлы, сохранённые самим пользователем, недоступны для немедленного удаления с сервера.
+The plan proposes rotating snapshots within 30 days. Configure rotation in storage and test a separate restore. Account deletion removes live data and sessions. A database marker remains for 35 days to clear returning devices. The external log has no automatic truncation. Keep it current until all affected backups expire. Servers cannot immediately erase offline devices or personal exports.
 
-## Проверки и выпуск
+## Checks and releases
 
 ```sh
 npm run assets:check
@@ -104,33 +98,30 @@ npm run studio:build
 npm run studio:check -- --all
 ```
 
-Для Playwright нужны системные библиотеки движков. Стандартный запуск поднимает отдельный сервер с временной БД на 4273. Если WebKit установлен отдельно, можно задать DRESS_WEBKIT. Не передавай адрес рабочей среды в DRESS_TEST_URL. Отдельную серверную проверку PostgreSQL запускай с TEST_DATABASE_URL, указывающим на тестовую БД, командой `node_modules/.bin/tsx --test tests/server.test.ts`.
+Install the browser engines' system libraries. Playwright starts a temporary database and server on port 4273. Use `DRESS_WEBKIT` for a separate WebKit installation. Never point `DRESS_TEST_URL` at production. For PostgreSQL, set `TEST_DATABASE_URL` to a test database and run `node_modules/.bin/tsx --test tests/server.test.ts`.
 
-**Снимки.** В исходном проекте `npm run test:visual` после сборки запускает отдельный сервер с временной базой и Chromium с фиксированным временем. Для экранов «Сегодня» и «Гардероб» сценарий сравнивает результат с тремя PNG в docs/screens. При разнице больше 12 единиц в цветовом канале пиксель отмечается как отличающийся. Допуск по всему кадру — 0,3%. Файлы для осмотра находятся в `.local/visual-check`. Перед обновлением образца проверь причину различий, в том числе версию браузера и сглаживание шрифтов. Скрипт сам образцы не меняет.
+**Visual checks.** After building, `npm run test:visual` starts an isolated server and a fixed-clock Chromium session. It compares Today and wardrobe views with three PNG files in `docs/screens`. A pixel differs if any channel changes by more than 12. The frame tolerance is 0.3%. Inspect `.local/visual-check`, browser versions and font smoothing before updating references. The script leaves them unchanged.
 
-**Скорость.** В собранном исходном проекте запусти `npm run benchmark:ui` с установленным Chromium Playwright. Отдельный временный сервер нужен только для замеров, скрипт сам его запускает и завершает. Пять профилей на каждый размер дают загрузку и отклик, отдельно измеряется пересчёт на 5, 30, 150 и 500 предметах. Для замера подбора на тестовом эмуляторе Android запусти в нём отладочный APK и укажи действующий идентификатор из adb, например `DRESSCODE_EMULATOR=emulator-5554 npm run benchmark:ui`. Команда подключается к WebView запущенной тестовой сборки и замеряет функцию из текущих исходников. Используй соответствующие версии кода и APK. Вывод сохраняется в `.local/performance-web.json` или `.local/performance-android.json`. Оригиналы лабораторного прогона приложены в [performance-web.json](performance-web.json) и [performance-android.json](performance-android.json).
+**Performance.** Run `npm run benchmark:ui` after building and installing Playwright Chromium. It manages a temporary server, measures loading and response in five profiles per size and times outfit selection with 5, 30, 150 and 500 items. For Android, open a matching debug APK on a test emulator and use its adb ID in `DRESSCODE_EMULATOR=emulator-5554 npm run benchmark:ui`. This runs the current source function inside the active WebView. Results go to `.local/performance-web.json` or `.local/performance-android.json`. See the recorded [web](performance-web.json) and [Android](performance-android.json) runs.
 
-**Студия.** Файл `delivery/DRESSCODE-studio.html` создаётся из исходников командой `npm run studio:build`. Команда `npm run studio:check -- --all` проверяет готовый локальный HTML в Chromium, Firefox и WebKit при отключённой сети. Без `-- --all` используется только Chromium. Снимки и скачанный пример выпуска окажутся в `.local/studio-qa`. Путь к другому собранному HTML можно задать в DRESS_STUDIO. [Инструкция по Студии](STUDIO.md) описывает порядок действий и сохранение файлов.
+**Studio.** Build `delivery/DRESSCODE-studio.html` with `npm run studio:build`. Check it offline in Chromium, Firefox and WebKit with `npm run studio:check -- --all`. Omit `-- --all` for Chromium only. Set `DRESS_STUDIO` to check a different file. Screenshots and a sample edition go to `.local/studio-qa`. See the [Studio guide](STUDIO.md).
 
-Сборка Linux выполняется на Linux x86-64 командой `npm run package:linux`. Скрипт берёт Node.js из запущенного процесса и LICENSE из родительской папки его bin. Если у дистрибутива другой путь к лицензии, задай NODE_LICENSE. В архив попадают dist, Студия, готовые команды, замеры и инструкции. Рабочая база в него не входит.
+**Linux.** Run `npm run package:linux` on x86-64 Linux. The script uses the current Node executable and `LICENSE` from the parent of its `bin` directory. Set `NODE_LICENSE` for another location. The package includes `dist`, Studio, compiled commands, measurements and instructions. It excludes the live database.
 
-**Android.** Установи JDK 21, SDK Android 36, Build Tools 36 и задай ANDROID_HOME и JAVA_HOME. При первом запуске нужен доступ к Gradle и Maven. Выполни `npm run build:android`. Проверочный APK находится в `android/app/build/outputs/apk/debug/app-debug.apk`. Поддерживаются ABI arm64-v8a, armeabi-v7a, x86 и x86_64, minSdk 24, targetSdk 36. Локальные тесты запускает `cd android && ./gradlew :app:testDebugUnitTest`. На отдельном тестовом эмуляторе можно выполнить `./gradlew :app:connectedDebugAndroidTest`. Отладочный APK подходит для проверки. Для публикации подготовь собственный ключ релиза, увеличь код версии и проверь подписанную сборку. Сохрани личную копию перед переходом на другую подпись.
+**Android.** Install JDK 21, Android SDK 36 and Build Tools 36. Set `ANDROID_HOME` and `JAVA_HOME`. Allow Gradle and Maven access on first use. Run `npm run build:android` to create `android/app/build/outputs/apk/debug/app-debug.apk`. Supported ABIs are arm64-v8a, armeabi-v7a, x86 and x86_64 with minSdk 24 and targetSdk 36. Run `cd android && ./gradlew :app:testDebugUnitTest` for local tests. From that directory use `./gradlew :app:connectedDebugAndroidTest` with a dedicated emulator. Back up personal data before changing signatures. Use your release key, increment the version code and verify the signed build before distribution.
 
-**iOS.** На Mac с Xcode установи зависимости и выполни `npm run mobile:sync`, затем `npx cap open ios`. Выбери Team, свой доступный Bundle ID и устройство. Проект ios/App/App.xcodeproj использует Swift Package Manager и целевую версию iOS 15. Проверь сборку и разрешения камеры и медиатеки на устройстве. Сверь декларации PrivacyInfo.xcprivacy с фактическими сценариями выпуска и используемыми [плагинами Capacitor](https://capacitorjs.com/docs/apis/filesystem). Приложение iOS использует локальный веб-обработчик моделей. Linux не создаёт подписанный архив Xcode.
+**iOS.** On a Mac with Xcode, install dependencies, run `npm run mobile:sync` and then `npx cap open ios`. Choose a team, available bundle ID and device. The project uses Swift Package Manager, iOS 15+ and the local web model worker. Check camera and library permissions on hardware. Match `PrivacyInfo.xcprivacy` to actual usage and [Capacitor plugins](https://capacitorjs.com/docs/apis/filesystem). The complete source project includes a separate guide in `docs/IOS.md`.
 
-**Исходный код и проект Xcode.** Для упаковки нужен Python 3.11 или новее. Команда `python3 scripts/package-delivery.py source` создаёт в delivery архив исходного дерева по списку разрешённых каталогов вместе с моделями, документацией и тестами. Для варианта iOS выполни `npm run mobile:sync`, затем `python3 scripts/package-delivery.py ios`. Этот архив включает интерфейс, ресурсы и источники локальных плагинов. Скрипт проверяет состав ресурсов, конфигурацию приложения, файлы описания доступа к фото, пути Swift Package Manager и целостность ZIP. Проверка компиляции в Xcode остаётся отдельным шагом.
+**Source and Xcode archives.** Use Python 3.11+. Run `python3 scripts/package-delivery.py source` after preparing the models to package allowed source files, models, docs and tests into `delivery`. For iOS, run `npm run mobile:sync`, then `python3 scripts/package-delivery.py ios`. The archive includes compiled UI, assets and local plugin sources. Packaging checks resources, configuration, photo usage descriptions, Swift package paths and ZIP integrity. Compile and sign separately on a Mac.
 
-Скопированные файлы релиза можно сверить из папки delivery командой `sha256sum -c SHA256SUMS`. Числа относятся к выпущенным архивам. Повторная сборка создаёт новые файлы и требует пересчёта.
+From `delivery`, run `sha256sum -c SHA256SUMS` to verify distributed files. Recalculate hashes after rebuilding. See [operator procedures](PARTNERS.md) and [first steps](LAUNCH.md).
 
-Подключение редакции, сверка магазина и исследование описаны в PARTNERS.md. Первые шаги в интерфейсе смотри в LAUNCH.md.
+## Baku map and availability
 
-## Карта Баку и наличие
+The map uses modified [OpenStreetMap](https://www.openstreetmap.org/copyright) data from [Geofabrik Azerbaijan](https://download.geofabrik.de/asia/azerbaijan.html). The ODbL 1.0 dataset is available at `public/baku.json` in source and `/baku.json` on the server. Install Python packages `osmium` and `shapely`, update the source date in the script and run `python3 scripts/city-map.py azerbaijan-latest.osm.pbf` from the project root. Geolocation requires permission on localhost, HTTPS or native. Users can place a pin manually. Distance calculations stay on the device.
 
-Карта использует изменённую выборку [OpenStreetMap](https://www.openstreetmap.org/copyright) из [Geofabrik Azerbaijan](https://download.geofabrik.de/asia/azerbaijan.html). Файл `public/baku.json` распространяется по ODbL 1.0, доступен в архиве исходников и на сервере по пути `/baku.json`. Для обновления установи Python-пакеты osmium и shapely и запусти `python3 scripts/city-map.py azerbaijan-latest.osm.pbf` из корня. Обнови дату источника в скрипте перед сборкой. Геолокация доступна на localhost, в HTTPS и в приложении с разрешением пользователя. Расчёт дистанций выполняется на клиенте. На карте можно поставить свою точку вручную.
+`src/domain/nearby.ts` lists categories and storefronts. The map requests public pages for [Decathlon](https://wolt.com/en/aze/baku/venue/decathlon), [Tudors](https://wolt.com/en/aze/baku/venue/tudorss), [Meshque](https://wolt.com/en/aze/baku/venue/meshque-azerbaijan), [Neftçi](https://wolt.com/en/aze/baku/venue/neftchi-pfk) and [Sabah](https://wolt.com/en/aze/baku/venue/sabah-fanstore). Web requests use `GET /api/nearby/:shop` with a three-minute cache. Mobile builds access pages directly. Images load from `imageproxy.wolt.com` without a page referrer. Product links open externally. Requests to Wolt exclude photos, measurements and coordinates.
 
-Список витрин и разделов находится в `src/domain/nearby.ts`. Публичные страницы [Decathlon](https://wolt.com/en/aze/baku/venue/decathlon), [Tudors](https://wolt.com/en/aze/baku/venue/tudorss), [Meshque](https://wolt.com/en/aze/baku/venue/meshque-azerbaijan), [Neftçi](https://wolt.com/en/aze/baku/venue/neftchi-pfk) и [Sabah](https://wolt.com/en/aze/baku/venue/sabah-fanstore) загружаются при открытии карты. В веб-версии запрос идёт через `GET /api/nearby/:shop` с кэшем на три минуты. Мобильные сборки читают витрины напрямую. Изображения загружаются с imageproxy.wolt.com без передачи адреса страницы. Товарные ссылки открывают внешние страницы. Фотографии пользователя, его мерки и координаты в запросы к Wolt не включаются.
+Listings need a public shop link, price and recognized category. Disabled items and zero stock are hidden. Quantities appear only with explicit storefront permission. Check times describe the page request. Source outages, layout changes and store moves can interrupt loading. Review coverage and reuse rights before commercial release. Physical stock, size availability and reservations need a separate store feed. Paid placements and partner imports run separately.
 
-Товар должен иметь ссылку на публичной странице выбранного магазина, цену и распознанную категорию. Приложение скрывает отключённые позиции и нулевые остатки. Количество видно только при явном разрешении витрины на публикацию. Время проверки означает момент запроса страницы. Изменение структуры сайта, места магазина или недоступность источника может прервать загрузку. Проверяй выборку и права на повторное использование при подготовке коммерческого запуска. Для данных о зале, конкретном размере и резерве нужен отдельный канал от магазина. Существующий импорт партнёрских данных и платные рекомендации в разделе «Чем дополнить?» работают отдельно.
-
-Учет размера на карте использует только явные обозначения в карточке. Без размерной таблицы нельзя подтвердить посадку. Рост помогает выбирать между указанными в названии ростовками. Лента образов обучается локально по оценкам вещей, сочетаниям цвета и категории, посадке, формальности и принтам. Отрицательные оценки снижают приоритет. Ограничения дня и личные исключения имеют приоритет над оценками. Сброс находится в конце ленты.
-
+Map sizing uses explicit labels only. Height helps distinguish listed lengths. Confirm fit against a size chart. The inspiration feed learns locally from item ratings, category and color combinations, fit, formality and prints. Negative votes reduce priority. Daily constraints and personal exclusions take precedence. Reset preferences at the end of the feed.

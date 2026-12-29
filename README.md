@@ -1,63 +1,63 @@
-# DRESSCODE
+# Dress Code
 
-**Что надеть сегодня из того, что уже есть?** Выбери несколько вещей или сфотографируй их. Опиши день, укажи погоду и собери образ. Нажатие на предмет открывает замены. Решение можно сохранить, а вечером отметить, как прошёл день.
+**What can I wear today from clothes I already own?** Pick a few items or photograph them, describe your day and check the weather. Tap a piece to swap it, save a look and come back tonight to record what you wore.
 
-![Экран «Сегодня» в браузере](docs/screens/web.png)
+![Today in a desktop browser](docs/screens/web.png)
 
-## Открыть
+## Open Dress Code
 
-- **На компьютере** перейди по адресу [127.0.0.1:4173](http://127.0.0.1:4173/). Если сервер выключен, запусти `./start-dresscode.sh` из корня проекта. В переносимой версии Linux x86-64 уже есть Node.js. Предварительно распакуй весь архив.
-- **На Android** установи предоставленный проверочный APK. Камера, гардероб и модели работают автономно. Вход на другом устройстве требует подключённого сервера.
-- **На iPhone и iPad** проект готов к проверке в Xcode на Mac. В отдельном архиве Xcode уже лежат скомпилированный интерфейс, ресурсы и локальные плагины. См. [инструкцию для iOS](docs/IOS.md).
-- **В браузере телефона** собственный сайт с HTTPS устанавливается на домашний экран. Адрес 127.0.0.1 всегда указывает на само устройство. Локальный запуск на компьютере не публикует сервис в интернете.
+- **Computer.** Open [the local app](http://127.0.0.1:4173/). If the server is off, run `./start-dresscode.sh` from the prepared project root. Extract the full portable Linux x86-64 archive first. It includes Node.js. For a fresh checkout, follow the development instructions below.
+- **Android.** Install the preview APK if supplied. Camera tools, wardrobe and recognition work offline. Signing in on another device requires a shared server.
+- **iPhone and iPad.** Open the [Xcode project on a Mac](docs/IOS.md). The separate Xcode archive includes the built interface, resources and local plugins.
+- **Mobile browser.** Add your HTTPS site to the home screen. The address `127.0.0.1` always points to the current device. Starting the server locally keeps it private to your computer.
 
-[Первые пять минут](docs/LAUNCH.md) · [Эксплуатация и сборка](docs/OPERATION.md) · [Проверки и ограничения](docs/PROGRESS.md) · [Данные и модели](docs/MODELS.md) · [Инструкция оператора](docs/PARTNERS.md) · [Студия](docs/STUDIO.md)
+[First five minutes](docs/LAUNCH.md) · [Operations and builds](docs/OPERATION.md) · [Checks and limits](docs/PROGRESS.md) · [Models and data](docs/MODELS.md) · [Operator guide](docs/PARTNERS.md) · [Studio](docs/STUDIO.md) · [QA report](docs/qa-2026-12-29/README.md)
 
-В папке `delivery` на машине сборки есть видео предыдущей версии `DRESSCODE-demo.mp4`, проверочный `DRESSCODE-android.apk`, проект `DRESSCODE-iOS-Xcode.zip`, переносимый `DRESSCODE-linux-x64.tar.gz`, Студия и полный проект `DRESSCODE-source.zip`. В исходном архиве двоичные сборки не дублируются. Для полученных отдельно файлов можно сверить контрольные суммы по `SHA256SUMS`.
+The build machine uses `delivery` for separate artifacts such as `DRESSCODE-android.apk`, `DRESSCODE-iOS-Xcode.zip`, `DRESSCODE-linux-x64.tar.gz`, `DRESSCODE-studio.html` and `DRESSCODE-source.zip`. The English walkthrough is available as `DRESSCODE-demo.webm`. Binary builds are separate from the source archive. Verify distributed files against their matching `SHA256SUMS`.
 
-## Начало работы без гардероба
+## Start with an empty wardrobe
 
-- «Снять мерки» открывает ручной ввод и локальную оценку по росту и двум снимкам в одежде. Проверь обхваты перед сохранением. Выбери посадку.
-- В «Идеях» можно листать 152 сочетания из 32 иллюстраций. Оценивай движением вправо или влево, кнопками либо стрелками на выбранном коллаже. Оценки влияют на следующие варианты и подбор в шкафу. Вещи из ленты не попадают в твой шкаф автоматически.
-- «Снять вещи» принимает до 12 кадров. Снимай каждую вещь подряд с нескольких сторон. Проверь группы перед подтверждением. Позже можно добавить снимок, поменять обложку и объединить уже сохранённые карточки.
-- «Карта» показывает пять витрин Баку. Открой поиск из образа или отметь точку на карте, выбери категорию и включи «С остатком». Когда витрина не раскрывает количество, уточни наличие у магазина.
+- In **Sizes and measurements**, enter measurements manually or try an optional estimate from height and two clothed photos. Check the numbers before saving and choose a preferred fit.
+- In **Ideas**, browse 152 combinations made from 32 illustrations. Swipe, use the buttons or press arrow keys with the collage focused. Ratings influence future suggestions without adding clothes to your wardrobe.
+- In **Wardrobe**, import up to 12 photos. Shoot each item's angles consecutively and review groups before confirming. Later, add a view, change a cover or merge saved cards.
+- **Map** shows five Baku storefronts. Start from a look or place a pin, choose a category and filter for published quantities. Check availability with the store before traveling.
 
-## Быстрый сценарий
+## Try a morning routine
 
-1. На «Сегодня» нажми **Выбрать свои вещи**. Для теста отметь джемпер, рубашку, джинсы, брюки, бомбер, белые кеды и ботинки челси. Нажми **Собрать образ**.
-2. Выбери город через строку погоды. Можно работать и без сети. Укажи погоду вручную в «Планы и погода».
-3. Раскрой «Описать день своими словами» и напиши «С утра в офис, вечером на ужин. Хочу в джинсах, пешком 40 минут, вернусь к девяти вечера». Нажми **Подобрать образ**.
-4. Нажми на обувь. Примерь замену или закрепи пару. Нажми **Надену**, затем открой «Образы → Дневник» и подтверди носку. Отдельно можно отметить образ сердцем и скачать его в PNG.
-5. Добавь фото рубашки в «Гардеробе». Проверь название, цвет, посадку и пригодность для погоды. Новые фотографии появляются в шкафу после подтверждения.
+1. On **Today**, tap **Choose my items**. Try a sweater, shirt, jeans, trousers, bomber jacket, white sneakers and Chelsea boots. Tap **Build an outfit**.
+2. Choose a city from the weather bar. Offline, enter conditions manually in **Plans and weather**.
+3. Describe your plans. Try “Office this morning, dinner tonight. I want jeans. Walking 40 minutes, back by 9 pm.” Tap **Suggest an outfit**.
+4. Tap the shoes and try a swap or pin the pair. Select **I'll wear this**. Later, confirm wear in **Outfits → Diary**. You can also favorite a look and download a PNG.
+5. Add a shirt photo in **Wardrobe**. Check the name, color, fit and weather suitability. New photos appear in your wardrobe after confirmation.
 
 <p>
-<img src="docs/screens/mobile.png" alt="Мобильный пример образа" width="29%">
-<img src="docs/screens/closet.png" alt="Поиск и фильтры в шкафу" width="29%">
-<img src="docs/screens/android-today.png" alt="Личный образ на Android" width="29%">
+<img src="docs/screens/mobile.png" alt="A suggested outfit on mobile" width="29%">
+<img src="docs/screens/closet.png" alt="Wardrobe search and filters" width="29%">
+<img src="docs/screens/baku.png" alt="Nearby stores in Baku" width="29%">
 </p>
 
-## Что внутри
+## Features
 
-| Возможность | Реализация |
-|---|---|
-| Собственный гардероб | 32 предмета для быстрого старта, форма без фото, серия снимков, обработка фона, кадрирование и подсказки по типу и цвету. Поиск, фильтры, стирка, архив и избранное |
-| Выбор на день | Один или два повода, прогулка, время возвращения, дресс-код, фильтры посадки и цвета. Исключение материалов и кроя. Ручная погода или почасовой прогноз. До трёх вариантов с объяснениями |
-| Стилизация | Закрепление, замена, отмена, «не сегодня», сборка вручную с дополнением. Навигация по комплектам, дневник с отдельными оценками тепла обуви и верхних слоёв, личная карточка PNG |
-| Размер | Добровольные мерки, сверка с таблицей конкретной модели, экспериментальная локальная оценка по росту и двум ракурсам в одежде |
-| Покупки | Проверка новой вещи по фото без добавления. Отдельный поиск по городу, району, бюджету, филиалу, размеру и сроку годности остатков. Реклама раскрывается явно |
-| Обновления | Версии редакционных выпусков, сроки, регионы и выключатель. Встроенные задания по стилю можно пропустить. Внешняя лента данных о популярности не подключена |
-| Данные | Гостевой режим, JSON-копия и восстановление, аккаунты, согласование офлайн-изменений, удаление профиля, журнал удалений. Отдельный добровольный отчёт пилота |
-| Платформы | React и TypeScript, Vite, PWA и Capacitor. Сервер Fastify с SQLite или PostgreSQL. ONNX Runtime в браузерном обработчике и нативный обработчик Android |
+| Area | What you can do |
+| --- | --- |
+| Wardrobe | Start with 32 illustrations, use a form or import photos with background removal, cropping and type and color suggestions. Search, filter, favorite, archive or mark laundry. |
+| Daily choice | Combine one or two occasions, walking time, return time, dress code, fit, color and fabric restrictions with manual or hourly weather. Compare up to three explained options. |
+| Styling | Pin, swap, undo, skip for today or complete an outfit by hand. Record warmth separately for shoes and upper layers. Export a personal PNG. |
+| Fit | Compare optional measurements with an individual product chart or try experimental two-view estimation. |
+| Shopping | Check a purchase by photo without adding it. Search separately by city, district, budget, branch, size and inventory freshness. Paid placements are labeled. |
+| Editorial | Try optional styling exercises with version, date, region and disable controls. There is no external popularity feed. |
+| Data | Use guest mode, export and restore JSON, sync accounts, reconcile offline changes, delete profiles or opt into a separate pilot report. |
+| Platforms | React, TypeScript, Vite, PWA and Capacitor. Fastify with SQLite or PostgreSQL. ONNX Runtime in a browser worker and native Android module. |
 
-## Студия для команды
+## Studio for teams
 
-Открой `DRESSCODE-studio.html` в браузере. Файл работает без интернета. Попробуй [проверить остатки и полный возврат](docs/screens/studio-shop.png), [составить редакционный выпуск](docs/screens/studio-editor.png) или [открыть сводку добровольного пилота](docs/screens/studio-pilot.png). Встроенные примеры учебные. Данные хранятся только в открытой вкладке до скачивания. Для публикации нужен отдельный запуск команды оператора.
+Open `DRESSCODE-studio.html` offline to check stock and full refunds, draft editions and summarize voluntary pilot reports. The samples are fictional. Download your work before closing the tab. The operator publishes separately.
 
-[Студия на широком экране](docs/screens/studio.png) · [Студия на телефоне](docs/screens/studio-mobile.png) · [Порядок работы](docs/STUDIO.md)
+[Studio preview](docs/screens/studio.png) · [Studio instructions](docs/STUDIO.md)
 
-## Разработка
+## Development
 
-Для разработки нужны Node.js 24 и npm. После клонирования первый запуск `npm run dev` или `npm run build` скачает [модель CLIP](https://huggingface.co/Xenova/clip-vit-base-patch32/tree/6b7c523703ae26e39be4b03774966f8571c7f523/onnx) с Hugging Face (89 МБ) и проверит SHA-256. В дальнейшем используется локальный файл. Распознавание работает на устройстве.
+Use Node.js 24 and npm. After cloning, the first `npm run dev` or `npm run build` downloads the [89 MB CLIP model](https://huggingface.co/Xenova/clip-vit-base-patch32/tree/6b7c523703ae26e39be4b03774966f8571c7f523/onnx) from Hugging Face and verifies SHA-256. Subsequent runs reuse the local file. Recognition runs on the device.
 
 ```sh
 npm ci --include=dev
@@ -65,17 +65,19 @@ npm run build
 npm start
 ```
 
-Для разработки с перезагрузкой используй `npm run dev`. Проверки выполняют `npm run lint`, `npm test` и `npm run test:e2e`. Перед браузерными тестами установи движки Playwright и выполни сборку. Команда `npm run test:visual` проверяет внешний вид трёх экранов. Студия собирается командой `npm run studio:build` и проверяется через `npm run studio:check -- --all`. Подробности и команды для мобильных проектов — в [OPERATION.md](docs/OPERATION.md).
+Use `npm run dev` for live reload. Run `npm run lint` and `npm test`. Build and install Playwright browsers before `npm run test:e2e` and `npm run test:visual`. The latter checks three screenshots. Run `npm run studio:build` and `npm run studio:check -- --all` for Studio. See [operations](docs/OPERATION.md) for release and mobile commands.
 
-- `src/domain` хранит контракты данных, правила, поиск сочетаний, условия и подсчёт показателей.
-- `src/vision` отвечает за локальные фото, `src/storage` за сохранение, офлайн-работу и синхронизацию.
-- `src/components` и `src/styles` содержат экраны, модальные окна и адаптивную типографику.
-- `server` реализует аккаунты, контроль версий, погоду, данные партнёров и удаление.
-- `android` и `ios` содержат мобильные проекты. Генерируемое содержимое заполняет `npm run mobile:sync`.
-- `scripts` содержит инструменты оператора, подготовку данных и сборку архивов. `tests` содержит проверки логики, сервера, хранения и интерфейса.
+- `src/domain` contains data contracts, matching, conditions and metrics.
+- `src/vision` handles local photos. `src/storage` handles persistence, offline access and sync.
+- `src/components` and `src/styles` contain screens, dialogs and responsive typography.
+- `server` handles accounts, revisions, weather, partner data and deletion.
+- `android` and `ios` hold mobile projects. `npm run mobile:sync` fills generated content.
+- `scripts` contains operator, data and packaging tools. `tests` covers domain logic, server, storage and UI.
 
-## Границы поставки
+## Preview limits
 
-Версия для закрытой проверки. Витрины Баку доступны по сети. Публичный остаток Wolt относится к заказам через сервис. Подтверждение физического наличия в филиале требует данных самого магазина. Рекламные договоры в комплект не входят. Выбор личного образа работает без магазина. Сырые снимки фигуры не сохраняются. Встроенный эксперимент выдаёт черновые обхваты, которые нужно проверить. Возраст и вес по фото не определяются. Разбор русского описания основан на локальных правилах. Сетевой чат-бот и внешняя обработка личных фото не нужны для запуска.
+Baku stores need connectivity. Public Wolt stock describes orders through that service. Only store data can confirm physical branch availability. The preview includes no advertising agreements. Personal styling works independently of shopping.
 
-Исходный [план](PLAN.md), его [версия для чтения](DRESSCODE.html) и [визуальная концепция](docs/today.png) сохранены. Файл DRESSCODE.html открывает план. Вход в приложение находится на сервере.
+Raw body photos are discarded. Check experimental estimates with a tape measure. The app does not infer age or weight. Local rules interpret English day descriptions. No hosted chatbot or external photo classifier is required.
+
+Read the [product plan](PLAN.md) or open its [offline HTML edition](DRESSCODE.html). The HTML file is a reading copy. Start the server to use the app.

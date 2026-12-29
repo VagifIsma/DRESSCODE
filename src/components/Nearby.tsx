@@ -7,6 +7,7 @@ import { ArrowUpRight, LocateFixed, RefreshCw } from 'lucide-react'
 import {
   distance,
   getInventory,
+  listingTitle,
   venueUrl,
   venues,
   type Point,
@@ -90,18 +91,18 @@ async function request(v: Venue) {
   return (await result.json()) as Inventory
 }
 const categories: Record<string, string> = {
-  hoodie: 'Худи и свитшоты',
-  raincoat: 'Куртки',
-  tee: 'Футболки',
-  oxford: 'Рубашки',
-  cream: 'Джемперы',
-  shorts: 'Шорты',
-  sweats: 'Брюки',
-  trainers: 'Кроссовки',
-  wrap: 'Платья',
-  cap: 'Кепки и шапки',
-  scarf: 'Шарфы',
-  blazer: 'Пиджаки и жилеты',
+  hoodie: 'Hoodies and sweatshirts',
+  raincoat: 'Jackets',
+  tee: 'T-shirts',
+  oxford: 'Shirts',
+  cream: 'Sweaters',
+  shorts: 'Shorts',
+  sweats: 'Pants',
+  trainers: 'Sneakers',
+  wrap: 'Dresses',
+  cap: 'Caps and hats',
+  scarf: 'Scarves',
+  blazer: 'Blazers and vests',
 }
 const similar: Record<string, string> = {
   bomber: 'raincoat',
@@ -189,7 +190,7 @@ export default function Nearby({ target }: { target?: string }) {
     m.on('click', (e) => {
       locate({ lat: e.latlng.lat, lng: e.latlng.lng })
       select(undefined)
-      say('Расстояния по прямой от выбранной точки.')
+      say('Straight-line distances from your selected point.')
     })
     const observer = new ResizeObserver(() => m.invalidateSize())
     observer.observe(root.current!)
@@ -273,7 +274,7 @@ export default function Nearby({ target }: { target?: string }) {
     }
   }, [tick])
   async function gps() {
-    say('Определяем местоположение…')
+    say('Finding your location…')
     try {
       const { coords } = await Geolocation.getCurrentPosition({
         timeout: 12000,
@@ -284,10 +285,10 @@ export default function Nearby({ target }: { target?: string }) {
       select(undefined)
       if (bounds.contains(p)) {
         map.current?.fitBounds(L.latLngBounds([...venues, p]), { padding: [20, 30] })
-        say('Расстояния по прямой от тебя. Координаты остаются на устройстве.')
-      } else say('Ты за пределами карты. Пока доступны только магазины Баку.')
+        say('Straight-line distances from you. Your coordinates stay on this device.')
+      } else say('You’re outside the map area. Only stores in Baku are available for now.')
     } catch {
-      say('Не удалось определить место. Отметь точку на карте вручную.')
+      say('Couldn’t find your location. Tap a point on the map.')
     }
   }
   function reset() {
@@ -300,18 +301,18 @@ export default function Nearby({ target }: { target?: string }) {
   return (
     <section className="nearby page">
       <div className="map-title">
-        <h1>Магазины Баку</h1>
+        <h1>Stores in Baku</h1>
         <button className="outline" onClick={gps}>
           <LocateFixed size={18} />
-          Рядом со мной
+          Near me
         </button>
       </div>
       <p className="idea-note" aria-live="polite">
-        {notice || 'Нажми на карту, чтобы задать точку отсчёта, или выбери магазин по номеру.'}
+        {notice || 'Tap the map to set a starting point or choose a store by number.'}
       </p>
       <div className="store-filters">
         <select
-          aria-label="Категория товара"
+          aria-label="Product category"
           value={category}
           onChange={(e) => {
             filter(e.target.value)
@@ -319,7 +320,7 @@ export default function Nearby({ target }: { target?: string }) {
             fit('')
           }}
         >
-          <option value="">Все категории</option>
+          <option value="">All categories</option>
           {library
             .filter((i) => categories[i.id] || category === i.id)
             .map((i) => (
@@ -333,8 +334,8 @@ export default function Nearby({ target }: { target?: string }) {
           min="0"
           inputMode="decimal"
           value={max}
-          placeholder="До ₼"
-          aria-label="Бюджет в манатах"
+          placeholder="Max ₼"
+          aria-label="Budget in manat"
           onChange={(e) => {
             budget(e.target.value)
             select(undefined)
@@ -343,8 +344,8 @@ export default function Nearby({ target }: { target?: string }) {
         <input
           value={size}
           maxLength={12}
-          placeholder={v.profile.size ? 'Напр. ' + v.profile.size : 'Размер'}
-          aria-label="Размер на витрине"
+          placeholder={v.profile.size ? 'e.g. ' + v.profile.size : 'Size'}
+          aria-label="Listed size"
           onChange={(e) => {
             fit(e.target.value)
             select(undefined)
@@ -359,10 +360,10 @@ export default function Nearby({ target }: { target?: string }) {
               select(undefined)
             }}
           />
-          С остатком
+          In stock
         </label>
         <button className="text-link" onClick={reset}>
-          Сбросить
+          Reset
         </button>
         {v.profile.size && category !== 'trainers' && (
           <button
@@ -372,7 +373,7 @@ export default function Nearby({ target }: { target?: string }) {
               select(undefined)
             }}
           >
-            Мой размер · {v.profile.size}
+            My size · {v.profile.size}
           </button>
         )}
       </div>
@@ -394,11 +395,11 @@ export default function Nearby({ target }: { target?: string }) {
             <span>
               <strong>
                 {withBalance.venue.title} · {withBalance.venue.place}
-                {user ? ' · ' + withBalance.km.toFixed(1) + ' км' : ''}
+                {user ? ' · ' + withBalance.km.toFixed(1) + ' km' : ''}
               </strong>
               <small>
-                {withBalance.matches[0].name} · {withBalance.matches[0].price.toFixed(2)} ₼ · Wolt,
-                осталось {withBalance.matches[0].quantity}
+                {listingTitle(withBalance.matches[0])} · {withBalance.matches[0].price.toFixed(2)} ₼ ·
+                Wolt stock · {withBalance.matches[0].quantity}
               </small>
             </span>
             <ArrowUpRight size={18} />
@@ -406,8 +407,8 @@ export default function Nearby({ target }: { target?: string }) {
         )}
       <div className="map-layout">
         <div>
-          <div className="city-map" ref={root} aria-label="Интерактивная карта Баку" />
-          {issue && <p role="alert">Не удалось загрузить улицы. Выбери магазин из списка.</p>}
+          <div className="city-map" ref={root} aria-label="Interactive map of Baku" />
+          {issue && <p role="alert">Couldn’t load the street map. Choose a store from the list.</p>}
           <div className="store-list">
             {list.map(({ venue: x, km, n, matches, current }) => (
               <button
@@ -424,13 +425,9 @@ export default function Nearby({ target }: { target?: string }) {
                   <small>{x.place}</small>
                 </span>
                 <span>
-                  {user ? km.toFixed(1) + ' км' : ''}
+                  {user ? km.toFixed(1) + ' km' : ''}
                   <small>
-                    {current
-                      ? 'Товаров · ' + matches.length
-                      : current === null
-                        ? 'Нет связи'
-                        : 'Загрузка…'}
+                    {current ? 'Items · ' + matches.length : current === null ? 'Offline' : 'Loading…'}
                   </small>
                 </span>
               </button>
@@ -442,14 +439,14 @@ export default function Nearby({ target }: { target?: string }) {
             <h2>{venue.title}</h2>
             <button
               className="text-link"
-              aria-label="Обновить витрины"
+              aria-label="Refresh listings"
               onClick={() => reload((n) => n + 1)}
             >
               <RefreshCw size={19} />
             </button>
           </div>
           <p>
-            {venue.place} {user && ' · ' + active.km.toFixed(1) + ' км'}
+            {venue.place} {user && ' · ' + active.km.toFixed(1) + ' km'}
           </p>
           <div className="actions">
             <a
@@ -458,10 +455,10 @@ export default function Nearby({ target }: { target?: string }) {
               className="text-link"
               href={'https://www.google.com/maps/dir/?api=1&destination=' + venue.lat + ',' + venue.lng}
             >
-              Маршрут <ArrowUpRight size={15} />
+              Directions <ArrowUpRight size={15} />
             </a>
             <a target="_blank" rel="noreferrer" className="text-link" href={venueUrl(venue)}>
-              Витрина Wolt <ArrowUpRight size={15} />
+              View on Wolt <ArrowUpRight size={15} />
             </a>
           </div>
           {category && byAsset[category] && !['shoes', 'extra'].includes(byAsset[category].slot) && (
@@ -479,23 +476,23 @@ export default function Nearby({ target }: { target?: string }) {
                 })
               }
             >
-              Сверить мерки с таблицей марки
+              Compare measurements with the brand’s size chart
             </button>
           )}
           <p className="idea-note">
-            Остаток для заказа через Wolt. Перед поездкой уточни наличие в зале.
-            {current && ' Проверено в ' + new Date(current.checked).toLocaleTimeString('ru-RU') + '.'}
-            {current?.partial && ' Загружена часть каталога.'}
+            Stock levels are for Wolt orders. Check in-store availability before visiting.
+            {current && ' Checked at ' + new Date(current.checked).toLocaleTimeString('en-US') + '.'}
+            {current?.partial && ' Only part of the catalog loaded.'}
           </p>
           {current === null ? (
-            <p role="alert">Витрина недоступна. Открой магазин в Wolt или повтори позже.</p>
+            <p role="alert">Store listings unavailable. Open the store on Wolt or try again later.</p>
           ) : !current ? (
-            <p>Проверяем витрину…</p>
+            <p>Checking store listings…</p>
           ) : !matches.length ? (
             <p>
-              Нет совпадений в открытых разделах магазина.{' '}
+              No matches in the available store categories.{' '}
               <button className="text-link" onClick={reset}>
-                Все категории
+                All categories
               </button>
             </p>
           ) : (
@@ -512,11 +509,9 @@ export default function Nearby({ target }: { target?: string }) {
                     />
                   )}
                   <span>
-                    {i.name}
+                    {listingTitle(i)}
                     <small>
-                      {i.quantity
-                        ? 'По данным Wolt · осталось ' + i.quantity
-                        : 'В каталоге · наличие уточни'}
+                      {i.quantity ? 'Wolt stock · ' + i.quantity : 'Listed · check availability'}
                     </small>
                   </span>
                   <strong>

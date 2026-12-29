@@ -57,7 +57,7 @@ function checkPhotos(v: Vault) {
       } catch {
         /* Show a single user-safe validation message. */
       }
-      throw new RequestError(400, 'Не удалось проверить формат снимка.')
+      throw new RequestError(400, 'Couldn’t verify the photo format.')
     }
   }
 }
@@ -82,7 +82,7 @@ export function accounts(app: FastifyInstance, db: DB, secure: boolean, erasureL
   }
   async function identify(req: FastifyRequest, scope = true) {
     const token = req.cookies[cookie]
-    if (!token) throw new RequestError(401, 'Войди в аккаунт снова.')
+    if (!token) throw new RequestError(401, 'Sign in to your account again.')
     const [user] = await db.read<{ id: string; login: string; revision: number }>(
       'SELECT a.id,a.login,a.revision FROM accounts a JOIN sessions s ON s.owner=a.id WHERE s.digest=? AND s.expires>?',
       tokenHash(token),
@@ -92,12 +92,12 @@ export function accounts(app: FastifyInstance, db: DB, secure: boolean, erasureL
       const owner = req.headers['x-wardrobe']
       if (typeof owner === 'string' && z.uuid().safeParse(owner).success) {
         const [deleted] = await db.read('SELECT id FROM erased_accounts WHERE id=?', owner)
-        if (deleted) throw new RequestError(410, 'Аккаунт удалён. Удаляем его локальную копию.')
+        if (deleted) throw new RequestError(410, 'Account deleted. Removing the local copy.')
       }
-      throw new RequestError(401, 'Сессия завершена. Войди снова.')
+      throw new RequestError(401, 'Your session has expired. Sign in again.')
     }
     if (scope && req.headers['x-wardrobe'] !== user.id)
-      throw new RequestError(409, 'Активен другой аккаунт. Обнови страницу.')
+      throw new RequestError(409, 'Another account is active. Refresh the page.')
     return user
   }
   app.post('/api/register', limit, async (req, reply) => {
@@ -114,7 +114,7 @@ export function accounts(app: FastifyInstance, db: DB, secure: boolean, erasureL
       JSON.stringify(vault),
       Date.now(),
     )
-    if (!ok) throw new RequestError(409, 'Это имя уже занято. Выбери другое или войди.')
+    if (!ok) throw new RequestError(409, 'That username is taken. Choose another or sign in.')
     await issue(req, reply, id)
     return { id, login, vault, revision: 1 }
   })
@@ -125,12 +125,12 @@ export function accounts(app: FastifyInstance, db: DB, secure: boolean, erasureL
       login,
     )
     if (!(await matches(password, record?.password_hash)))
-      throw new RequestError(401, 'Проверь имя и пароль.')
+      throw new RequestError(401, 'Check your username and password.')
     const [user] = await db.read<Account>(
       'SELECT id,login,vault,revision FROM accounts WHERE id=?',
       record.id,
     )
-    if (!user) throw new RequestError(401, 'Войди снова.')
+    if (!user) throw new RequestError(401, 'Sign in again.')
     await issue(req, reply, user.id)
     return { ...user, vault: JSON.parse(user.vault) }
   })
@@ -151,7 +151,7 @@ export function accounts(app: FastifyInstance, db: DB, secure: boolean, erasureL
       'SELECT id,login,vault,revision FROM accounts WHERE id=?',
       user.id,
     )
-    if (!record) throw new RequestError(401, 'Войди снова.')
+    if (!record) throw new RequestError(401, 'Sign in again.')
     return { ...record, vault: JSON.parse(record.vault) }
   })
   app.put(
@@ -180,7 +180,7 @@ export function accounts(app: FastifyInstance, db: DB, secure: boolean, erasureL
           revision + 1,
           encoded,
         )
-        if (!same) throw new RequestError(409, 'На другом устройстве уже есть новая версия.')
+        if (!same) throw new RequestError(409, 'Another device has a newer version.')
       }
       return { revision: revision + 1 }
     },
@@ -190,10 +190,10 @@ export function accounts(app: FastifyInstance, db: DB, secure: boolean, erasureL
     const { password, next } = z
       .object({ password: authBody.shape.password, next: authBody.shape.password })
       .parse(req.body)
-    if (password === next) throw new RequestError(400, 'Укажи новый пароль.')
+    if (password === next) throw new RequestError(400, 'Choose a different password.')
     const [record] = await db.read<Credentials>('SELECT password_hash FROM accounts WHERE id=?', user.id)
     if (!(await matches(password, record?.password_hash)))
-      throw new RequestError(401, 'Неверный текущий пароль.')
+      throw new RequestError(401, 'Your current password is incorrect.')
     const salt = randomBytes(16).toString('hex')
     const hash = salt + ':' + (await derive(next, salt)).toString('hex')
     const changed = await db.write(
@@ -203,7 +203,7 @@ export function accounts(app: FastifyInstance, db: DB, secure: boolean, erasureL
       user.id,
       record.password_hash,
     )
-    if (!changed) throw new RequestError(409, 'Состояние аккаунта изменилось. Войди заново.')
+    if (!changed) throw new RequestError(409, 'Your account has changed. Sign in again.')
     await db.write('DELETE FROM sessions WHERE owner=?', user.id)
     await issue(req, reply, user.id)
     return { ok: true }
@@ -213,7 +213,7 @@ export function accounts(app: FastifyInstance, db: DB, secure: boolean, erasureL
     const { password } = z.object({ password: z.string().min(10).max(160) }).parse(req.body)
     const [record] = await db.read<Credentials>('SELECT password_hash FROM accounts WHERE id=?', user.id)
     if (!(await matches(password, record?.password_hash)))
-      throw new RequestError(401, 'Неверный пароль.')
+      throw new RequestError(401, 'Incorrect password.')
     await erase(db, user.id, erasureLog)
     reply.clearCookie(cookie, opts)
     return { ok: true }

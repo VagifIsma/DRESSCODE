@@ -23,7 +23,7 @@ export function assist(v: Vault, selected: Garment[], edition?: Edition) {
   const suited = validateSelection(v, ids)
   const saved = v.saved.some((o) => signature(o.items) === identity(selected))
   const blocked = selected.find((g) => blockedBy(g, v.day, v.profile))
-  const issue = blocked ? '«' + blocked.name + '» — ' + blockedBy(blocked, v.day, v.profile) + '.' : ''
+  const issue = blocked ? '“' + blocked.name + '” — ' + blockedBy(blocked, v.day, v.profile) + '.' : ''
   if (complete && suited) return { complete, suited, saved, issue }
   if (issue) return { complete, suited, saved, issue }
   const pinned = [...new Set([...v.day.pinned, ...ids])]

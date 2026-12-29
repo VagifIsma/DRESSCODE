@@ -7,7 +7,7 @@ export const editionRoot = () => process.env.EDITION_DIR || '.local/editions'
 
 export async function readEdition(filename: string): Promise<Edition> {
   const source = await readFile(filename, { encoding: 'utf8' })
-  if (Buffer.byteLength(source) > 128 * 1024) throw Error('Выпуск превышает 128 КБ.')
+  if (Buffer.byteLength(source) > 128 * 1024) throw Error('The edition exceeds 128 KB.')
   return editionSchema.parse(JSON.parse(source))
 }
 
@@ -37,17 +37,17 @@ async function activate(dir: string, edition: Edition) {
 export async function publishEdition(dir: string, description: unknown) {
   const edition = editionSchema.parse(description)
   if (edition.version === baseEdition.version || edition.version === 'current')
-    throw Error('Используй новый идентификатор выпуска.')
+    throw Error('Choose a new edition ID.')
   const json = JSON.stringify(edition)
-  if (Buffer.byteLength(json) > 128 * 1024) throw Error('Выпуск превышает 128 КБ.')
+  if (Buffer.byteLength(json) > 128 * 1024) throw Error('The edition exceeds 128 KB.')
   await mkdir(dir, { recursive: true })
   await writeFile(path.join(dir, edition.version + '.json'), json, { flag: 'wx', mode: 0o600 })
   return activate(dir, edition)
 }
 export async function reissue(dir: string, version: string) {
-  if (!/^[a-z0-9_-]{1,64}$/.test(version) || version === 'current') throw Error('Неизвестный выпуск.')
+  if (!/^[a-z0-9_-]{1,64}$/.test(version) || version === 'current') throw Error('Unknown edition.')
   if (version === baseEdition.version) return activate(dir, baseEdition)
   const edition = await readEdition(path.join(dir, version + '.json'))
-  if (edition.version !== version) throw Error('Номер выпуска не совпал.')
+  if (edition.version !== version) throw Error('The edition ID doesn’t match.')
   return activate(dir, edition)
 }

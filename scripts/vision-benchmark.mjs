@@ -25,7 +25,7 @@ try {
   await page.route('**/bench.html', (r) =>
     r.fulfill({
       contentType: 'text/html',
-      body: '<!doctype html><html lang="ru"><title>Локальная проверка</title></html>',
+      body: '<!doctype html><html lang="en"><title>Local benchmark</title></html>',
     }),
   )
   await page.goto(vite.resolvedUrls.local[0] + 'bench.html')
@@ -65,8 +65,8 @@ try {
         }
         output.push(result)
         console.log('checked ' + Object.values(result).join(' | '))
-        if (output.length >= 3 && output.every((o) => o.warning.includes('Модель недоступна')))
-          throw new Error('Модель не загрузилась.')
+        if (output.length >= 3 && output.every((o) => o.warning.includes('The model is unavailable')))
+          throw new Error('The model failed to load.')
       }
     } finally {
       model.stop()

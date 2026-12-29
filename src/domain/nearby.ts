@@ -85,6 +85,57 @@ const types: [RegExp, string][] = [
   [/şərf|scarf/, 'scarf'],
   [/jilet/, 'blazer'],
 ]
+// Keep the seller's original name for matching and use a local label on the map.
+// The listing link still opens the exact item, even when a seller omits its model number.
+const listingCategories: Record<string, string> = {
+  hoodie: 'Hoodie or sweatshirt',
+  raincoat: 'Jacket',
+  tee: 'T-shirt',
+  oxford: 'Shirt',
+  cream: 'Sweater',
+  shorts: 'Shorts',
+  sweats: 'Pants',
+  trainers: 'Sneakers',
+  wrap: 'Dress',
+  cap: 'Hat',
+  scarf: 'Scarf',
+  blazer: 'Vest',
+}
+const listingColors: Record<string, string> = {
+  qara: 'black',
+  ağ: 'white',
+  mavi: 'blue',
+  göy: 'blue',
+  yaşıl: 'green',
+  qırmızı: 'red',
+  boz: 'gray',
+  sarı: 'yellow',
+  bənövşəyi: 'purple',
+  çəhrayı: 'pink',
+  bej: 'beige',
+  qəhvəyi: 'brown',
+  narıncı: 'orange',
+}
+export function listingTitle(item: Pick<Listing, 'asset' | 'name' | 'size'>) {
+  const name = item.name.toLocaleLowerCase('az')
+  if (
+    !/[əğıöşüç]|\p{Script=Cyrillic}|(?:^|\s)(?:qara|bej|boz|papaq|jilet|forma|sviter|hudi|uzun|jaket|futbolka|kişi|qadin|tayt|don)(?:$|[\s,])/u.test(
+      name,
+    )
+  )
+    return item.name
+  const words = name.split(/[^\p{L}]+/u)
+  const color = words.map((w) => listingColors[w]).find(Boolean)
+  const shade =
+    color && words.includes('tünd') ? 'Dark ' : color && words.includes('açıq') ? 'Light ' : ''
+  const category = listingCategories[item.asset] ?? 'Item'
+  const label =
+    (color ? shade + color + ' ' : '') +
+    (item.asset === 'shorts' && words.includes('uzun') ? 'long ' : '') +
+    category.toLowerCase()
+  const model = item.name.match(/\b[A-Z]{1,6}[-/]?\d{3,}[A-Z0-9-]*\b/)?.[0]
+  return [label.charAt(0).toUpperCase() + label.slice(1), model, item.size].filter(Boolean).join(' · ')
+}
 export function parsePage(html: string, v: Venue): Listing[] {
   const script = (kind: string) =>
     html.match(new RegExp('<script[^>]*' + kind + '[^>]*>([\\s\\S]*?)</script>', 'i'))?.[1]
@@ -96,7 +147,7 @@ export function parsePage(html: string, v: Venue): Listing[] {
     !Number.isFinite(shop.geo.longitude) ||
     distance(v, { lat: shop.geo.latitude, lng: shop.geo.longitude }) > 0.5
   )
-    throw Error('Адрес магазина изменился')
+    throw Error('The store address changed')
   const links = new Map<string, string>()
   for (const m of html.matchAll(
     /href="(\/en\/aze\/baku\/venue\/[a-z0-9-]+\/[^"?#/]+-itemid-([a-f0-9]{24}))"/g,
@@ -105,7 +156,7 @@ export function parsePage(html: string, v: Venue): Listing[] {
   }
   const products = new Map<string, Listing>()
   const tree = JSON.parse(script('class="query-state"') || 'null')
-  if (!tree?.queries || !links.size) throw Error('Витрина недоступна')
+  if (!tree?.queries || !links.size) throw Error('Store catalog unavailable')
   function visit(value: unknown, depth = 0) {
     if (!value || typeof value !== 'object' || depth > 24) return
     const t = value as Record<string, unknown>
@@ -178,7 +229,7 @@ export async function getInventory(
   )
   const products = new Map<string, Listing>()
   const good = rows.filter((row) => row.status === 'fulfilled')
-  if (!good.length) throw Error('Витрина не ответила.')
+  if (!good.length) throw Error('No response from the store.')
   for (const row of good) for (const i of row.value) products.set(i.id, i)
   return { checked, items: [...products.values()], partial: good.length < rows.length }
 }

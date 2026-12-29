@@ -1,6 +1,6 @@
 # Wardrobe photography
 
-Built-in ImageGen prompts. Source reference for the first sheet was docs/today.png. Transparent PNG sheets separated into individual WebP assets under public/wardrobe/ at build preparation using Sharp.
+The first sheet used the original Today design as a visual reference. Sharp separated the transparent PNG sheets into individual WebP assets in `public/wardrobe/`. The ImageGen prompts below document the artwork.
 
 ## Sheet 1
 

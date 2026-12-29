@@ -11,7 +11,7 @@ if [ -x ./.local/tools/node/bin/node ]; then
     export PATH="$PWD/.local/tools/node/bin:$PATH"
 fi
 if ! command -v node >/dev/null 2>&1 || ! node -e 'process.exit(Number(process.versions.node.split(".")[0])>=24?0:1)'; then
-    printf '%s\n' 'Для запуска исходников нужен Node.js 24 или новее. В архив Linux уже включена среда запуска.' >&2
+    printf '%s\n' 'Running from source requires Node.js 24 or later. The Linux archive includes the runtime.' >&2
     exit 1
 fi
 if [ "${1:-}" = "--npm" ]; then

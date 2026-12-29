@@ -16,7 +16,7 @@ import { join, dirname, resolve } from 'node:path'
 import { existsSync } from 'node:fs'
 
 if (process.platform !== 'linux' || process.arch !== 'x64')
-  throw Error('Запусти сборку архива в Linux x86-64.')
+  throw Error('Build this archive on Linux x86-64.')
 const out = 'DRESSCODE'
 const runtime = process.execPath
 const license = process.env.NODE_LICENSE || resolve(dirname(runtime), '../LICENSE')

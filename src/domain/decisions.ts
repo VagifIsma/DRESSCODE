@@ -38,7 +38,7 @@ export function bookmark(v: Vault, items: Garment[], title = titleOf(v.day)): Va
 }
 export function plan(v: Vault, items: Garment[], elapsed?: number, title = titleOf(v.day)): Vault {
   const ids = items.map((i) => i.id)
-  if (!validateSelection(v, ids)) throw new Error('Условия изменились. Проверь комплект.')
+  if (!validateSelection(v, ids)) throw new Error('Conditions have changed. Check the outfit.')
   const prev = v.diary.find((w) => w.date === v.day.date)
   if (prev && signature(prev.items) === signature(ids) && prev.status !== 'skipped') return v
   const origin =

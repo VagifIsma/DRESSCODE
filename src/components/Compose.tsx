@@ -49,16 +49,16 @@ export default function Compose({ initial }: { initial?: string[] }) {
       }))
     }
     if (!(await session.flush())) {
-      warn('Не получилось сохранить образ.')
+      warn('Couldn’t save the outfit.')
       return
     }
     if (favorite) {
       go('looks', 'saved')
-      notify('Образ в избранном')
+      notify('Outfit saved to favorites')
     } else go('today')
   }
   return (
-    <SheetFrame title="Собрать образ" wide>
+    <SheetFrame title="Build an outfit" wide>
       <div className="drawer-body composer">
         <div className="builder-preview">
           {pieces.length ? (
@@ -68,25 +68,25 @@ export default function Compose({ initial }: { initial?: string[] }) {
           ) : (
             <div className="builder-start">
               <Shirt size={42} />
-              <p>Выбери первую вещь</p>
+              <p>Choose your first item</p>
             </div>
           )}
           <div className="builder-tools">
             <div className="eyebrow">{itemCount(pieces.length)}</div>
             {state.next && (
               <button className="text-link" onClick={() => choose(state.next!.map((g) => g.id))}>
-                <Plus size={16} /> Дополнить
+                <Plus size={16} /> Complete outfit
               </button>
             )}
             {pieces.length > 0 && (
               <button className="text-link" onClick={() => choose([])}>
-                <RotateCcw size={15} /> Сбросить
+                <RotateCcw size={15} /> Reset
               </button>
             )}
           </div>
           {state.complete && (
             <label className="field">
-              Название образа
+              Outfit name
               <input
                 placeholder={titleOf(v.day)}
                 value={title}
@@ -96,9 +96,7 @@ export default function Compose({ initial }: { initial?: string[] }) {
             </label>
           )}
           {!state.complete && !state.issue && (
-            <p className="muted">
-              Для образа нужны верх, низ и обувь. Можно взять платье вместо верха и низа.
-            </p>
+            <p className="muted">Choose a top, bottoms and shoes, or a dress and shoes.</p>
           )}
           {state.issue && (
             <div className="builder-problem">
@@ -107,9 +105,9 @@ export default function Compose({ initial }: { initial?: string[] }) {
                 className="text-link"
                 onClick={() => open({ kind: 'context', onSave: (day) => patch((s) => ({ ...s, day })) })}
               >
-                Изменить условия
+                Change plans
               </button>
-              {state.complete && <small>В избранное можно сохранить комплект на другой день.</small>}
+              {state.complete && <small>Save an outfit to favorites for another day.</small>}
             </div>
           )}
         </div>
@@ -117,17 +115,17 @@ export default function Compose({ initial }: { initial?: string[] }) {
           <label className="search">
             <Search size={18} />
             <input
-              placeholder="Мои вещи"
-              aria-label="Найти в шкафу"
+              placeholder="My items"
+              aria-label="Find an item"
               value={q}
               onChange={(e) => search(e.target.value)}
             />
           </label>
           <Chips
-            options={{ all: 'Все', ...availableSlots }}
+            options={{ all: 'All', ...availableSlots }}
             value={category}
             change={filter}
-            label="Категории образа"
+            label="Outfit categories"
           />
           <div className="mini-grid">
             {visible.map((g) => (
@@ -140,10 +138,10 @@ export default function Compose({ initial }: { initial?: string[] }) {
               />
             ))}
           </div>
-          {!visible.length && <p className="muted mt">Здесь нет подходящих вещей.</p>}
+          {!visible.length && <p className="muted mt">No matching items here.</p>}
           {!all.length && (
             <button className="outline mt" onClick={() => open({ kind: 'pick' })}>
-              Добавить вещи
+              Add items
             </button>
           )}
         </div>
@@ -155,7 +153,7 @@ export default function Compose({ initial }: { initial?: string[] }) {
           disabled={!state.complete || session.saving}
           onClick={() => void save(true)}
         >
-          {state.saved ? 'В избранном' : 'Сохранить'}
+          {state.saved ? 'In favorites' : 'Save'}
           {state.saved ? <Check size={19} /> : <Heart size={19} />}
         </button>
         <button
@@ -163,7 +161,7 @@ export default function Compose({ initial }: { initial?: string[] }) {
           disabled={!state.suited || session.saving}
           onClick={() => void save(false)}
         >
-          На сегодня <ArrowRight size={19} />
+          For today <ArrowRight size={19} />
         </button>
       </div>
     </SheetFrame>

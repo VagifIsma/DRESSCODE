@@ -18,12 +18,12 @@ export function inventory(input: unknown, csv: string, now = Date.now()): Scenar
   const result = campaignSchema.safeParse(input)
   if (!result.success)
     throw Error(
-      'Проверь описание кампании. Поля с ошибками — ' +
-        result.error.issues.map((i) => i.path.join('.') || 'даты').join(', ') +
+      'Check the campaign details. Invalid fields — ' +
+        result.error.issues.map((i) => i.path.join('.') || 'dates').join(', ') +
         '.',
     )
   const campaign = result.data
-  if (campaign.fee > campaign.budget) throw Error('Бюджет меньше ставки за один заказ.')
+  if (campaign.fee > campaign.budget) throw Error('The budget is lower than the fee for one order.')
   return {
     campaign,
     rows: importStock(csv, campaign, [], 'full', now),
@@ -40,31 +40,30 @@ export function amend(s: Scenario, csv: string, now = Date.now()) {
 }
 export function post(s: Scenario, items: unknown[]) {
   let events = s.events
-  if (!items.length || items.length > 1000)
-    throw Error('За один раз можно проверить от 1 до 1000 событий.')
+  if (!items.length || items.length > 1000) throw Error('Check 1 to 1,000 events at a time.')
   for (const row of items) {
     try {
       events = reconcile(s.campaign, events, row)
     } catch (e) {
       if (e instanceof Error && e.name !== 'ZodError') throw e
-      throw Error('В каждом событии нужны order, campaign, kind и amount.', { cause: e })
+      throw Error('Each event must include order, campaign, kind, and amount.', { cause: e })
     }
   }
   return { ...s, events }
 }
-export const money = (n: number) => n.toLocaleString('ru', { maximumFractionDigits: 2 }) + ' AZN'
+export const money = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' AZN'
 export function figures(s: Scenario, now: number) {
   const { campaign: c, rows, events } = s
   const totals = report(c, events)
   const status = !c.enabled
-    ? 'Показы выключены'
+    ? 'Offers disabled'
     : Date.parse(c.start) > now
-      ? 'Срок ещё не начался'
+      ? 'Campaign hasn’t started'
       : Date.parse(c.end) <= now
-        ? 'Кампания завершена'
+        ? 'Campaign ended'
         : totals.remaining < c.fee
-          ? 'Исчерпан бюджет'
-          : 'Разрешён показ'
+          ? 'Budget exhausted'
+          : 'Offers enabled'
   const available = rows.filter((r) => visible(r, now)).length
   const soldOut = rows.filter((r) => !r.quantity).length
   return {
@@ -76,23 +75,21 @@ export function figures(s: Scenario, now: number) {
     available,
     soldOut,
     expired: rows.length - available - soldOut,
-    canShow: status === 'Разрешён показ' ? available : 0,
+    canShow: status === 'Offers enabled' ? available : 0,
     ...totals,
   }
 }
 export function readPilot(json: unknown) {
   const r = pilotReportSchema.safeParse(json)
   if (!r.success)
-    throw Error(
-      'Нужен отчёт пилота в формате dresscode-pilot-1. Копия личного гардероба сюда не подходит.',
-    )
+    throw Error('Choose a dresscode-pilot-1 report. Personal wardrobe backups aren’t supported here.')
   const data = r.data
   if (
     data.decisions.some((e) => e.day > data.observedDays) ||
     data.activity.some((e) => e.day > data.observedDays) ||
     new Set(data.decisions.map((d) => d.day)).size !== data.decisions.length
   )
-    throw Error('Проверь период отчёта и повторяющиеся дни.')
+    throw Error('Check the reporting period and look for duplicate days.')
   return data
 }
 export function practicePilot(): PilotReport[] {
@@ -137,45 +134,47 @@ export function validateIssue(input: unknown, exporting = false) {
   try {
     result = editionSchema.safeParse(input)
   } catch {
-    throw Error('Проверь даты начала и окончания приёмов.')
+    throw Error('Check the start and end dates for each styling tip.')
   }
   if (!result.success) {
     const issue = result.error.issues[0]
     const field: Record<string, string> = {
-      id: 'Код приёма',
-      version: 'Код выпуска',
-      title: 'Заголовок',
-      start: 'Первый день',
-      end: 'Последний день',
-      season: 'Сезон',
-      source: 'Источник',
-      author: 'Редактор',
-      issued: 'Дата выпуска',
-      explanation: 'Пояснение',
-      cities: 'Города',
+      id: 'Tip ID',
+      version: 'Edition ID',
+      title: 'Title',
+      start: 'Start date',
+      end: 'End date',
+      season: 'Season',
+      source: 'Source',
+      author: 'Editor',
+      issued: 'Publication date',
+      explanation: 'Explanation',
+      cities: 'Cities',
     }
     const key = String(issue.path.at(-1) ?? '')
-    const label = typeof issue.path[1] === 'number' ? 'Приём ' + (issue.path[1] + 1) + '. ' : ''
+    const label = typeof issue.path[1] === 'number' ? 'Tip ' + (issue.path[1] + 1) + '. ' : ''
     throw Error(
       label +
         (issue.code === 'custom'
           ? issue.message
-          : 'Проверь поле «' + (field[key] || key || 'Выпуск') + '».'),
+          : 'Check the field “' + (field[key] || key || 'Edition') + '”.'),
     )
   }
   const issue = result.data
-  if (!issue.rules.length) throw Error('Добавь хотя бы один приём.')
+  if (!issue.rules.length) throw Error('Add at least one styling tip.')
   if (exporting) {
     if (['current', baseEdition.version].includes(issue.version))
-      throw Error('Код выпуска зарезервирован. Выбери новый код.')
+      throw Error('This edition ID is reserved. Choose a new ID.')
     if (new TextEncoder().encode(JSON.stringify(issue, null, 2) + '\n').length > 128 * 1024)
-      throw Error('Выпуск превышает 128 КБ. Сократи списки городов или число приёмов.')
+      throw Error('The edition exceeds 128 KB. Shorten the city lists or remove some tips.')
   }
   for (const rule of issue.rules) {
-    if (rule.end < issue.issued) throw Error('Приём «' + rule.title + '» заканчивается до выпуска.')
+    if (rule.end < issue.issued) throw Error('The tip “' + rule.title + '” ends before publication.')
     if (!stylingExample(rule).length)
       throw Error(
-        'Для приёма «' + rule.title + '» не удалось составить пример. Проверь обязательные категории.',
+        'Couldn’t create an example for “' +
+          rule.title +
+          '” using the available items. Check the required categories.',
       )
   }
   return issue

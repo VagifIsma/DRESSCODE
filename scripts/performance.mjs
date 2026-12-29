@@ -37,7 +37,7 @@ async function ranking(page) {
               v.day.mode=modes[n%5]
               if(n%3===0)v.diary=[{
                 id:'record',date:'2026-12-27',at:1,status:'worn',items:items.slice(1,4).map(i=>i.id),
-                temp: v.day.weather.temp, title:'Вчера', occasion:v.day.occasion
+                temp: v.day.weather.temp, title:'Yesterday', occasion:v.day.occasion
               }]
               // Yield to the main thread between independent requests.
               await new Promise(resolve=>setTimeout(resolve,5))
@@ -68,7 +68,7 @@ async function ranking(page) {
     row.p50 = percentile(row.measurements, 0.5)
     row.p95 = percentile(row.measurements, 0.95)
     row.max = Math.max(...row.measurements)
-    console.log(row.size, 'вещей, p95', row.p95, 'мс')
+    console.log(row.size, 'items, p95', row.p95, 'ms')
   }
   return result
 }
@@ -78,7 +78,7 @@ async function visit(browser, url, viewport, isMobile) {
     viewport,
     isMobile,
     hasTouch: isMobile,
-    locale: 'ru-RU',
+    locale: 'en-US',
     timezoneId: 'Asia/Baku',
   })
   try {
@@ -107,7 +107,7 @@ async function visit(browser, url, viewport, isMobile) {
       document.addEventListener(
         'click',
         (event) => {
-          if (event.target.closest('button')?.textContent.trim() !== 'Собрать образ') return
+          if (event.target.closest('button')?.textContent.trim() !== 'Build an outfit') return
           submitted = performance.now()
           const check = async () => {
             const images = Array.from(document.querySelectorAll('main .cutout img'))
@@ -172,22 +172,22 @@ async function visit(browser, url, viewport, isMobile) {
     await page.goto(url)
     const get = (name) => page.getByRole('button', { name, exact: true })
     const hit = async (name) => (isMobile ? get(name).tap() : get(name).click())
-    await get('Выбрать свои вещи').waitFor()
+    await get('Choose my items').waitFor()
     await page.evaluate(async () => {
       await document.fonts.ready
       await Promise.all(Array.from(document.images, (img) => img.decode().catch(() => {})))
     })
     await page.waitForTimeout(350)
     for (const label of [
-      'Выбрать свои вещи',
-      'Джемпер в рубчик',
-      'Прямые джинсы',
-      'Белые кеды',
-      'Собрать образ',
+      'Choose my items',
+      'Ribbed sweater',
+      'Straight-leg jeans',
+      'White sneakers',
+      'Build an outfit',
     ])
       await hit(label)
     await page.waitForFunction(() => window.dressLab.outfitPaint > 0, null, { timeout: 8000 })
-    await hit('Надену')
+    await hit("I'll wear this")
     await page.waitForTimeout(450)
     if (process.env.DRESSCODE_TIMINGS)
       console.log(
@@ -240,9 +240,9 @@ async function web() {
 }
 
 async function emulator(serial) {
-  assert(/^emulator-\d+$/.test(serial), 'Укажи номер эмулятора для тестового устройства')
+  assert(/^emulator-\d+$/.test(serial), 'Specify a test emulator serial number')
   const device = (await _android.devices()).find((d) => d.serial() === serial)
-  assert(device, 'Эмулятор недоступен')
+  assert(device, 'Emulator unavailable')
   try {
     const view = await device.webView({ pkg: 'studio.dresscode.wardrobe' }, { timeout: 7000 })
     const page = await view.page()
@@ -258,11 +258,11 @@ async function emulator(serial) {
 const serial = process.env.DRESSCODE_EMULATOR
 const report = {
   method:
-    '5 разогревов и 40 пересчётов для каждого размера шкафа. Повторяются вещи из каталога с разными идентификаторами. Время в миллисекундах, без отрисовки и сохранения.',
+    'Five warm-ups and 40 calculations per wardrobe size. The catalog repeats with unique item IDs. Times in milliseconds exclude rendering and storage.',
   ...(serial
     ? {}
     : {
-        load: 'Пять новых профилей на каждый размер окна. P75 загрузки LCP в мс, сдвигов CLS и наибольшей длительности взаимодействия с порогом Event Timing 16 мс. Лабораторная оценка, без полевых данных INP. Write — время транзакций IndexedDB при добавлении трёх вещей. OutfitPaint — от клика до отрисовки с декодированными картинками и двумя кадрами браузера, включая сохранение.',
+        load: 'Five fresh profiles per viewport. P75 LCP in ms, CLS and longest interaction at a 16 ms Event Timing threshold. Lab data only. Write measures IndexedDB transactions for three new items. OutfitPaint includes persistence, image decoding and two browser frames after the click.',
       }),
   ...(await (serial ? emulator(serial) : web())),
 }

@@ -68,7 +68,7 @@ try {
     ['mobile', 390, 844, true],
   ]) {
     const context = await browser.newContext({
-      locale: 'ru-RU',
+      locale: 'en-US',
       timezoneId: 'Asia/Baku',
       viewport: { width, height },
       isMobile: mobile,
@@ -83,24 +83,24 @@ try {
     const button = (name) => p.getByRole('button', { name, exact: true })
     await p.clock.setFixedTime(new Date('2026-12-28T08:30:00+04:00'))
     await p.goto(url)
-    await button('Выбрать свои вещи').waitFor()
+    await button('Choose my items').waitFor()
     await compare(p, screen)
     if (mobile) {
-      await button('Выбрать свои вещи').click()
+      await button('Choose my items').click()
       for (const item of [
-        'Замшевый бомбер',
-        'Джемпер в рубчик',
-        'Брюки с защипами',
-        'Кожаные лоферы',
-        'Рубашка в полоску',
-        'Белые кеды',
-        'Прямые джинсы',
+        'Suede bomber',
+        'Ribbed sweater',
+        'Pleated trousers',
+        'Leather loafers',
+        'Striped shirt',
+        'White sneakers',
+        'Straight-leg jeans',
       ]) {
         await button(item).click()
       }
-      await button('Собрать образ').click()
-      await p.getByText('Из гардероба', { exact: true }).waitFor()
-      await button('Гардероб').click()
+      await button('Build an outfit').click()
+      await p.getByText('From your wardrobe', { exact: true }).waitFor()
+      await button('Wardrobe').click()
       await p.locator('.closet-grid .mini').first().waitFor()
       await compare(p, 'closet')
     }
@@ -114,7 +114,7 @@ try {
   for (const row of output)
     assert.ok(
       row.percent <= 0.3,
-      row.screen + ': сверь результат с образцом в docs/screens. Снимки и отличия в ' + folder,
+      row.screen + ': compare with docs/screens. See captures and differences in ' + folder,
     )
 } finally {
   await browser?.close()

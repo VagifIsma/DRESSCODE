@@ -52,10 +52,10 @@ test('nearby visual suggestions keep a manual correction private and reset unver
     [],
   )
   const shirt = photoSuggestion(byAsset.skirt)
-  const changed = chooseType({ ...shirt, photo: 'test', name: 'Юбка', color: 'charcoal' }, 'trousers')
+  const changed = chooseType({ ...shirt, photo: 'test', name: 'Skirt', color: 'charcoal' }, 'trousers')
   assert.deepEqual(
     [changed.id, changed.photo, changed.color, changed.name, changed.rain],
-    [shirt.id, 'test', 'charcoal', 'Брюки с защипами', 'unknown'],
+    [shirt.id, 'test', 'charcoal', 'Pleated trousers', 'unknown'],
   )
   assert.deepEqual(chooseType(changed, 'unlisted'), changed)
 })

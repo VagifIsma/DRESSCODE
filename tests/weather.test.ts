@@ -3,7 +3,7 @@ import test from 'node:test'
 import { readForecast, interpret } from '../src/domain/weather'
 import { expireWeather, fresh, rollDay } from '../src/domain/model'
 
-const city = { city: 'Баку', timezone: 'Asia/Baku', latitude: 40.38, longitude: 49.89 }
+const city = { city: 'Baku', timezone: 'Asia/Baku', latitude: 40.38, longitude: 49.89 }
 const now = new Date('2026-12-28T18:10:00Z')
 const h = {
   time: [
@@ -33,7 +33,7 @@ test('T06 hourly weather honors the return hour, including after midnight', () =
 })
 test('free text is interpreted locally and captures two occasions', () => {
   const next = interpret(
-    'С утра в офис, вечером в ресторан, много пешком. Без дресс-кода. Вернусь в 22:00',
+    'Office this morning, restaurant tonight, lots of walking. No dress code. Back at 22:00',
     fresh().day,
   )
   assert.deepEqual(
@@ -42,20 +42,22 @@ test('free text is interpreted locally and captures two occasions', () => {
   )
 })
 
-import { mentioned } from '../src/domain/requests'
+import { exclusions, mentioned } from '../src/domain/requests'
 import { byAsset, library } from '../src/domain/catalog'
 test('garment references are explicit, unique and editable', () => {
-  assert.deepEqual(mentioned('После работы ужин, хочу в этих джинсах', library), [[byAsset.jeans]])
-  assert.deepEqual(mentioned('Хочу красное платье', library), [[byAsset.ruby]])
-  assert.equal(mentioned('Не хочу в этих джинсах', library).length, 0)
-  assert.equal(mentioned('На работу в 10:00', library).length, 0)
-  assert.equal(mentioned('Хочу в брюках', library)[0].length, 2)
+  assert.deepEqual(mentioned('Dinner after work, I want to wear these jeans', library), [
+    [byAsset.jeans],
+  ])
+  assert.deepEqual(mentioned('I want the red dress', library), [[byAsset.ruby]])
+  assert.equal(mentioned('I don’t want to wear these jeans', library).length, 0)
+  assert.equal(mentioned('Work at 10:00', library).length, 0)
+  assert.equal(mentioned('I want trousers', library)[0].length, 2)
 })
 
 import { describedWeather } from '../src/domain/weather'
 test('free text distinguishes duration, negation, return time, active clothing and precipitation', () => {
   const base = fresh().day
-  const walk = interpret('Не в офис, а на свидание. До 15 минут пешком. Дресс-кода нет.', {
+  const walk = interpret('Not the office, a date. Up to 15 minutes on foot. No dress code.', {
     ...base,
     strict: true,
   })
@@ -64,31 +66,44 @@ test('free text distinguishes duration, negation, return time, active clothing a
     ['date', undefined, 'short', base.returnHour, false],
   )
   const day = interpret(
-    'Встречу отменили. Иду в театр, хочу в спортивных брюках, вернусь к 7 вечера. Пешком 40 минут.',
+    'Meeting cancelled. Going to the theater, I want joggers, back by 7 pm. Walking 40 minutes.',
     base,
   )
   assert.deepEqual(
     [day.occasion, day.second, day.outside, day.walking, day.returnHour],
     ['event', undefined, 'medium', true, 19],
   )
-  assert.equal(interpret('Вернусь к семи вечера', base).returnHour, 19)
-  assert.equal(interpret('Буду дома в два ночи', base).returnHour, 2)
-  assert.equal(interpret('До часа на улице', base).returnHour, base.returnHour)
-  assert.equal(interpret('Ужин до полуночи', base).returnHour, 0)
-  assert.equal(interpret('На работу без строгого дресс-кода', { ...base, strict: true }).strict, false)
-  assert.deepEqual(describedWeather('На улице +12°, к вечеру –3, обещают снег.'), {
+  assert.equal(interpret('Back by seven in the evening', base).returnHour, 19)
+  assert.equal(interpret('Home at two in the morning', base).returnHour, 2)
+  assert.equal(interpret('Up to an hour outside', base).returnHour, base.returnHour)
+  assert.equal(interpret('Dinner until midnight', base).returnHour, 0)
+  assert.equal(interpret('Work with no strict dress code', { ...base, strict: true }).strict, false)
+  assert.deepEqual(describedWeather('Outside +12°, by evening –3, snow expected.'), {
     temp: 12,
     later: -3,
     sky: 'snow',
   })
-  assert.deepEqual(describedWeather('Сейчас минус 4 градуса, дождя не будет.'), {
+  assert.deepEqual(describedWeather('Now minus 4 degrees, no rain expected.'), {
     temp: -4,
     sky: 'cloud',
   })
-  assert.deepEqual(describedWeather('Вернусь в 20:30, дождевик не беру, 20 минут пешком'), {})
-  assert.deepEqual(describedWeather('Вечером +8 градусов, дождь'), { later: 8, sky: 'rain' })
-  assert.deepEqual(describedWeather('На улице 15 градусов, солнечно и без осадков'), {
+  assert.deepEqual(describedWeather('Back at 20:30, leaving the raincoat, 20 minutes on foot'), {})
+  assert.deepEqual(describedWeather('Tonight +8 degrees, rain'), { later: 8, sky: 'rain' })
+  assert.deepEqual(describedWeather('Outside 15 degrees, sunny and dry'), {
     temp: 15,
     sky: 'sun',
   })
+})
+
+test('separates exclusions from requested clothes and counts walking as travel', () => {
+  const note = "I don't want jeans or loafers, but I want the red dress. Interview, walk for 20 minutes."
+  assert.deepEqual(mentioned(note, library), [[byAsset.ruby]])
+  assert.deepEqual(
+    exclusions(note, library)
+      .map((i) => i.asset)
+      .sort(),
+    ['jeans', 'loafers'],
+  )
+  const day = interpret(note, fresh().day)
+  assert.deepEqual([day.occasion, day.second, day.walking], ['meeting', undefined, true])
 })

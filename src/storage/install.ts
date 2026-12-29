@@ -32,5 +32,5 @@ export function setupInstall() {
         })
       })
     })
-    .catch(() => console.warn('Не удалось включить автономный режим'))
+    .catch(() => console.warn('Couldn’t enable offline mode'))
 }

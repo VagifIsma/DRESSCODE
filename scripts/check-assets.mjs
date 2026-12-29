@@ -7,7 +7,7 @@ const files = {
   'public/models/clip-vision.onnx': '583fd1110a514667812fee7d684952aaf82a99b959760c8d7dca7e0ab9839299',
   'public/models/u2netp.onnx': '309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8',
   'public/models/labels.json': 'cea192c142661aacc29450ff3f36818255f80cd757eeaa2ee20dd130e1e0427e',
-  'public/cities.json': '9bf08e41f83a97f25d72e0582eab762d8a6cbb2040e578ae4f3855b457669270',
+  'public/cities.json': 'ed3812b02ede74b5f6e3ac615c0e64a43bcfd3186385bf7dfd18dedd3804733e',
 }
 const clip = 'public/models/clip-vision.onnx'
 const modelURL =
@@ -24,7 +24,7 @@ for (const [name, hash] of Object.entries(files)) {
   } catch (error) {
     if (name !== clip || error.code !== 'ENOENT') throw error
     const tmp = clip + '.' + process.pid + '.part'
-    console.log('Загружаем модель CLIP с Hugging Face (89 МБ)…')
+    console.log('Downloading CLIP from Hugging Face (89 MB)…')
     try {
       const response = await fetch(modelURL, { signal: AbortSignal.timeout(300000) })
       if (!response.ok || !response.body) throw Error('HTTP ' + response.status, { cause: error })
@@ -32,7 +32,7 @@ for (const [name, hash] of Object.entries(files)) {
       await verify(tmp, hash)
       await rename(tmp, clip)
     } catch (cause) {
-      throw Error('Не удалось загрузить CLIP. Скачай ' + modelURL + ' в ' + clip, { cause })
+      throw Error('CLIP download failed. Download ' + modelURL + ' to ' + clip, { cause })
     } finally {
       await rm(tmp, { force: true })
     }
@@ -54,7 +54,7 @@ assert.equal(
   'Update the offline bundle sizes',
 )
 console.log(
-  'Проверены веса двух моделей, векторы CLIP, справочник городов, модуль WASM и ' +
+  'Verified both models, CLIP vectors, city directory, WASM module and ' +
     art.length +
-    ' иллюстрации.',
+    ' illustrations.',
 )

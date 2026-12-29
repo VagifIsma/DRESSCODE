@@ -46,8 +46,8 @@ export function Account() {
     if (!hasData || signed) return ''
     const bytes = vaultBytes(v)
     return bytes < 0.1 * MiB
-      ? Math.ceil(bytes / 1024) + ' КБ'
-      : (bytes / MiB).toLocaleString('ru', { maximumFractionDigits: 1 }) + ' МБ'
+      ? Math.ceil(bytes / 1024) + ' KB'
+      : (bytes / MiB).toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' MB'
   }, [hasData, signed, v])
   const registering = mode === 'register'
   async function authenticate() {
@@ -55,10 +55,10 @@ export function Account() {
     warn('')
     try {
       if (!/^[a-z0-9_.-]{3,36}$/i.test(login.trim()))
-        throw Error('В имени нужно от 3 до 36 латинских букв, цифр, точек, подчёркиваний или дефисов.')
+        throw Error('Use 3–36 letters (A–Z), numbers, periods, underscores or hyphens.')
       await session.authenticate(mode, login.trim().toLowerCase(), password, move)
       go('profile')
-      notify(registering ? 'Аккаунт создан' : 'Вход выполнен')
+      notify(registering ? 'Account created' : 'Signed in')
     } catch (e) {
       warn(getError(e))
     } finally {
@@ -73,7 +73,7 @@ export function Account() {
       secret('')
       password2('')
       go('profile')
-      notify('Пароль изменён. На других устройствах нужен новый вход.')
+      notify('Password changed. Sign in again on your other devices.')
     } catch (e) {
       warn(getError(e))
     } finally {
@@ -83,20 +83,20 @@ export function Account() {
   async function logout(remove = false) {
     await session.signOut(remove ? password : undefined, offline && !remove)
     go('profile')
-    notify(remove ? 'Аккаунт удалён' : 'Вы вышли из аккаунта')
+    notify(remove ? 'Account deleted' : 'Signed out')
   }
   return (
-    <SheetFrame title={signed ? 'Аккаунт' : 'Вход и регистрация'}>
+    <SheetFrame title={signed ? 'Account' : 'Sign in or register'}>
       <div className="drawer-body">
         {native && !signed && !import.meta.env.VITE_API_URL && (
           <details className="server-config" open={!ready}>
-            <summary>Сервер синхронизации</summary>
+            <summary>Sync server</summary>
             <p className="intro">
-              В этой сборке гардероб работает без сервера. Для входа используй адрес своего сайта
-              DRESSCODE. Доверяй только знакомому серверу — он будет хранить данные аккаунта.
+              This version stores your wardrobe on your device. Enter your DRESSCODE site address to sign
+              in. Only use a server you trust, as it will store your account data.
             </p>
             <label className="field">
-              Адрес сайта
+              Site address
               <input
                 value={endpoint}
                 type="url"
@@ -122,7 +122,7 @@ export function Account() {
                   connected(!!server())
                   edit(server())
                   warn('')
-                  notify(server() ? 'Сервер DRESSCODE подключён' : 'Адрес сервера удалён')
+                  notify(server() ? 'Connected to the DRESSCODE server' : 'Server address removed')
                 } catch (e) {
                   warn(getError(e))
                 } finally {
@@ -130,7 +130,7 @@ export function Account() {
                 }
               }}
             >
-              {busy ? 'Подожди…' : 'Сохранить адрес'}
+              {busy ? 'Please wait…' : 'Save address'}
             </button>
           </details>
         )}
@@ -142,10 +142,10 @@ export function Account() {
                 <b>{cache?.login}</b>
                 <small>
                   {cache?.dirty
-                    ? 'Есть изменения на этом устройстве'
+                    ? 'Changes on this device'
                     : sync === 'idle'
-                      ? 'Синхронизация включена'
-                      : 'Проверь синхронизацию'}
+                      ? 'Sync is on'
+                      : 'Check sync'}
                 </small>
               </div>
             </div>
@@ -157,50 +157,50 @@ export function Account() {
             {sync === 'conflict' && (
               <>
                 <p className="intro">
-                  Шкаф изменился сразу на двух устройствах. Скачай копию перед выбором версии. Для
-                  объединения можно импортировать её позже.
+                  Your wardrobe changed on two devices. Download a backup before choosing a version. You
+                  can import it later to merge your changes.
                 </p>
                 <Row
-                  title="Скачать местную копию"
+                  title="Download local backup"
                   icon={Download}
                   action={() => void exportVault(v).catch((e) => warn(getError(e)))}
                 />
                 {cache?.edits && !cache.missingPhotos?.length && (
                   <Row
-                    title="Объединить изменения"
-                    subtitle="Учесть правки с обоих устройств и сохранить удаления"
+                    title="Merge changes"
+                    subtitle="Keep edits and deletions from both devices"
                     action={() =>
                       open({
                         kind: 'confirm',
-                        title: 'Объединить изменения?',
-                        text: 'Добавим новые вещи, образы и записи дневника с двух устройств. Удалённые записи останутся удалёнными. Если одну вещь, день или настройку изменили оба устройства, возьмём правку отсюда. Отказ от участия в пилоте сохраняется.',
-                        button: 'Объединить',
+                        title: 'Merge changes?',
+                        text: 'We’ll combine new items, outfits and diary entries from both devices. Deleted entries will stay deleted. If the same item, day or setting changed on both devices, we’ll use this device’s version. If you opted out of the pilot, you’ll stay opted out.',
+                        button: 'Merge',
                         action: () => session.synchronize('merge'),
                       })
                     }
                   />
                 )}
                 <Row
-                  title="Загрузить версию с сервера"
+                  title="Load server version"
                   action={() =>
                     open({
                       kind: 'confirm',
-                      title: 'Взять версию сервера?',
-                      text: 'Изменения только на этом устройстве будут заменены.',
-                      button: 'Загрузить',
+                      title: 'Use the server version?',
+                      text: 'You’ll lose any changes made only on this device.',
+                      button: 'Load',
                       action: () => session.synchronize('server'),
                     })
                   }
                 />
                 {!cache?.missingPhotos?.length && (
                   <Row
-                    title="Оставить местную версию"
+                    title="Keep local version"
                     action={() =>
                       open({
                         kind: 'confirm',
-                        title: 'Заменить серверную копию?',
-                        text: 'Будут перезаписаны изменения с других устройств.',
-                        button: 'Перезаписать',
+                        title: 'Replace the server backup?',
+                        text: 'This will overwrite changes from other devices.',
+                        button: 'Overwrite',
                         action: () => session.synchronize('local'),
                       })
                     }
@@ -215,7 +215,7 @@ export function Account() {
                 onClick={() => void session.synchronize()}
               >
                 <RefreshCw size={18} />
-                {sync === 'sending' ? 'Обновляем…' : 'Синхронизировать'}
+                {sync === 'sending' ? 'Updating…' : 'Sync now'}
               </button>
             )}
           </>
@@ -224,18 +224,17 @@ export function Account() {
           <>
             {!signed && (
               <Chips
-                label="Доступ"
+                label="Account access"
                 value={mode}
                 change={(m) => {
                   choose(m)
                   warn('')
                 }}
-                options={{ login: 'Войти', register: 'Регистрация' }}
+                options={{ login: 'Sign in', register: 'Register' }}
               />
             )}
             <p className="intro mt">
-              Один гардероб на разных устройствах. Синхронизируются вещи с фотографиями, профиль,
-              избранное и дневник.
+              Use one wardrobe across devices. Sync your items, photos, profile, favorites and diary.
             </p>
             <form
               onSubmit={(e) => {
@@ -244,7 +243,7 @@ export function Account() {
               }}
             >
               <label className="field">
-                Логин
+                Username
                 <input
                   required
                   autoComplete="username"
@@ -255,11 +254,11 @@ export function Account() {
                   maxLength={36}
                   disabled={signed || busy}
                   onChange={(e) => name(e.target.value)}
-                  placeholder="Латинские буквы и цифры"
+                  placeholder="Letters (A–Z) and numbers"
                 />
               </label>
               <label className="field">
-                Пароль
+                Password
                 <input
                   required
                   type="password"
@@ -268,29 +267,31 @@ export function Account() {
                   minLength={10}
                   maxLength={160}
                   onChange={(e) => secret(e.target.value)}
-                  placeholder="Не меньше 10 символов"
+                  placeholder="At least 10 characters"
                 />
               </label>
               {registering && (
                 <small>
-                  Сохрани логин и пароль в менеджере паролей. Восстановление по почте пока недоступно.
+                  Save your username and password in a password manager. Email recovery isn’t available
+                  yet.
                 </small>
               )}
               {!signed && hasData && (
                 <Switch
-                  title="Перенести гостевой гардероб"
+                  title="Transfer guest wardrobe"
                   subtitle={
                     itemCount(v.items.length) +
                     ' · ' +
                     volume +
-                    '. При переносе добавим вещи к уже сохранённым. В совпадающих записях сохраним версию аккаунта. Если оставить выключенным, гостевой шкаф останется на устройстве.'
+                    '. We’ll add your guest items to your account. For duplicates, we’ll keep the account version. Leave this off to keep your guest wardrobe on this device.'
                   }
                   on={move}
                   change={carry}
                 />
               )}
               <button className="primary mt full" disabled={busy || !login.trim() || !password}>
-                {busy ? 'Подожди…' : registering ? 'Создать аккаунт' : 'Войти'} <ArrowRight size={19} />
+                {busy ? 'Please wait…' : registering ? 'Create account' : 'Sign in'}{' '}
+                <ArrowRight size={19} />
               </button>
             </form>
           </>
@@ -298,27 +299,27 @@ export function Account() {
         {signed && (
           <div className="row-list mt">
             <Row
-              title="Выйти из аккаунта"
+              title="Sign out of account"
               icon={LogOut}
               action={() =>
                 open({
                   kind: 'confirm',
-                  title: 'Выйти из аккаунта?',
+                  title: 'Sign out of your account?',
                   text:
                     (cache?.dirty
-                      ? 'Есть несохранённые изменения. Скачай копию перед выходом или дождись синхронизации. Местная копия будет удалена.'
-                      : 'Местная копия аккаунта удалится. Данные останутся на сервере.') +
+                      ? 'You have unsaved changes. Download a backup or wait for sync to finish before signing out. This will delete your local copy.'
+                      : 'This will delete the local copy of your account. Your data will stay on the server.') +
                     (offline
-                      ? ' Сессию на сервере закроем при следующем открытии приложения с доступом к сети.'
+                      ? ' We’ll end your server session the next time you open the app online.'
                       : ''),
-                  button: 'Выйти',
+                  button: 'Sign out',
                   action: () => logout(),
                 })
               }
             />
             {sync !== 'expired' && (
               <Row
-                title="Сменить пароль"
+                title="Change password"
                 icon={KeyRound}
                 action={() => {
                   togglePassword(!changing)
@@ -338,12 +339,12 @@ export function Account() {
                 }}
               >
                 <p className="intro">
-                  На других устройствах понадобится войти заново. Сохрани новый пароль в менеджере
-                  паролей.
+                  You’ll need to sign in again on other devices. Save your new password in a password
+                  manager.
                 </p>
                 <input hidden readOnly autoComplete="username" value={login} />
                 <label className="field">
-                  Текущий пароль
+                  Current password
                   <input
                     required
                     minLength={10}
@@ -355,7 +356,7 @@ export function Account() {
                   />
                 </label>
                 <label className="field">
-                  Новый пароль
+                  New password
                   <input
                     required
                     minLength={10}
@@ -367,12 +368,12 @@ export function Account() {
                   />
                 </label>
                 <button className="primary" disabled={busy || password.length < 10 || next.length < 10}>
-                  Сохранить пароль <Check size={18} />
+                  Save password <Check size={18} />
                 </button>
               </form>
             )}
             <Row
-              title="Удалить аккаунт"
+              title="Delete account"
               icon={Trash2}
               action={() => {
                 show(!deleting)
@@ -385,12 +386,12 @@ export function Account() {
             {deleting && (
               <div className="mt">
                 <p className="intro">
-                  Профиль, все вещи и фотографии, образы и дневник будут удалены с этого сервера. Сессии
-                  на других устройствах завершатся. Выйди и на других устройствах, чтобы убрать их
-                  локальные копии.
+                  This will delete your profile, items, photos, outfits and diary from this server and
+                  end sessions on other devices. Sign out on those devices too to remove their local
+                  copies.
                 </p>
                 <label className="field">
-                  Пароль для подтверждения
+                  Enter password to confirm
                   <input
                     type="password"
                     value={password}
@@ -404,15 +405,15 @@ export function Account() {
                   onClick={() =>
                     open({
                       kind: 'confirm',
-                      title: 'Удалить аккаунт навсегда?',
-                      text: 'Это действие нельзя отменить.',
-                      button: 'Удалить',
+                      title: 'Permanently delete account?',
+                      text: 'You can’t undo this.',
+                      button: 'Delete',
                       danger: true,
                       action: () => logout(true),
                     })
                   }
                 >
-                  Удалить навсегда <Check size={18} />
+                  Delete permanently <Check size={18} />
                 </button>
               </div>
             )}

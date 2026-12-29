@@ -138,7 +138,7 @@ export default function PrintLook({
         if (live) show(url)
       })
       .catch(() => {
-        if (live) warn('Не удалось открыть изображения. Проверь, доступны ли все фотографии.')
+        if (live) warn('Couldn’t open the images. Check that all photos are available.')
       })
     return () => {
       live = false
@@ -168,12 +168,12 @@ export default function PrintLook({
         data: url.split(',')[1],
       })
       try {
-        await Share.share({ files: [result.uri], dialogTitle: 'Сохранить или поделиться' })
+        await Share.share({ files: [result.uri], dialogTitle: 'Save or share' })
       } finally {
         await Filesystem.deleteFile({ path: name, directory: Directory.Cache }).catch(() => {})
       }
     } catch {
-      warn('Файл не отправлен. Можно повторить попытку.')
+      warn('File wasn’t sent. You can try again.')
     } finally {
       wait(false)
     }
@@ -182,13 +182,13 @@ export default function PrintLook({
     <>
       <div className="drawer-body">
         {url ? (
-          <img className="look-poster" alt={'Карточка «' + title + '»'} src={url} />
+          <img className="look-poster" alt={'Outfit card for “' + title + '”'} src={url} />
         ) : (
-          !error && <p role="status">Собираем изображение…</p>
+          !error && <p role="status">Creating image…</p>
         )}
         <p className="muted mt">
-          PNG · 1080 × 1350. В файле только название образа и изображения вещей. Проверь, что на снимках
-          нет личных деталей.
+          PNG · 1080 × 1350. The file includes only the outfit name and item images. Check that the
+          photos don’t show personal details.
         </p>
         <ErrorText message={error} />
       </div>
@@ -196,11 +196,11 @@ export default function PrintLook({
         <button className="primary" disabled={!url || busy} onClick={() => void save()}>
           {native ? (
             <>
-              Сохранить или поделиться <Share2 size={20} />
+              Save or share <Share2 size={20} />
             </>
           ) : (
             <>
-              Скачать PNG <Download size={20} />
+              Download PNG <Download size={20} />
             </>
           )}
         </button>

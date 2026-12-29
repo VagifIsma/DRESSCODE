@@ -10,7 +10,7 @@ export async function rank(vector: Float32Array) {
       throw e
     })
   const norm = Math.sqrt(vector.reduce((a, b) => a + b * b, 0))
-  if (!norm) throw Error('Не удалось выделить признаки вещи')
+  if (!norm) throw Error('Couldn’t extract features from the item')
   return Object.entries(await labels)
     .map(([key, weights]) => ({
       key,

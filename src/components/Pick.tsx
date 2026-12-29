@@ -36,8 +36,8 @@ export function Pick({ initial = [], saveAs }: { initial?: string[]; saveAs?: st
       (filter === 'all' || i.slot === filter) &&
       [i.name, colors[i.color][0], slots[i.slot]]
         .join(' ')
-        .toLocaleLowerCase()
-        .includes(q.trim().toLocaleLowerCase()),
+        .toLowerCase()
+        .includes(q.trim().toLowerCase()),
   )
   const toggle = (id: string) =>
     setChosen((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
@@ -47,13 +47,13 @@ export function Pick({ initial = [], saveAs }: { initial?: string[]; saveAs?: st
   const needsBase = !(has('one') || (has('top') && has('bottom')))
   const need = needsBase
     ? has('top')
-      ? 'Добавь низ'
+      ? 'Add bottoms'
       : has('bottom')
-        ? 'Добавь верх'
-        : 'Выбери верх и низ или платье'
+        ? 'Add a top'
+        : 'Choose a top and bottoms or a dress'
     : has('shoes')
       ? ''
-      : 'Добавь обувь'
+      : 'Add shoes'
   async function add() {
     const newItems = selected.map(fromTemplate)
     if (!newItems.length) {
@@ -84,45 +84,46 @@ export function Pick({ initial = [], saveAs }: { initial?: string[]; saveAs?: st
       return
     if (need) {
       go('closet')
-      notify('В шкафу ещё ' + itemCount(newItems.length))
+      notify('Added to wardrobe · ' + itemCount(newItems.length))
       return
     }
     go('today')
-    if (liked) notify('Вещи в шкафу, образ в избранном', () => go('looks', 'saved'), 'Открыть')
+    if (liked)
+      notify('Items added to wardrobe and outfit saved to favorites', () => go('looks', 'saved'), 'Open')
   }
   return (
-    <SheetFrame wide title={v.items.length ? 'Добавить вещи' : 'Что есть в шкафу?'}>
+    <SheetFrame wide title={v.items.length ? 'Add items' : 'What’s in your wardrobe?'}>
       <div className="drawer-body pick-body">
         <p className="intro">
           {liked
-            ? 'Если эти вещи есть в твоём шкафу, добавим их и сохраним комплект в избранном.'
-            : 'Выбери похожие на свои вещи. Название, цвет и посадку можно изменить в гардеробе.'}
+            ? 'Choose the items you own. We’ll add them to your wardrobe and save the outfit to favorites.'
+            : 'Choose items like yours. You can change their names, colors and fit in your wardrobe.'}
         </p>
         <div className="pick-tools">
           <button className="outline" onClick={() => open({ kind: 'photo', returnToPicker: true })}>
             <Camera />
-            По фото
+            From photo
           </button>
           <button className="outline" onClick={() => open({ kind: 'manual', returnToPicker: true })}>
             <Plus />
-            Вручную
+            Manual
           </button>
           <label className="search">
             <Search size={18} />
             <input
-              placeholder="Найти вещь"
-              aria-label="Найти вещь"
+              placeholder="Find an item"
+              aria-label="Find an item"
               value={q}
               onChange={(e) => setQuery(e.target.value)}
             />
             {q && (
-              <button type="button" aria-label="Очистить поиск" onClick={() => setQuery('')}>
+              <button type="button" aria-label="Clear search" onClick={() => setQuery('')}>
                 <X size={18} />
               </button>
             )}
           </label>
         </div>
-        <Chips options={{ all: 'Все', ...slots }} value={filter} change={setFilter} label="Категория" />
+        <Chips options={{ all: 'All', ...slots }} value={filter} change={setFilter} label="Category" />
         <div className="mini-grid pick-grid">
           {list.map((i) => (
             <Mini
@@ -130,13 +131,13 @@ export function Pick({ initial = [], saveAs }: { initial?: string[]; saveAs?: st
               selected={chosen.includes(i.id)}
               key={i.id}
               action={() => toggle(i.id)}
-              caption={v.items.some((x) => x.asset === i.asset) ? 'Уже есть в шкафу' : undefined}
+              caption={v.items.some((x) => x.asset === i.asset) ? 'Already in wardrobe' : undefined}
             />
           ))}
         </div>
         {!list.length && (
           <div className="empty-list">
-            Ничего не нашли.{' '}
+            No results.{' '}
             <button
               className="text-link"
               onClick={() => {
@@ -144,7 +145,7 @@ export function Pick({ initial = [], saveAs }: { initial?: string[]; saveAs?: st
                 setFilter('all')
               }}
             >
-              Сбросить фильтры
+              Clear filters
             </button>
           </div>
         )}
@@ -155,17 +156,17 @@ export function Pick({ initial = [], saveAs }: { initial?: string[]; saveAs?: st
             {chosen.length
               ? itemCount(chosen.length)
               : v.items.length > before
-                ? 'Добавлено · ' + (v.items.length - before)
-                : 'Выбери вещи'}
+                ? 'Added · ' + (v.items.length - before)
+                : 'Choose items'}
           </b>
-          <small>{need || 'Можно собрать образ'}</small>
+          <small>{need || 'Ready to build an outfit'}</small>
         </div>
         <button
           className="primary"
           onClick={add}
           disabled={session.saving || (!chosen.length && before === v.items.length)}
         >
-          {liked ? 'Сохранить образ' : need ? 'В гардероб' : 'Собрать образ'}
+          {liked ? 'Save outfit' : need ? 'Add to wardrobe' : 'Build an outfit'}
           <ArrowRight size={21} />
         </button>
       </div>
@@ -191,7 +192,7 @@ export function Swap({ sheet }: { sheet: Extract<Sheet, { kind: 'swap' }> }) {
     if (example) onSelect?.(result)
     else if (!validateSelection(v, ids)) {
       close()
-      notify('Условия изменились. Проверь образ.')
+      notify('Your plans have changed. Check your outfit.')
       return
     } else patch((s) => track({ ...s, day: { ...s.day, selected: ids, rejected: [] } }, 'swap_done'))
     close()
@@ -205,13 +206,13 @@ export function Swap({ sheet }: { sheet: Extract<Sheet, { kind: 'swap' }> }) {
                 ? { ...s, day: { ...s.day, selected: old, rejected: v.day.rejected } }
                 : s,
             ),
-      'Отменить',
+      'Undo',
     )
   }
   function replace(next: Garment) {
     select(
       pieces.map((i) => (i.id === id ? next : i)),
-      'Теперь в образе — ' + next.name.toLocaleLowerCase(),
+      'Added to outfit · ' + next.name,
     )
   }
   function togglePin() {
@@ -225,7 +226,7 @@ export function Swap({ sheet }: { sheet: Extract<Sheet, { kind: 'swap' }> }) {
       },
     }))
     close()
-    notify(pin ? 'Вещь откреплена' : 'Оставим эту вещь в образе')
+    notify(pin ? 'Item unpinned' : 'We’ll keep this item in the outfit')
   }
   function remove(why: 'wash' | 'today') {
     if (!item) return
@@ -233,13 +234,15 @@ export function Swap({ sheet }: { sheet: Extract<Sheet, { kind: 'swap' }> }) {
     const { apply, undo } = changeAvailability(item, next, v.day, pieces)
     patch(apply)
     close()
-    notify(why === 'wash' ? 'Вещь в стирке' : 'Отложили до завтра', () => patch(undo), 'Отменить')
+    notify(why === 'wash' ? 'Item in laundry' : 'Set aside until tomorrow', () => patch(undo), 'Undo')
   }
   return (
-    <SheetFrame title={item ? 'Заменить вещь' : 'Что заменить?'}>
+    <SheetFrame title={item ? 'Swap item' : 'What would you like to swap?'}>
       <div className="drawer-body">
         {example && (
-          <p className="intro">Это пример. Попробуй заменить вещь, остальные останутся на месте.</p>
+          <p className="intro">
+            This is a sample outfit. Swap one item and the rest will stay in place.
+          </p>
         )}
         {!item &&
           pieces.map((i) => (
@@ -257,7 +260,7 @@ export function Swap({ sheet }: { sheet: Extract<Sheet, { kind: 'swap' }> }) {
         {item && (
           <>
             <div className="product-row selected-product">
-              <IconButton label="К выбору вещи" onClick={() => focus(undefined)}>
+              <IconButton label="Back to items" onClick={() => focus(undefined)}>
                 <ArrowLeft size={20} />
               </IconButton>
               <span className="thumb">
@@ -268,14 +271,14 @@ export function Swap({ sheet }: { sheet: Extract<Sheet, { kind: 'swap' }> }) {
                 <small>{slots[item.slot]}</small>
               </span>
               {!example && (
-                <IconButton label={pin ? 'Открепить' : 'Закрепить'} onClick={togglePin}>
+                <IconButton label={pin ? 'Unpin' : 'Pin'} onClick={togglePin}>
                   {pin ? <PinOff /> : <Pin />}
                 </IconButton>
               )}
             </div>
             {options.length > 0 ? (
               <>
-                <h3>Подходящие замены</h3>
+                <h3>Matching alternatives</h3>
                 <div className="mini-grid">
                   {options.map((i) => (
                     <Mini key={i.id} item={i} action={() => replace(i)} />
@@ -285,8 +288,8 @@ export function Swap({ sheet }: { sheet: Extract<Sheet, { kind: 'swap' }> }) {
             ) : (
               <div className="empty-list">
                 {pin
-                  ? 'Вещь закреплена. Открепи её для замены.'
-                  : 'Другой подходящей вещи в этой категории нет.'}
+                  ? 'This item is pinned. Unpin it to swap it.'
+                  : 'No other items in this category match.'}
                 {!pin && (
                   <>
                     <p>
@@ -299,7 +302,7 @@ export function Swap({ sheet }: { sheet: Extract<Sheet, { kind: 'swap' }> }) {
                         .join(' ')}
                     </p>
                     <button className="text-link" onClick={() => open({ kind: 'pick' })}>
-                      Добавить вещи
+                      Add items
                     </button>
                   </>
                 )}
@@ -307,21 +310,21 @@ export function Swap({ sheet }: { sheet: Extract<Sheet, { kind: 'swap' }> }) {
             )}
             {alternative && (
               <Row
-                title={alternative.remove ? 'Убрать из образа' : 'Пересобрать без этой вещи'}
+                title={alternative.remove ? 'Remove from outfit' : 'Rebuild without this item'}
                 subtitle={alternative.pieces.map((i) => i.name).join(' · ')}
-                action={() => select(alternative.pieces, 'Образ обновлён')}
+                action={() => select(alternative.pieces, 'Outfit updated')}
               />
             )}
             {!example && (
               <div className="row-list mt">
                 <Row
                   icon={pin ? PinOff : Pin}
-                  title={pin ? 'Открепить' : 'Закрепить в образе'}
+                  title={pin ? 'Unpin' : 'Pin to outfit'}
                   action={togglePin}
                 />
                 <Row
                   icon={MapPin}
-                  title="Найти похожее в Баку"
+                  title="Find similar items in Baku"
                   action={() =>
                     nearby(
                       item.asset ||
@@ -333,8 +336,8 @@ export function Swap({ sheet }: { sheet: Extract<Sheet, { kind: 'swap' }> }) {
                     )
                   }
                 />
-                <Row icon={Clock} title="Не сегодня" action={() => remove('today')} />
-                <Row icon={WashingMachine} title="В стирке" action={() => remove('wash')} />
+                <Row icon={Clock} title="Skip today" action={() => remove('today')} />
+                <Row icon={WashingMachine} title="In laundry" action={() => remove('wash')} />
               </div>
             )}
           </>
@@ -342,7 +345,7 @@ export function Swap({ sheet }: { sheet: Extract<Sheet, { kind: 'swap' }> }) {
       </div>
       <div className="drawer-footer">
         <button className="outline" onClick={() => (example ? close() : go('today'))}>
-          Оставить как есть <Check size={19} />
+          Keep as is <Check size={19} />
         </button>
       </div>
     </SheetFrame>

@@ -97,5 +97,7 @@ export function checkContrast(rgba: Uint8ClampedArray) {
     min = Math.min(min, l)
     max = Math.max(max, l)
   }
-  return max - min < 22 ? 'Снимок почти однотонный. Проверь освещение и границы вещи.' : ''
+  return max - min < 22
+    ? 'This photo is almost a single color. Check the lighting and the outline of the item.'
+    : ''
 }

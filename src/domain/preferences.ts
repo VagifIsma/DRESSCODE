@@ -4,21 +4,12 @@ const words = (s: string) =>
   s
     .normalize('NFKC')
     .toLowerCase()
-    .replaceAll('ё', 'е')
     .match(/[\p{L}]+/gu) ?? []
 const common = [
-  /^(шерст[а-я]*|wool|woolen|woollen|merino|меринос[а-я]*)$/,
-  /^(хлоп[ок][а-я]*|хб|cotton)$/,
-  /^(лен|льна|льнян[а-я]*|linen|flax)$/,
-  /^(полиэст[а-я]*|polyester)$/,
-  /^(акрил[а-я]*|acrylic)$/,
-  /^(нейлон[а-я]*|nylon)$/,
-  /^(кож[а-я]*|leather)$/,
-  /^(замш[а-я]*|suede)$/,
-  /^(шелк[а-я]*|silk)$/,
-  /^(кашемир[а-я]*|cashmere)$/,
-  /^(вискоз[а-я]*|viscose)$/,
-  /^(эластан[а-я]*|elastane|spandex)$/,
+  /^(wool|woolen|woollen|merino)$/,
+  /^(linen|flax)$/,
+  /^(viscose|rayon)$/,
+  /^(elastane|spandex|lycra)$/,
 ]
 function fabric(text: string) {
   return (
@@ -41,9 +32,9 @@ export function parseMaterials(text: string) {
         .filter(Boolean),
     ),
   ]
-  if (entries.length > 12) return { error: 'Укажи не больше 12 материалов.' }
+  if (entries.length > 12) return { error: 'List up to 12 materials.' }
   if (entries.some((s) => s.length < 2 || s.length > 32 || !words(s).length))
-    return { error: 'Для каждого материала укажи название от 2 до 32 символов.' }
+    return { error: 'Use 2 to 32 characters per material.' }
   return { entries }
 }
 export function excludedByStyle(item: Garment, p: Profile) {
@@ -53,13 +44,13 @@ export function excludedByStyle(item: Garment, p: Profile) {
     item.fit !== 'any' &&
     p.avoidFits?.includes(item.fit)
   )
-    return 'в профиле исключена посадка «' + fits[item.fit].toLowerCase() + '»'
+    return 'your profile excludes this fit (' + fits[item.fit].toLowerCase() + ')'
   if (!p.avoidMaterials?.length) return ''
   if (!item.material?.trim())
-    return p.requireMaterial ? 'не указан состав, а в профиле нужны вещи с составом' : ''
+    return p.requireMaterial ? 'your profile requires material details, which are missing' : ''
   const material = fabric(item.material)
   const blocked = p.avoidMaterials.find((s) => words(s).length && material.includes(fabric(s)))
-  return blocked ? 'в профиле исключён материал «' + blocked + '»' : ''
+  return blocked ? 'your profile excludes this material (' + blocked + ')' : ''
 }
 
 export function comfortHistory(rows: Wear[], items: Garment[]) {

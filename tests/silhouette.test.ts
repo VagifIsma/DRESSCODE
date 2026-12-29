@@ -27,13 +27,13 @@ test('two silhouettes with a known aspect preserve the physical units', () => {
   assert.throws(() => estimate(front, side, 0, defaultLevels))
 })
 test('clipped heads and large tilt fail, detached arms do not inflate the torso', () => {
-  assert.throws(() => extractShape(sample(72, true), 0.6), /границ/)
+  assert.throws(() => extractShape(sample(72, true), 0.6), /edge/)
   const tilted = sample(88)
   for (let y = 20; y < 62; y++) {
     tilted.fill(0, y * 320, y * 320 + 320)
     tilted.fill(255, y * 320 + 15, y * 320 + 57)
   }
-  assert.throws(() => extractShape(tilted, 0.6), /наклон/)
+  assert.throws(() => extractShape(tilted, 0.6), /tilted/)
   const extended = sample(88)
   for (let y = 80; y < 165; y++) extended.fill(255, y * 320 + 64, y * 320 + 84)
   assert.equal(section(extractShape(extended, 0.6), 39).ratio, (88 * 0.6) / 280)

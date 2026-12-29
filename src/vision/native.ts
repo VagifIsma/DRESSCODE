@@ -12,9 +12,9 @@ async function openFiles(files: MediaResult[]) {
         !url ||
         (!url.startsWith('blob:') && !url.startsWith(location.protocol + '//' + location.host + '/'))
       )
-        throw Error('Не удалось открыть фото.')
+        throw Error('Couldn’t open the photo.')
       const response = await fetch(url)
-      if (!response.ok) throw Error('Снимок недоступен.')
+      if (!response.ok) throw Error('This photo is unavailable.')
       const blob = await response.blob()
       // Only remove the Camera plugin's own disposable copy, never a gallery URI.
       const temporary = file.uri?.match(

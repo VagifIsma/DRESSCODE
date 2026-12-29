@@ -58,22 +58,22 @@ export async function createServer({
       source !== origin &&
       ((!origin && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(source)) || !!origin)
     )
-      throw new RequestError(403, 'Недоступный источник запроса.')
+      throw new RequestError(403, 'Request origin is not allowed.')
     if (req.headers['x-dresscode'] !== '1' || req.headers['sec-fetch-site'] === 'cross-site')
-      throw new RequestError(403, 'Запрос недоступен.')
+      throw new RequestError(403, 'Request denied.')
   })
   app.setErrorHandler((error, _req, reply) => {
     if (error instanceof z.ZodError)
-      return reply.code(400).send({ message: 'Проверь введённые данные.' })
+      return reply.code(400).send({ message: 'Check the information you entered.' })
     if (error instanceof RequestError) return reply.code(error.status).send({ message: error.message })
     const status =
       error && typeof error === 'object' && 'statusCode' in error ? Number(error.statusCode) : 500
     const msg =
       status === 429
-        ? 'Слишком много запросов. Подожди минуту.'
+        ? 'Too many requests. Wait a minute and try again.'
         : status === 413
-          ? 'Превышен лимит синхронизации. Сохрани локальную копию.'
-          : 'Не удалось выполнить запрос.'
+          ? 'You’ve reached the sync limit. Save a local backup.'
+          : 'Couldn’t complete the request.'
     reply.code(status >= 400 && status < 600 ? status : 500).send({ message: msg })
   })
   app.get('/api/health', () => ({
@@ -93,7 +93,8 @@ export async function createServer({
     '/api/weather',
     { config: { rateLimit: { max: 45, timeWindow: '1 minute' } } },
     async (req) => {
-      if (!key && !noncommercial) throw new RequestError(503, 'Прогноз не настроен.')
+      if (!key && !noncommercial)
+        throw new RequestError(503, 'Weather forecasts haven’t been configured.')
       const { latitude, longitude } = z
         .object({
           latitude: z.coerce.number().min(-90).max(90),
@@ -113,7 +114,7 @@ export async function createServer({
         })
         .catch(() => {
           cache.delete(id)
-          throw new RequestError(503, 'Не удалось получить погоду.')
+          throw new RequestError(503, 'Couldn’t get the forecast.')
         })
       if (cache.size >= 500) cache.delete(cache.keys().next().value!)
       cache.set(id, { at: Date.now(), response })

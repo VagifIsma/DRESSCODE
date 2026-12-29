@@ -7,10 +7,10 @@ const target = process.env.DATABASE_URL || '.local/data/dresscode.sqlite'
 const restore = action === 'restore'
 try {
   if (!file || !((action === 'save' && !destination) || (restore && destination)))
-    throw Error('npm run snapshot -- save копия.sqlite | restore копия.sqlite новая-база.sqlite')
+    throw Error('npm run snapshot -- save backup.sqlite | restore backup.sqlite new-database.sqlite')
   const journal = erasurePath(target)
   if (!journal || /^postgres(ql)?:\/\//.test(target))
-    throw Error('Для этой команды нужна файловая SQLite.')
+    throw Error('This command requires a file-based SQLite database.')
   const result = await snapshot({
     source: restore ? file : target,
     destination: restore ? destination : file,
@@ -19,22 +19,22 @@ try {
   })
   console.log(
     restore
-      ? 'Восстановлена отдельная база. Подключи к ней действующий ERASURE_LOG.'
-      : 'Копия готова. Журнал удалений храни отдельно.',
+      ? 'Restored to a separate database. Connect it to the active ERASURE_LOG.'
+      : 'Snapshot saved. Store the erasure log separately.',
   )
   console.table({
-    'Дата снимка': new Date(result.created).toISOString(),
-    Аккаунтов: result.accounts,
-    'Удалений применено': result.removed,
-    Сессий: result.sessions,
+    'Snapshot date': new Date(result.created).toISOString(),
+    Accounts: result.accounts,
+    'Deletions applied': result.removed,
+    Sessions: result.sessions,
   })
 } catch (e) {
   console.error(
     e instanceof Error
       ? (e as NodeJS.ErrnoException).code === 'EEXIST'
-        ? 'Выбери новое имя файла. Перезапись отключена.'
+        ? 'Choose a new filename. Overwriting is disabled.'
         : e.message
-      : 'Не удалось завершить операцию.',
+      : 'Couldn’t complete the operation.',
   )
   process.exitCode = 1
 }

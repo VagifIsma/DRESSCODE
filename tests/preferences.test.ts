@@ -17,7 +17,7 @@ const felt = (patch: Partial<Wear> = {}): Wear => ({
   id: 'last',
   date: '2026-12-24',
   at: 1,
-  title: 'Пешком до кафе',
+  title: 'Walk to the cafe',
   temp: 14,
   occasion: 'everyday',
   items: ['oxford', 'jeans', 'sneakers'],
@@ -33,7 +33,7 @@ test('feedback about feet affects the next similar day, not other occasions or a
   v.diary = [felt()]
   const next = recommend(v)
   assert.ok(next.looks[0].pieces.some((i) => i.id === 'boots'))
-  assert.match(next.looks[0].reason, /мёрзли ноги/)
+  assert.match(next.looks[0].reason, /feet felt cold/)
   assert.equal(comfortHistory(v.diary, v.items).whole, 0)
   assert.equal(comfortHistory(v.diary, v.items).upper, 0)
   for (const row of [
@@ -48,7 +48,7 @@ test('feedback about feet affects the next similar day, not other occasions or a
   v.diary = [felt({ actual: ['oxford', 'jeans', 'boots'], status: 'changed', feedback: 'hot' })]
   const light = recommend(v).looks[0]
   assert.ok(light.pieces.some((i) => i.id === 'sneakers'))
-  assert.match(light.reason, /ногам было жарко/)
+  assert.match(light.reason, /feet felt hot/)
   assert.equal(recordWear(v, 'last', 'planned').diary[0].feedbackArea, undefined)
   assert.ok(vaultSchema.safeParse(v).success)
 })
@@ -59,7 +59,7 @@ test('upper layer feedback does not infer anything about shoes and respects user
   assert.equal(comfortHistory(v.diary, v.items).shoes, 0)
   v.day.pinned = ['sneakers']
   const next = recommend(v).looks[0]
-  assert.match(next.reason, /верх подобран теплее/)
+  assert.match(next.reason, /warmer top/)
   assert.ok(next.pieces.some((i) => i.id === 'sneakers'))
   assert.ok(next.pieces.some((i) => ['cream', 'cardigan'].includes(i.id)))
 })
@@ -67,17 +67,17 @@ test('upper layer feedback does not infer anything about shoes and respects user
 test('cut and fabric exclusions are reversible, known materials distinguish linen and polyethylene', () => {
   const v = wardrobe('cream', 'trousers', 'sneakers', 'jeans')
   v.items[0].material = '80% Merino wool, 20% Cotton'
-  const { entries } = parseMaterials(' Шерсть, лён; ШЕРСТЬ ')
-  assert.deepEqual(entries, ['шерсть', 'лён'])
-  assert.ok(parseMaterials('ш').error)
+  const { entries } = parseMaterials(' Wool, linen; WOOL ')
+  assert.deepEqual(entries, ['wool', 'linen'])
+  assert.ok(parseMaterials('w').error)
   v.profile.avoidMaterials = entries
-  assert.match(blockedBy(v.items[0], v.day, v.profile), /шерсть/)
-  assert.match(recommend(v).gap!, /материал/)
-  assert.ok(!blockedBy({ ...v.items[0], material: 'Полиэтилен' }, v.day, v.profile))
-  assert.match(blockedBy({ ...v.items[0], material: '70% льна' }, v.day, v.profile), /лён/)
+  assert.match(blockedBy(v.items[0], v.day, v.profile), /wool/)
+  assert.match(recommend(v).gap!, /material/)
+  assert.ok(!blockedBy({ ...v.items[0], material: 'Polyethylene' }, v.day, v.profile))
+  assert.match(blockedBy({ ...v.items[0], material: '70% flax' }, v.day, v.profile), /linen/)
   v.profile.requireMaterial = true
-  assert.match(blockedBy(v.items[1], v.day, v.profile), /состав/)
-  assert.equal(fromTemplate(byAsset.coat).material, 'Шерсть')
+  assert.match(blockedBy(v.items[1], v.day, v.profile), /material/)
+  assert.equal(fromTemplate(byAsset.coat).material, 'Wool')
   assert.equal(photoSuggestion(byAsset.coat).material, undefined)
   v.profile.avoidMaterials = undefined
   v.profile.avoidFits = ['loose']
@@ -130,7 +130,7 @@ test('cool return prioritizes a removable layer, manual removal and laundry take
   v.items[0].status = 'wash'
   const unlayered = recommend(v).looks[0]
   assert.ok(!unlayered.pieces.some((i) => i.id === 'bomber'))
-  assert.match(unlayered.reason, /тёплый слой/)
+  assert.match(unlayered.reason, /warm layer/)
   v.items[0].status = 'ready'
   v.day.weather = { ...v.day.weather, temp: 26, later: 23 }
   assert.ok(!recommend(v).looks[0].pieces.some((i) => i.id === 'bomber'))

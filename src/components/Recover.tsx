@@ -16,7 +16,7 @@ export class Recover extends Component<{ children: ReactNode }, Recovery> {
       const entry = await loadCache()
       await exportVault(entry.vault)
     } catch {
-      this.setState({ problem: 'Не удалось получить копию. Не очищай данные приложения.' })
+      this.setState({ problem: 'Couldn’t retrieve your backup. Don’t clear app data.' })
     }
   }
   render() {
@@ -27,17 +27,17 @@ export class Recover extends Component<{ children: ReactNode }, Recovery> {
           <span className="wordmark">DRESSCODE</span>
         </div>
         <div className="empty">
-          <h1>Не удалось открыть экран</h1>
+          <h1>Couldn’t open this screen</h1>
           <p>
-            Обнови приложение. Если ошибка повторится, сохрани местную копию гардероба перед
-            переустановкой.
+            Refresh the app. If this keeps happening, save a local backup of your wardrobe before
+            reinstalling.
           </p>
           <div className="actions">
             <button className="primary" onClick={() => location.reload()}>
-              Обновить <RefreshCw size={18} />
+              Refresh <RefreshCw size={18} />
             </button>
             <button className="outline" onClick={() => void this.copy()}>
-              Скачать копию <Download size={18} />
+              Download backup <Download size={18} />
             </button>
           </div>
           {this.state.problem && (
@@ -68,12 +68,12 @@ export function StorageIssue({ owner }: { owner?: string }) {
       if (error instanceof ApiError && error.code === 401) signin(true)
       warn(
         error instanceof StaleTab
-          ? 'Хранилище изменилось. Открой приложение заново.'
+          ? 'Storage has changed. Reopen the app.'
           : error instanceof DOMException
-            ? 'Не удалось записать копию. Проверь свободное место и попробуй ещё раз.'
+            ? 'Couldn’t save the backup. Check available storage and try again.'
             : error instanceof Error
               ? error.message
-              : 'Попробуй ещё раз.',
+              : 'Please try again.',
       )
     } finally {
       wait(false)
@@ -95,28 +95,28 @@ export function StorageIssue({ owner }: { owner?: string }) {
         <span className="wordmark">DRESSCODE</span>
       </div>
       <div className="empty">
-        <h1>Шкаф не открылся</h1>
+        <h1>Couldn’t open your wardrobe</h1>
         <p>
-          Проверь свободное место и разреши хранение данных. Попробуй ещё раз, прежде чем заменять копию.
-          Мы ничего не перезаписали.
+          Check available storage and allow the app to store data. Try again before replacing your
+          backup. We haven’t overwritten anything.
         </p>
         <button className="primary" disabled={busy} onClick={() => location.reload()}>
-          Открыть заново <RefreshCw size={18} />
+          Try again <RefreshCw size={18} />
         </button>
         {candidate ? (
           <>
-            <h2>Проверь копию</h2>
+            <h2>Review your backup</h2>
             <p>
-              {itemCount(candidate.vault.items.length)} · Образов в избранном —{' '}
-              {candidate.vault.saved.length} · Записей в дневнике — {candidate.vault.diary.length}
+              {itemCount(candidate.vault.items.length)} · Saved outfits — {candidate.vault.saved.length}{' '}
+              · Diary entries — {candidate.vault.diary.length}
             </p>
             <p>
-              После подтверждения заменим местный шкаф и удалим его черновики. Изменения, которых нет в
-              копии, восстановить не получится.
+              Confirming will replace the local wardrobe and delete its drafts. You won’t be able to
+              recover changes missing from the backup.
             </p>
             <div className="actions">
               <button className="primary" disabled={busy} onClick={() => void attempt(restore)}>
-                Заменить местный шкаф
+                Replace local wardrobe
               </button>
               <button
                 className="outline"
@@ -126,21 +126,18 @@ export function StorageIssue({ owner }: { owner?: string }) {
                   warn('')
                 }}
               >
-                Отмена
+                Cancel
               </button>
             </div>
           </>
         ) : guest ? (
           <>
-            <p>
-              Если у тебя есть файл DRESSCODE с расширением .json, выбери его. Сначала покажем, что в нём
-              сохранено.
-            </p>
+            <p>Choose your DRESSCODE .json file. You’ll see what it contains before restoring.</p>
             <input
               ref={file}
               hidden
               type="file"
-              aria-label="Файл для восстановления"
+              aria-label="Backup file"
               accept=".json,application/json"
               onChange={(event) => {
                 const f = event.target.files?.[0]
@@ -154,20 +151,20 @@ export function StorageIssue({ owner }: { owner?: string }) {
               }}
             />
             <button className="outline" disabled={busy} onClick={() => file.current?.click()}>
-              Восстановить из файла
+              Restore from file
             </button>
             <details>
-              <summary>Если копии нет</summary>
+              <summary>If you don’t have a backup</summary>
               <p>
-                Начинать заново стоит только если другие способы не помогли. При замене пустым шкафом
-                пропадут все вещи, образы и записи на этом устройстве.
+                Only start over if other options haven’t worked. An empty wardrobe will replace all
+                items, outfits and entries on this device.
               </p>
               <button
                 className="text-link"
                 disabled={busy}
                 onClick={() => offer({ ...emptyCache(), stamp: uid() })}
               >
-                Выбрать пустой шкаф
+                Start with an empty wardrobe
               </button>
             </details>
           </>
@@ -186,22 +183,22 @@ export function StorageIssue({ owner }: { owner?: string }) {
                   )
                   if (result.key !== owner) {
                     await api('logout', 'POST', undefined, result.key)
-                    throw Error('Войди в тот же аккаунт, чтобы получить копию.')
+                    throw Error('Sign in to the same account to retrieve your backup.')
                   }
                   return result
                 })
               }}
             >
               <label className="field">
-                Логин
+                Username
                 <input name="login" type="text" autoComplete="username" required />
               </label>
               <label className="field">
-                Пароль
+                Password
                 <input name="password" type="password" autoComplete="current-password" required />
               </label>
               <button className="outline mt" disabled={busy}>
-                Войти и проверить копию
+                Sign in and check backup
               </button>
             </form>
           ) : (
@@ -210,13 +207,13 @@ export function StorageIssue({ owner }: { owner?: string }) {
               disabled={busy}
               onClick={() => void attempt(() => fetchRemote({ key: owner }))}
             >
-              Проверить копию аккаунта
+              Check account backup
             </button>
           )
         ) : (
-          <p>Доступ к базе пока закрыт. Не очищай данные и не удаляй приложение.</p>
+          <p>The database is temporarily unavailable. Don’t clear your data or uninstall the app.</p>
         )}
-        {busy && <p role="status">Проверяем…</p>}
+        {busy && <p role="status">Checking…</p>}
         {message && (
           <p role="alert" className="error">
             {message}

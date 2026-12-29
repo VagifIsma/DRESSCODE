@@ -1,49 +1,49 @@
 import { z } from 'zod'
 
 export const slots = {
-  top: 'Верх',
-  bottom: 'Низ',
-  one: 'Платья',
-  shoes: 'Обувь',
-  layer: 'Второй слой',
-  outer: 'Верхняя одежда',
-  extra: 'Аксессуары',
+  top: 'Tops',
+  bottom: 'Bottoms',
+  one: 'Dresses',
+  shoes: 'Shoes',
+  layer: 'Layers',
+  outer: 'Outerwear',
+  extra: 'Accessories',
 } as const
 export const colors = {
-  ivory: ['Молочный', '#ebe2cf'],
-  white: ['Белый', '#fefefe'],
-  grey: ['Серый', '#888785'],
-  charcoal: ['Графитовый', '#454549'],
-  black: ['Чёрный', '#1a1919'],
-  burgundy: ['Бордовый', '#781d2c'],
-  red: ['Красный', '#c92634'],
-  blue: ['Синий', '#3b60a0'],
-  navy: ['Тёмно-синий', '#1e2a48'],
-  sky: ['Голубой', '#9eb7de'],
-  green: ['Зелёный', '#304734'],
-  olive: ['Хаки', '#63633e'],
-  tan: ['Бежевый', '#c4a57f'],
-  brown: ['Коричневый', '#76523a'],
-  yellow: ['Жёлтый', '#e4b42b'],
-  orange: ['Оранжевый', '#eb7732'],
-  pink: ['Розовый', '#e7adbf'],
-  purple: ['Фиолетовый', '#8666a0'],
+  ivory: ['Ivory', '#ebe2cf'],
+  white: ['White', '#fefefe'],
+  grey: ['Gray', '#888785'],
+  charcoal: ['Charcoal', '#454549'],
+  black: ['Black', '#1a1919'],
+  burgundy: ['Burgundy', '#781d2c'],
+  red: ['Red', '#c92634'],
+  blue: ['Blue', '#3b60a0'],
+  navy: ['Navy', '#1e2a48'],
+  sky: ['Light blue', '#9eb7de'],
+  green: ['Green', '#304734'],
+  olive: ['Olive', '#63633e'],
+  tan: ['Beige', '#c4a57f'],
+  brown: ['Brown', '#76523a'],
+  yellow: ['Yellow', '#e4b42b'],
+  orange: ['Orange', '#eb7732'],
+  pink: ['Pink', '#e7adbf'],
+  purple: ['Purple', '#8666a0'],
 } as const
 export const occasions = {
-  everyday: 'На каждый день',
-  office: 'В офис',
-  walk: 'На прогулку',
-  date: 'На свидание',
-  dinner: 'На ужин',
-  meeting: 'На встречу',
-  event: 'На праздник',
-  sport: 'На тренировку',
+  everyday: 'Everyday',
+  office: 'Office',
+  walk: 'Walk',
+  date: 'Date night',
+  dinner: 'Dinner',
+  meeting: 'Meeting',
+  event: 'Special event',
+  sport: 'Workout',
 } as const
-export const duration = { short: 'До 15 минут', medium: 'До часа', long: 'Больше часа' }
-export const modes = { classic: 'Как обычно', warm: 'Потеплее', simple: 'Проще', bold: 'Смелее' }
-export const condition = { sun: 'Ясно', cloud: 'Облачно', rain: 'Дождь', snow: 'Снег' }
-export const fits = { any: 'Любая', regular: 'Прямая', loose: 'Свободная', slim: 'По фигуре' }
-export const statuses = { ready: 'В шкафу', wash: 'В стирке', archive: 'В архиве' }
+export const duration = { short: 'Up to 15 minutes', medium: 'Up to an hour', long: 'Over an hour' }
+export const modes = { classic: 'As usual', warm: 'Warmer', simple: 'Simpler', bold: 'Bolder' }
+export const condition = { sun: 'Clear', cloud: 'Cloudy', rain: 'Rain', snow: 'Snow' }
+export const fits = { any: 'Any', regular: 'Regular', loose: 'Relaxed', slim: 'Slim' }
+export const statuses = { ready: 'In wardrobe', wash: 'In laundry', archive: 'Archived' }
 export type Slot = keyof typeof slots
 export type Color = keyof typeof colors
 export type Occasion = keyof typeof occasions
@@ -220,10 +220,7 @@ export const vaultSchema = z
       )
       .max(2000),
   })
-  .refine(
-    (v) => new Set(v.items.map((i) => i.id)).size === v.items.length,
-    'Повторяются идентификаторы вещей',
-  )
+  .refine((v) => new Set(v.items.map((i) => i.id)).size === v.items.length, 'Duplicate item IDs')
 export type Vault = z.infer<typeof vaultSchema>
 export type Metric = Vault['metrics'][number]
 export function localDate(now = new Date(), timeZone?: string) {
@@ -246,23 +243,14 @@ export function plusDay(day: string, n: number) {
   return d.toISOString().slice(0, 10)
 }
 export const displayDate = (date: string, month: 'short' | 'long' = 'long') =>
-  new Date(date + 'T12:00:00').toLocaleDateString('ru', { month, day: 'numeric' })
+  new Date(date + 'T12:00:00').toLocaleDateString('en-US', { month, day: 'numeric' })
 export const uid = () =>
   typeof crypto.randomUUID === 'function'
     ? crypto.randomUUID()
     : Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) =>
         n.toString(16).padStart(2, '0'),
       ).join('')
-export const itemCount = (n: number) =>
-  n +
-  ' ' +
-  (n % 100 > 10 && n % 100 < 15
-    ? 'вещей'
-    : n % 10 === 1
-      ? 'вещь'
-      : n % 10 >= 2 && n % 10 <= 4
-        ? 'вещи'
-        : 'вещей')
+export const itemCount = (n: number) => n + (n === 1 ? ' item' : ' items')
 export const manualWeather: Weather = {
   temp: 18,
   later: 16,

@@ -50,38 +50,38 @@ export function Discover() {
   }
   const settings = () => open({ kind: 'fit' })
   const body = [
-    p.height && 'рост ' + p.height,
-    p.chest && 'грудь ' + p.chest,
-    p.waist && 'талия ' + p.waist,
-    p.hips && 'бёдра ' + p.hips,
+    p.height && 'height ' + p.height,
+    p.chest && 'chest ' + p.chest,
+    p.waist && 'waist ' + p.waist,
+    p.hips && 'hips ' + p.hips,
   ]
     .filter(Boolean)
     .join(', ')
   const onboarding = tab === 'today' && !v.items.length
-  const title = !outfit ? (saved ? 'Пока нет любимых' : 'Больше нет идей') : outfit.title
+  const title = !outfit ? (saved ? 'No favorites yet' : 'You’ve seen all the ideas') : outfit.title
   const controls = (
     <div className="rate">
       {saved ? (
         <>
           <button className="outline" onClick={() => vote(false)} disabled={liked.length < 2}>
-            Назад
+            Back
           </button>
           <button className="text-link" onClick={() => save(votes.filter((x) => x.key !== outfit.key))}>
-            Убрать
+            Remove
           </button>
           <button className="outline" onClick={() => vote(true)} disabled={liked.length < 2}>
-            Далее
+            Next
           </button>
         </>
       ) : (
         <>
           <button className="outline" onClick={() => vote(false)}>
             <X size={21} />
-            Не моё
+            Pass
           </button>
           <button
             className="undo-rate"
-            aria-label="Отменить оценку"
+            aria-label="Undo rating"
             disabled={!votes.length}
             onClick={() => save(votes.slice(0, -1))}
           >
@@ -89,22 +89,22 @@ export function Discover() {
           </button>
           <button className="primary" onClick={() => vote(true)}>
             <Heart size={19} />
-            Нравится
+            Like
           </button>
         </>
       )}
     </div>
   )
   return (
-    <section className="discover page" aria-label="Выбор образа">
+    <section className="discover page" aria-label="Choose an outfit">
       <div className="idea-top">
         <button className="text-link" onClick={() => open({ kind: 'context' })}>
           <CloudSun size={20} />
-          <span className="sr-only">Погода и планы на день · </span>
+          <span className="sr-only">Weather and plans · </span>
           {day.custom
             ? titleOf(day) +
               (day.weather.confirmed || !day.weather.manual ? ' · ' + day.weather.temp + '°' : '')
-            : 'Планы и погода'}
+            : 'Plans and weather'}
         </button>
         <button
           className="text-link"
@@ -114,24 +114,24 @@ export function Discover() {
             browse(0)
           }}
         >
-          <span className="sr-only">Понравившиеся идеи · </span>
+          <span className="sr-only">Liked ideas · </span>
           <Heart size={17} fill={saved ? 'currentColor' : 'none'} />
-          {saved ? 'К подбору' : 'Нравится · ' + liked.length}
+          {saved ? 'Back to ideas' : 'Likes · ' + liked.length}
         </button>
       </div>
       {onboarding && (
         <div className="start-path">
           <button onClick={settings}>
             <ScanLine size={19} />
-            {body || p.size ? 'Мои мерки' : 'Снять мерки'}
+            {body || p.size ? 'My sizes' : 'Find my size'}
           </button>
           <button onClick={() => open({ kind: 'photo' })}>
             <Camera size={19} />
-            Снять вещи
+            Add photos
           </button>
           <button onClick={() => go('ideas')}>
             <Heart size={18} />
-            Листать идеи
+            Browse ideas
           </button>
         </div>
       )}
@@ -140,7 +140,7 @@ export function Discover() {
           className="idea-art"
           tabIndex={0}
           role="group"
-          aria-label="Листай стрелками влево и вправо"
+          aria-label="Use the left and right arrow keys to browse"
           onKeyDown={(e) => {
             if (!e.repeat && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
               e.preventDefault()
@@ -181,15 +181,15 @@ export function Discover() {
             <Heart size={56} strokeWidth={1} />
           )}
           {Math.abs(dx) > 45 && !saved && (
-            <strong className="swipe-hint">{dx > 0 ? 'Нравится' : 'Не моё'}</strong>
+            <strong className="swipe-hint">{dx > 0 ? 'Like' : 'Pass'}</strong>
           )}
         </div>
         <div className="idea-copy">
           <div className="eyebrow">
             <span className="red-rule" />
             {saved
-              ? 'Любимые идеи' + (liked.length ? ' · ' + (index + 1) + ' / ' + liked.length : '')
-              : 'Идея образа · ' + String(votes.length + 1).padStart(2, '0')}
+              ? 'Favorite ideas' + (liked.length ? ' · ' + (index + 1) + ' / ' + liked.length : '')
+              : 'Outfit idea · ' + String(votes.length + 1).padStart(2, '0')}
           </div>
           <div className="idea-heading">
             <h1 aria-live="polite">{title}</h1>
@@ -200,28 +200,28 @@ export function Discover() {
               {controls}
               <p className="idea-note">
                 {saved
-                  ? 'Выбери вещь ниже, чтобы найти похожую в Баку.'
+                  ? 'Choose an item below to find something similar in Baku.'
                   : !votes.length
-                    ? 'Смахни вправо, если нравится, или влево, чтобы пропустить.'
+                    ? 'Swipe right to like or left to skip.'
                     : pool[0]?.affinity > 0
-                      ? 'В этом образе повторяются детали, которые тебе понравились.'
-                      : 'Оценки влияют и на подбор из твоего гардероба.'}
+                      ? 'This outfit features details you’ve liked before.'
+                      : 'Your ratings also shape outfits from your wardrobe.'}
               </p>
             </>
           ) : (
             <>
               <p>
                 {saved
-                  ? 'Отметь понравившиеся образы сердцем.'
-                  : 'Измени планы или предпочтения, чтобы открыть другие сочетания.'}
+                  ? 'Tap the heart on outfits you like.'
+                  : 'Change your plans or preferences to see more ideas.'}
               </p>
               {saved ? (
                 <button className="primary" onClick={() => view(false)}>
-                  Смотреть идеи
+                  See ideas
                 </button>
               ) : (
                 <button className="outline" onClick={() => open({ kind: 'context' })}>
-                  Изменить планы
+                  Edit plans
                 </button>
               )}
             </>
@@ -229,17 +229,17 @@ export function Discover() {
           <div className="idea-actions">
             {onboarding ? (
               <button className="text-link" onClick={() => open({ kind: 'context', story: true })}>
-                Что мне надеть сегодня? <ArrowUpRight size={17} />
+                What should I wear today? <ArrowUpRight size={17} />
               </button>
             ) : (
               <button className="text-link" onClick={settings}>
                 <ScanLine size={18} />
-                Мои параметры · фото и мерки
+                My profile · photos and measurements
               </button>
             )}
             <button
               className="text-link"
-              aria-label="Мой стиль"
+              aria-label="My style"
               onClick={() => open({ kind: 'preferences' })}
             >
               <SlidersHorizontal size={19} />
@@ -247,42 +247,42 @@ export function Discover() {
           </div>
           {(body || p.size || p.fit !== 'any') && (
             <p className="idea-note">
-              {p.fit !== 'any' && fits[p.fit] + ' посадка. '}
-              {body && 'Для сверки с таблицей марки — ' + body + ' см. '}
-              {p.size && 'Одежда ' + p.size + '.'}
+              {p.fit !== 'any' && fits[p.fit] + ' fit. '}
+              {body && 'Compare with the brand’s size chart — ' + body + ' cm. '}
+              {p.size && 'Clothing ' + p.size + '.'}
             </p>
           )}
         </div>
       </div>
       <div className="idea-next">
         <div>
-          <h3>{v.items.length ? 'Мой гардероб' : 'Что уже есть в шкафу?'}</h3>
+          <h3>{v.items.length ? 'My wardrobe' : 'What’s in your wardrobe?'}</h3>
           <div className="actions">
             <button className="primary" onClick={() => open({ kind: 'photo' })}>
               <Camera size={18} />
-              Добавить по фото
+              Add from photo
             </button>
             {v.items.length ? (
               <button className="text-link" onClick={() => go('today')}>
-                Что мне надеть?
+                What should I wear?
               </button>
             ) : (
               <button className="text-link" onClick={() => open({ kind: 'pick' })}>
-                Выбрать свои вещи
+                Choose my items
               </button>
             )}
           </div>
         </div>
         <div>
           <h3>
-            <MapPin size={18} /> Найти похожее в Баку
+            <MapPin size={18} /> Find similar items in Baku
           </h3>
           <div className="actions">
             {outfit?.pieces.map((i) => (
               <button
                 className="text-link"
                 key={i.id}
-                aria-label={'Искать в Баку · ' + i.name}
+                aria-label={'Search Baku · ' + i.name}
                 onClick={() => nearby(i.asset)}
               >
                 {i.name}
@@ -298,9 +298,9 @@ export function Discover() {
           onClick={() =>
             open({
               kind: 'confirm',
-              title: 'Начать подбор заново?',
-              text: 'Все оценки идей будут удалены. Избранное из гардероба останется.',
-              button: 'Сбросить оценки',
+              title: 'Start over?',
+              text: 'This will clear your ratings for all outfit ideas. Your saved wardrobe outfits will stay in favorites.',
+              button: 'Reset ratings',
               danger: true,
               action: () => {
                 save([])
@@ -309,7 +309,7 @@ export function Discover() {
             })
           }
         >
-          Сбросить оценки · {votes.length}
+          Reset ratings · {votes.length}
         </button>
       )}
     </section>

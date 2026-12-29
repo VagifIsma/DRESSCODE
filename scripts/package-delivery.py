@@ -43,14 +43,14 @@ def sources():
 
 def validate(p):
     if p.is_symlink() or not p.resolve().is_relative_to(ROOT):
-        raise ValueError('Внешняя ссылка в составе архива')
+        raise ValueError('The archive contains an external link')
     if p.name.startswith('.env') and p.name != '.env.example':
-        raise ValueError('Запуск с файлами окружения отключён')
+        raise ValueError('Environment files cannot be included in the archive')
     if p.suffix.lower() in {'.pem', '.p12', '.pfx', '.der', '.key', '.jks', '.keystore',
                            '.mobileprovision', '.sqlite', '.sqlite3', '.db', '.jsonl', '.log', '.pyc'}:
-        raise ValueError('Закрытый или временный файл в составе архива')
+        raise ValueError('The archive contains a private or temporary file')
     if p.name in {'local.properties', 'key.properties', 'google-services.json', '.DS_Store'}:
-        raise ValueError('Локальные настройки не передаются')
+        raise ValueError('Local settings cannot be included in the archive')
 
 
 def ios_files():
@@ -112,7 +112,7 @@ def write_archive(name, folder, files):
             assert archive.testzip() is None
             assert len(archive.namelist()) == len(files)
         staging.replace(target)
-    print(target.name, len(files), 'файлов, байт', target.stat().st_size)
+    print(target.name, len(files), 'files,', target.stat().st_size, 'bytes')
 
 
 if __name__ == '__main__':

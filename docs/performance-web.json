@@ -1,6 +1,6 @@
 {
-  "method": "5 разогревов и 40 пересчётов для каждого размера шкафа. Повторяются вещи из каталога с разными идентификаторами. Время в миллисекундах, без отрисовки и сохранения.",
-  "load": "Пять новых профилей на каждый размер окна. P75 загрузки LCP в мс, сдвигов CLS и наибольшей длительности взаимодействия с порогом Event Timing 16 мс. Лабораторная оценка, без полевых данных INP. Write — время транзакций IndexedDB при добавлении трёх вещей. OutfitPaint — от клика до отрисовки с декодированными картинками и двумя кадрами браузера, включая сохранение.",
+  "method": "Five warm-ups and 40 calculations per wardrobe size. The catalog repeats with unique item IDs. Times in milliseconds exclude rendering and storage.",
+  "load": "Five fresh profiles per viewport. P75 LCP in ms, CLS and longest interaction at a 16 ms Event Timing threshold. Lab data only. Write measures IndexedDB transactions for three new items. OutfitPaint includes persistence, image decoding and two browser frames after the click.",
   "environment": "Chromium 161.0.8219.4, Linux x64, localhost",
   "engine": {
     "rules": "1.3",

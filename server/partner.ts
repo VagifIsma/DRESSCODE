@@ -38,16 +38,18 @@ export function importStock(
     skipEmptyLines: 'greedy',
   })
   if (data.errors.length || !data.data.length || data.data.length > 5000)
-    throw Error('Проверь заголовки, количество строк и разделители CSV.')
+    throw Error('Check the CSV headers, row count, and delimiters.')
   const visited = new Set<string>()
   const result = new Map((mode === 'full' ? [] : previous).map((row) => [stockKey(row), row]))
   const past = new Map(previous.map((row) => [stockKey(row), row]))
   const errors: string[] = []
   for (const [i, raw] of data.data.entries()) {
     const parsed = stockSchema.safeParse(raw)
-    const line = 'Строка ' + (i + 2) + '. '
+    const line = 'Row ' + (i + 2) + '. '
     if (!parsed.success) {
-      errors.push(line + 'Проверь поля ' + parsed.error.issues.map((e) => e.path.join('.')).join(', '))
+      errors.push(
+        line + 'Check these fields — ' + parsed.error.issues.map((e) => e.path.join('.')).join(', '),
+      )
       continue
     }
     const r = parsed.data
@@ -57,22 +59,22 @@ export function importStock(
       c.id !== r.campaign ||
       new URL(r.link).hostname !== c.host
     ) {
-      errors.push(line + 'Неверная кампания, партнёр, филиал или адрес магазина.')
+      errors.push(line + 'Invalid campaign, partner, branch, or store URL.')
       continue
     }
     if (Date.parse(r.observed) > now) {
-      errors.push(line + 'Момент наблюдения в будущем.')
+      errors.push(line + 'The observation time is in the future.')
       continue
     }
     const key = stockKey(r)
     if (visited.has(key)) {
-      errors.push(line + 'Повтор варианта и филиала.')
+      errors.push(line + 'Duplicate variant for this branch.')
       continue
     }
     visited.add(key)
     const prev = past.get(key)
     if (prev && Date.parse(prev.observed) > Date.parse(r.observed)) {
-      errors.push(line + 'Уже есть более свежие данные.')
+      errors.push(line + 'Newer inventory data is already available.')
       continue
     }
     result.set(key, r)
@@ -82,17 +84,17 @@ export function importStock(
 }
 export function reconcile(c: Campaign, previous: Sale[], input: unknown) {
   const record = sale.parse(input)
-  if (c.id !== record.campaign) throw Error('Неверная кампания.')
+  if (c.id !== record.campaign) throw Error('Invalid campaign.')
   const event = previous.find((x) => x.order === record.order && x.kind === record.kind)
   if (event) {
-    if (event.amount !== record.amount) throw Error('Сумма заказа отличается.')
+    if (event.amount !== record.amount) throw Error('The order amount differs from the original.')
     return previous
   }
   if (
     record.kind === 'refund' &&
     !previous.some((x) => x.order === record.order && x.kind === 'paid' && x.amount === record.amount)
   )
-    throw Error('Нет соответствующего оплаченного заказа на полную сумму.')
+    throw Error('No paid order matches the full refund amount.')
   return [...previous, record]
 }
 export function report(c: Campaign, list: Sale[]) {
@@ -108,7 +110,7 @@ export function report(c: Campaign, list: Sale[]) {
     turnover,
     charge,
     remaining: Math.round((c.budget - charge) * 100) / 100,
-    incremental: 'Не измерено',
+    incremental: 'Not measured',
   }
 }
 export async function createFeeds(db: DB) {
@@ -122,7 +124,7 @@ export async function loadFeed(db: DB, id: string): Promise<Feed | undefined> {
 }
 export async function updateFeed(db: DB, feed: Feed, prev?: Feed) {
   if (prev && prev.campaign.partner !== feed.campaign.partner)
-    throw Error('Владелец кампании не совпадает.')
+    throw Error('The campaign owner doesn’t match.')
   const stamp = Math.max(Date.now(), (prev?.stamp ?? 0) + 1)
   const data = JSON.stringify({ ...feed, stamp })
   const { id, partner } = feed.campaign
@@ -141,7 +143,7 @@ export async function updateFeed(db: DB, feed: Feed, prev?: Feed) {
         data,
         stamp,
       )
-  if (!ok) throw Error('Выгрузка изменилась. Повтори импорт.')
+  if (!ok) throw Error('The feed has changed. Try importing it again.')
 }
 export async function shopFeed(app: FastifyInstance, db: DB) {
   await createFeeds(db)

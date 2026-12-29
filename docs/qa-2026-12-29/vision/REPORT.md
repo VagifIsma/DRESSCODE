@@ -1,32 +1,38 @@
-# Проверка фото и персонализации · Dress Code
+# Photos and personalization in Dress Code
 
-29.12.2026, Chromium, окно 390 × 844 с касаниями, русский интерфейс, Баку. Каждая серия начиналась в новом гостевом профиле на http://127.0.0.1:4173/. В тестах использованы геометрические силуэты и изображения вещей из каталога. Личные снимки и аккаунты не затрагивались. Тесты проверяют работу интерфейса, без оценки точности измерений на людях.
+On December 29, 2026, the tester used Chromium with a 390 × 844 touch viewport, the Russian interface and the Baku time zone. Each series began with a new guest profile at `http://127.0.0.1:4173/`. The tests used geometric silhouettes and catalog images. They covered the interface without accessing personal photos or accounts or evaluating measurement accuracy on people.
 
-## P1 · После скана нет первого персонального подбора
+These findings, screenshots and timings describe the original build. The logs are English translations of the original runs.
 
-1. На [экране «Сегодня»](01-home.png) видны три действия. «Добавить по фото» открывает [импорт вещей](07-body-intro.png). При загрузке тестового контура вместо вещи приложение попросило назвать и категоризировать «Фиолетовый · Верх». [Снимок](08-body-draft.png). Перехода к меркам в этом окне нет.
-2. Правильный путь — Профиль → [Размеры и мерки](02-size.png) → Мерки по двум фото → подтверждение совершеннолетия и согласие → измеренный рост → спереди → сбоку. Приняты два тестовых ракурса. Получены [три черновые мерки](03-dimensions.png). Вес и возраст не определяются. Полей для их ввода также нет.
-3. Сверка контуров → Перенести в форму → [Сохранить](04-form.png). Размер одежды пуст, доступна ручная сверка с таблицей марки. После сохранения и возврата [Сегодня](05-after.png) показывает исходный демонстрационный пример. «Выбрать свои вещи» открывает [общий каталог](06-catalog.png).
+## P1 · The scan led back to a sample outfit
 
-**Исправление.** Перед выбором файла дать явный выбор «Фото себя» и «Фото вещей» с кратким объяснением. Не переносить снимки между режимами без согласия. После сохранения предложить перейти к подбору, спросить повод и желаемую посадку, показать удачные сочетания из доступного источника с обозначением происхождения вещей. При пустом шкафе разрешить смотреть идеи сразу и отмечать похожие вещи дома. Для точности размера подключать реальные таблицы марок.
+1. [Today](https://github.com/snopshot26/DRESSCODE/blob/867381c/docs/qa-2026-12-29/vision/01-home.png) offered three actions. “Add from photo” opened [item import](https://github.com/snopshot26/DRESSCODE/blob/867381c/docs/qa-2026-12-29/vision/07-body-intro.png). When the tester uploaded a test silhouette instead of a garment, the app asked for a name and category for [“Purple · Tops”](https://github.com/snopshot26/DRESSCODE/blob/867381c/docs/qa-2026-12-29/vision/08-body-draft.png). This panel had no link to measurements.
+2. The measurement flow was under Profile → [Sizes and measurements](https://github.com/snopshot26/DRESSCODE/blob/867381c/docs/qa-2026-12-29/vision/02-size.png) → Measure from two photos. After confirming adulthood and consent, the tester entered a measured height and uploaded front and side views. The app accepted both and returned [three draft measurements](https://github.com/snopshot26/DRESSCODE/blob/867381c/docs/qa-2026-12-29/vision/03-dimensions.png). It did not estimate weight or age, and neither had an input field.
+3. The tester checked the outlines, selected “Use measurements” and tapped [Save](https://github.com/snopshot26/DRESSCODE/blob/867381c/docs/qa-2026-12-29/vision/04-form.png). Clothing size stayed blank. A manual comparison with a brand’s chart was available. Returning to [Today](https://github.com/snopshot26/DRESSCODE/blob/867381c/docs/qa-2026-12-29/vision/05-after.png) showed the original demo outfit. “Choose my items” opened the [general catalog](https://github.com/snopshot26/DRESSCODE/blob/867381c/docs/qa-2026-12-29/vision/06-catalog.png).
 
-## P1 · Связь рекомендаций с мерками не прослеживается
+**Suggested fix.** Before opening a file picker, distinguish “Photos of me” from “Photos of clothes” and explain each option briefly. Ask for consent before moving photos between modes. After saving, offer to build an outfit, ask about the occasion and preferred fit, then show combinations with their sources. Let users with an empty wardrobe browse ideas immediately and mark similar items they own. Use actual brand charts for sizing advice.
 
-Выбрал десять вещей каталога в один шкаф. Через «Размеры и мерки» сохранил [S, 155 см, 85/66/90](S-profile.png), перезагрузил «Сегодня», просмотрел 3 комплекта. Повторил с [XL, 192 см, 114/106/117](XL-profile.png). Условия и вещи одинаковые. Во всех трёх парах скриншоты совпадают побайтно, включая текст причин. [Первый вариант S](S-look-1.png), [первый вариант XL](XL-look-1.png), [лог](measure.txt). В src/domain/stylist.ts на выбор влияют предпочтения посадки, тепла и другие свойства, но отсутствует использование роста и обхватов из профиля.
+## P1 · The recommendations showed no benefit from measurements
 
-**Исправление.** Для вещей с реальной таблицей размеров показывать обоснованную рекомендацию о посадке. Для остальных сообщить об отсутствии данных. Одинаковый стиль при разных параметрах сам по себе корректен. Проблема в отсутствии обещанной пользы после скана. Не менять одежду произвольно по весу или возрасту.
+The tester added ten catalog items to one wardrobe and saved [size S, height 155 cm, chest/waist/hips 85/66/90 cm](https://github.com/snopshot26/DRESSCODE/blob/867381c/docs/qa-2026-12-29/vision/S-profile.png) under Sizes and measurements. They reloaded Today and reviewed three outfits, then repeated the test with [size XL, height 192 cm, chest/waist/hips 114/106/117 cm](https://github.com/snopshot26/DRESSCODE/blob/867381c/docs/qa-2026-12-29/vision/XL-profile.png). Conditions and clothes stayed the same. All three corresponding screenshot pairs were byte-for-byte identical, including the explanations.
 
-## P2 · Массовое добавление требует явных уточнений
+[First outfit for S](https://github.com/snopshot26/DRESSCODE/blob/867381c/docs/qa-2026-12-29/vision/S-look-1.png) · [First outfit for XL](https://github.com/snopshot26/DRESSCODE/blob/867381c/docs/qa-2026-12-29/vision/XL-look-1.png) · [Comparison log](measure.txt)
 
-- Загрузил 4 отдельных фотографии из каталога. [Четыре карточки готовы](08-separate-draft.png) после 24,4 с на тестовом компьютере. Первые названия верны, но галочки автоматически стоят только у джемпера и лоферов. Нужны уточнения для рубашки и брюк. Это один холодный запуск, без выводов о производительности на телефоне.
-- Загрузил [общий кадр](stack.jpg). [«Разделить на 4 вещи»](08-pile-draft.png) сработало. Вместо брюк [первым предложением стали шорты](11-pile-finished.png). Приложение корректно оставило их для проверки. Нажал «В гардероб · 3 вещи», [оставшаяся карточка](12-pile-partial.png) сохранилась в очереди, но отсутствовало явное подтверждение трёх успешных добавлений. Указал брюки из подсказок и подтвердил. В [итоговом гардеробе](13-pile-final.png) все 4 вещи, всплывающее сообщение говорит «В шкафу ещё 1 вещь». Прямого автоматического перехода к готовому образу нет. Ссылка «Собрать из своих вещей» ниже первого экрана.
-- Пока грузились 3-й и 4-й предметы после разделения, [главная кнопка](09-pile-split.png) уже предлагала сохранить два. Полезно явно разделить количество обработанных, выбранных и ожидающих уточнения.
+In the reviewed build, `src/domain/stylist.ts` used fit preferences, warmth and other properties without using profile height or body measurements.
 
-**Исправление.** Показывать итог по всей серии «Сохранено 3 из 4 · уточнить 1». Для короткой проверки предложить «Подтвердить предложенные названия» с предварительным обзором. При наличии достаточного комплекта закрепить кнопку «Что надеть сегодня?» после импорта.
+**Suggested fix.** Where a real size chart exists, explain how the garment is likely to fit. Otherwise, identify the missing data. The same style can work for different measurements. The issue was that the scan yielded no visible benefit. Avoid arbitrary changes based on age or weight.
 
-## Как повторить
+## P2 · Batch imports needed clearer feedback
 
-Из корня проекта при запущенном сервере, с установленными зависимостями и Chromium Playwright
+- **Four separate catalog photos.** [All four cards](https://github.com/snopshot26/DRESSCODE/blob/867381c/docs/qa-2026-12-29/vision/08-separate-draft.png) were ready after 24.4 seconds on the test computer. The first suggested names were correct, but the app automatically selected only the sweater and loafers. The shirt and trousers needed confirmation. A single cold start on that computer says little about phone performance.
+- **One [group photo](https://github.com/snopshot26/DRESSCODE/blob/867381c/docs/qa-2026-12-29/vision/stack.jpg).** [“Split into 4 items”](https://github.com/snopshot26/DRESSCODE/blob/867381c/docs/qa-2026-12-29/vision/08-pile-draft.png) worked. The first suggestion for the trousers was [shorts](https://github.com/snopshot26/DRESSCODE/blob/867381c/docs/qa-2026-12-29/vision/11-pile-finished.png), which the app correctly left for review. After the tester tapped “Add to wardrobe · 3 items,” the [remaining card](https://github.com/snopshot26/DRESSCODE/blob/867381c/docs/qa-2026-12-29/vision/12-pile-partial.png) stayed in the queue. The app gave no explicit confirmation that it had saved the other three items. The tester chose trousers from the suggestions and confirmed. The [final wardrobe](https://github.com/snopshot26/DRESSCODE/blob/867381c/docs/qa-2026-12-29/vision/13-pile-final.png) held all four items, but the notification said “Added to wardrobe · 1 item.” The app did not open a finished outfit automatically. “Build your own outfit” was below the fold.
+- **Progress during the split.** While the third and fourth items were still loading, the [main button](https://github.com/snopshot26/DRESSCODE/blob/867381c/docs/qa-2026-12-29/vision/09-pile-split.png) already offered to save two items. Show separate counts for processed items, selected items and items awaiting review.
+
+**Suggested fix.** Summarize the entire batch with “Saved 3 of 4 · 1 to review.” Offer a preview followed by “Confirm suggested names” for a quick review. Once there are enough items for an outfit, keep “What should I wear today?” visible after import.
+
+## Repeat the scenarios
+
+The archived scripts now use English labels and the `en-US` locale. With the local server running, project dependencies installed and Playwright Chromium available, run these commands from the project root.
 
 ```sh
 export PATH="$PWD/.local/tools/node/bin:$PATH"
@@ -36,4 +42,4 @@ node docs/qa-2026-12-29/vision/multi.mjs
 node docs/qa-2026-12-29/vision/measure.mjs
 ```
 
-Журналы исходных запусков — [снимки](run.txt), [разделение](multi.txt), [сравнение профилей](measure.txt). Код приложения не изменялся.
+The original runs left the app code unchanged. See the logs for [photo import and measurements](run.txt), [splitting a group photo](multi.txt) and [comparing profiles](measure.txt).

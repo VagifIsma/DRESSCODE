@@ -21,7 +21,7 @@ class City(osmium.SimpleHandler):
     x,y=n.location.lon,n.location.lat
     if not (bounds[0]<x<bounds[2] and bounds[1]<y<bounds[3]):return
     k='station' if n.tags.get('station')=='subway' and n.tags.get('railway')=='station' else 'label' if n.tags.get('place') in ['town','suburb','city'] else None
-    if k and 'name' in n.tags:layers[k].append([*points([(x,y)])[0],n.tags.get('name:ru',n.tags['name'])])
+    if k and 'name' in n.tags:layers[k].append([*points([(x,y)])[0],n.tags.get('name:en',n.tags['name'])])
  def way(self,w):
     h=w.tags.get('highway')
     k='main' if h in ['motorway','primary','trunk'] else 'road' if h in ['secondary','tertiary'] else 'local' if h in ['residential','unclassified','pedestrian'] else 'park' if w.tags.get('leisure')=='park' else w.tags.get('natural')

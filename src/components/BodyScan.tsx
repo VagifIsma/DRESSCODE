@@ -7,7 +7,7 @@ import { bounds, defaultLevels, estimate, section, type Shape, type View } from 
 import { Chips, ErrorText, getError, IconButton, SheetFrame, Switch } from './common'
 import { useApp } from './controller'
 
-const views = { front: 'Спереди', side: 'Сбоку' }
+const views = { front: 'Front', side: 'Side' }
 type Shapes = Partial<Record<View, Shape>>
 function Guidance({ view }: { view: View }) {
   return (
@@ -50,7 +50,7 @@ function Silhouette({
       className="guide-figure"
       viewBox={'0 0 ' + width * aspect + ' ' + height}
       role="img"
-      aria-label="Контур фигуры с линиями мерок"
+      aria-label="Body outline with measurement guides"
     >
       <g transform={'scale(' + aspect + ' 1)'}>
         <path d={shape.path} fill="#5c534b" stroke="none" />
@@ -132,7 +132,8 @@ export default function BodyScan({ height, apply }: BodyScanProps) {
       const shape = await instance.silhouette(image)
       if (call !== current.current) return
       const other = photos[view === 'front' ? 'side' : 'front']
-      if (other?.path === shape.path) throw Error('Нужны разные снимки спереди и сбоку.')
+      if (other?.path === shape.path)
+        throw Error('Use two different photos, one from the front and one from the side.')
       set((before) => ({ ...before, [view]: shape }))
     } catch (e) {
       if (call === current.current) warn(getError(e))
@@ -150,25 +151,26 @@ export default function BodyScan({ height, apply }: BodyScanProps) {
     }
   }
   return (
-    <SheetFrame title="Мерки по фото" back onExit={exit}>
+    <SheetFrame title="Measure from photos" back onExit={exit}>
       <div className="drawer-body">
         <p className="eyebrow">
           <span className="red-rule" />
-          Эксперимент
+          Experimental
         </p>
         <p className="intro mt">
-          По двум ракурсам и известному росту оценим обхваты по силуэту одежды. Свободная ткань, поза и
-          перспектива искажают результат. Перед покупкой сверь мерки лентой.
+          We’ll estimate your measurements from your height and the outline of your clothes in two
+          photos. Loose fabric, posture and camera angle can affect the result. Check with a tape measure
+          before buying.
         </p>
         <div className="privacy-banner">
           <LockKeyhole size={20} />
           <span>
-            Снимки обрабатываются на устройстве. После выделения контура остаётся только силуэт до
-            закрытия окна. Выбранные файлы в галерее остаются у тебя.
+            Photos are processed on this device. Once we trace your outline, we keep only the outline
+            until you close this window. Your original photos stay in your library.
           </span>
         </div>
         <Switch
-          title="Мне есть 18 лет. Согласен на обработку моих снимков в одежде на этом устройстве."
+          title="I’m at least 18 and agree to let this device process photos of me fully clothed."
           on={consent}
           change={(v) => {
             if (!v) clear()
@@ -178,7 +180,7 @@ export default function BodyScan({ height, apply }: BodyScanProps) {
         {consent && (
           <>
             <label className="field mt">
-              Измеренный рост, см
+              Measured height, cm
               <input
                 value={size}
                 type="number"
@@ -186,7 +188,7 @@ export default function BodyScan({ height, apply }: BodyScanProps) {
                 min={80}
                 max={255}
                 step={0.5}
-                placeholder="Например, 175"
+                placeholder="e.g. 175"
                 onChange={(e) => {
                   update(e.target.value)
                   confirm(false)
@@ -194,12 +196,12 @@ export default function BodyScan({ height, apply }: BodyScanProps) {
               />
             </label>
             <p className="intro">
-              Встань в прилегающей одежде босиком у ровной стены. Камера на уровне талии, без наклона. В
-              кадре один человек от макушки до ступней с запасом по краям.
+              Stand barefoot in close-fitting clothes against a plain wall. Keep the camera level at
+              waist height. Include just one person, head to toe, with room around the edges.
             </p>
             <input
               hidden
-              aria-label="Снимок в полный рост"
+              aria-label="Full-length photo"
               ref={uploader}
               type="file"
               accept="image/png,image/jpeg,image/webp"
@@ -226,10 +228,10 @@ export default function BodyScan({ height, apply }: BodyScanProps) {
                       )}
                       <span>
                         {busy === view ? (
-                          'Обработка…'
+                          'Processing…'
                         ) : shape ? (
                           <>
-                            <RefreshCw size={16} /> Заменить
+                            <RefreshCw size={16} /> Replace
                           </>
                         ) : (
                           <>
@@ -241,12 +243,12 @@ export default function BodyScan({ height, apply }: BodyScanProps) {
                     <div className="scan-note">
                       <small>
                         {view === 'front'
-                          ? 'Разведи руки, чтобы был виден контур талии.'
-                          : 'Встань боком и вытяни руки вперёд.'}
+                          ? 'Hold your arms away from your sides so your waist is visible.'
+                          : 'Turn sideways and reach both arms forward.'}
                       </small>
                       {shape && (
                         <IconButton
-                          label={'Удалить снимок ' + views[view].toLowerCase()}
+                          label={'Delete ' + views[view].toLowerCase() + ' photo'}
                           disabled={!!busy}
                           onClick={() => {
                             set({ ...photos, [view]: undefined })
@@ -262,18 +264,18 @@ export default function BodyScan({ height, apply }: BodyScanProps) {
                 )
               })}
             </div>
-            {!knownHeight && <small>Сначала укажи рост от 80 до 255 см.</small>}
+            {!knownHeight && <small>Enter your height first, between 80 and 255 cm.</small>}
             <ErrorText message={error} />
             {photos.front && photos.side && (
               <>
-                <h3>Проверь границы</h3>
+                <h3>Check the outline</h3>
                 <p className="intro">
-                  Обе линии должны проходить по корпусу в одном месте. Если они захватывают руки или фон,
-                  повтори снимок.
+                  Both guides should cross your torso at the same height. Retake the photo if a guide
+                  includes your arms or the background.
                 </p>
-                <Chips value={measure} options={measures} change={select} label="Линия мерки" />
+                <Chips value={measure} options={measures} change={select} label="Measurement guide" />
                 <label className="crop-slider">
-                  Высота линии
+                  Guide height
                   <input
                     type="range"
                     min={bounds[measure][0]}
@@ -292,13 +294,13 @@ export default function BodyScan({ height, apply }: BodyScanProps) {
                       {keys(measures).map((k) => (
                         <span key={k}>
                           {measures[k]}
-                          <b>≈ {result[k]} см</b>
+                          <b>≈ {result[k]} cm</b>
                         </span>
                       ))}
                     </div>
                     <Switch
-                      title="Я сверил границы на обоих ракурсах"
-                      subtitle="Перенесённые мерки можно поправить. Они сохранятся только после нажатия «Сохранить» в профиле."
+                      title="I checked the outline in both views"
+                      subtitle="You can edit these measurements in your profile. Tap Save there to keep them."
                       on={checked}
                       change={confirm}
                     />
@@ -310,7 +312,7 @@ export default function BodyScan({ height, apply }: BodyScanProps) {
         )}
         {!!Object.keys(photos).length && (
           <button className="text-link" onClick={clear}>
-            Очистить контуры и расчёт
+            Clear outlines and estimates
           </button>
         )}
       </div>
@@ -324,11 +326,11 @@ export default function BodyScan({ height, apply }: BodyScanProps) {
               exit()
             }}
           >
-            Перенести в форму <Check size={18} />
+            Use measurements <Check size={18} />
           </button>
         ) : (
           <button className="outline" onClick={exit}>
-            Указать мерки вручную <ArrowRight size={17} />
+            Enter measurements manually <ArrowRight size={17} />
           </button>
         )}
       </div>

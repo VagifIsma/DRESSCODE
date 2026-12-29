@@ -21,7 +21,7 @@ const campaign: Campaign = {
   end: '2026-12-31T00:00:00Z',
 }
 const wardrobe = { ...fresh(), items: [byAsset.cream, byAsset.loafers, byAsset.trousers] }
-const filters = { city: 'Баку', size: 'M', district: 'Центр', budget: 99 }
+const filters = { city: 'Baku', size: 'M', district: 'Downtown', budget: 99 }
 test('T11: commercial fees cannot alter personal suggestions; avoid duplicates', () => {
   const before = recommend(wardrobe)
   const selected = bestOffer(wardrobe, stock, filters, now)
@@ -40,7 +40,7 @@ test('T12: availability tied to branch, time, size and price', () => {
   assert.equal(eligible(item, filters, now), true)
   assert.equal(eligible({ ...item, size: 'S' }, filters, now), false)
   assert.equal(eligible({ ...item, price: 100 }, filters, now), false)
-  assert.equal(eligible({ ...item, district: 'Другой' }, filters, now), false)
+  assert.equal(eligible({ ...item, district: 'Other' }, filters, now), false)
   assert.equal(visible({ ...item, quantity: 0 }, now), false)
   assert.equal(visible(item, now + 3600000), false)
   assert.throws(() => importStock(Papa.unparse([item, item]), campaign, [], 'delta', now))

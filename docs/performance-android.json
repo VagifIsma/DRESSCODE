@@ -1,5 +1,5 @@
 {
-  "method": "5 разогревов и 40 пересчётов для каждого размера шкафа. Повторяются вещи из каталога с разными идентификаторами. Время в миллисекундах, без отрисовки и сохранения.",
+  "method": "Five warm-ups and 40 calculations per wardrobe size. The catalog repeats with unique item IDs. Times in milliseconds exclude rendering and storage.",
   "environment": "Android emulator, WebView Chrome/91.0.4472.114",
   "engine": {
     "rules": "1.3",

@@ -1,101 +1,101 @@
-# DRESSCODE · Рабочий журнал
+# Dress Code development log
 
-## 28 декабря 2026
+## December 28, 2026
 
-В начале были PLAN.md, иллюстрация docs/today.png и DRESSCODE.html. Сохраняем их как исходный замысел.
+The project started with a [product plan](../PLAN.md), [reading edition](../DRESSCODE.html) and a Today concept. The initial goal was a one-minute decision from existing clothes, a local guest wardrobe and a separate sample experience. The web app, installable PWA and mobile builds share one interface. Linux supported Android development. Building and signing iOS requires macOS.
 
-- Основной путь — выбрать из своей одежды за минуту. В гостевом режиме данные остаются на устройстве. Отдельный редакционный пример позволяет примерить интерфейс без входа.
-- Цель поставки — один интерфейс для сайта, устанавливаемого PWA и мобильных сборок с локальной работой. В этом Linux-окружении есть Android SDK, сборка и подпись iOS требуют macOS.
-- Тесты до подключения экранов — минимальная база с платьем, повседневная капсула с заменой обуви, дождь без подходящей обуви. Условия и причины должны оставаться понятны с выключенной сетью.
-- Данных от торговых партнёров, фотографий участников и замеров на примерках в проекте нет. Коммерческие примеры отделены от личного подбора. Гипотезы пилота не считаем подтверждёнными.
+This log records the original preview and its measurements. The linked screens illustrate the English interface. Historic results describe the tested build at that time. See the [December 29 QA report](qa-2026-12-29/README.md) for follow-up work.
 
-### Сборка и первая проверка
+### First implementation
 
-- Реализованы экран дня с тремя раздельными примерами, гардероб, подбор из своих вещей, замена, закрепление, исключения, стирка, журнал и корректировка носки. Местный подбор даёт до трёх вариантов. Перечень покупок изолирован от него.
-- Добавлены 32 изображения для каталога и формы без фото. При ручном выборе цвета применяется оттенок по яркости исходного материала. Фотографии пользователя не тонируются.
-- Подключены поиск города на устройстве, почасовые данные с учётом времени возвращения, ручная погода и автоматический отказ от устаревших условий. Проверены смена даты и выход после полуночи.
-- Первая версия Android запустилась с пустым экраном в старом WebView 91. Убраны несовместимые вызовы. В изолированном эмуляторе Android 12 открыты стартовый экран и полка из 32 вещей, составлен комплект из выбранного набора, намерение сохранилось после принудительной остановки.
-- Для браузеров на Chromium, мобильном Chromium, Firefox и WebKit пройдены импорт двух снимков с ручной правкой и автономное открытие. Набор состоял из подготовленных изображений. Массового исследования распознавания на домашних снимках пока не было.
-- Основа аккаунтов работает с SQLite и PostgreSQL. Реальные пароли пользователей и внешние базы в проверке не использовались. Локальный запуск на этом компьютере не публикует сайт в интернете.
-- Добавлен сценарий проверки вещи из примерочной без сохранения в гардероб, а также добровольное запоминание черновиков на устройстве. Загруженные оригиналы не входят в хранилище приложения.
+- Defined a minimal dress wardrobe, an everyday capsule with a shoe swap and rain without suitable shoes before wiring up the screens. Explanations had to remain useful offline.
+- Built Today with three separate examples, personal outfits, swaps, pins, exclusions, laundry, diary and wear corrections. Local selection offers up to three outfits independently of shopping.
+- Added 32 illustrations and a form without photos. Manual color changes use original illustration luminance. User photographs retain their actual colors.
+- Added on-device city search, hourly forecasts through return time, manual weather and stale-condition handling. Checked date changes and outings across midnight.
+- Removed incompatible calls after an initial blank screen in WebView 91. On an isolated Android 12 emulator, opened the start screen and 32-item shelf, built an outfit and verified intent survived force-stop.
+- Imported two prepared photos, corrected them manually and reopened offline on desktop Chromium, mobile Chromium, Firefox and WebKit. Added a fitting-room check outside the wardrobe and optional local drafts. Uploaded originals stay out of persistent app storage.
+- Tested account services with isolated SQLite and PostgreSQL data. The local server remained private. No real credentials, participant photos, partner feeds or fitting measurements were available. Pilot hypotheses remain unverified.
 
-### Состояние по этапам плана
+### Progress against the plan
 
-| Этап | Что реализовано | Что зависит от внешних данных |
-|---|---|---|
-| A · Визуальная система | Собственные изображения с прозрачным фоном, раздельные предметы и состав текстом. Касания, свайп, мышь и клавиатура. [Большой экран](screens/web.png), [телефон](screens/mobile.png), [гардероб](screens/closet.png), [импорт фото](screens/photo.png) | Очная проверка доступности и понятности на физических устройствах |
-| B · Основа | Модель вещей, подбор из 32 образцов, произвольная форма, стирка и архив, IndexedDB, сохранение и перенос | Проверка лимитов хранения в условиях реальных пользователей |
-| C · Стилист | Два повода, длительность, дресс-код, город или ручная погода, русское описание, выбор, закрепление, замена, альтернативы и объяснение пробела | Настройка весов по обратной связи о реальных выходах |
-| D · Пилот | «Надену», подтверждение, исправление и отмена по местной дате. Дневник, избранное, конструктор, карточка для сохранения. Добровольный экспорт событий и подсчёт когорт | Набор людей, интервью и сравнение с ручным выбором не проводились |
-| E · Аккаунты | Общие API, синхронизация после возврата сети, перенос гостевого шкафа, разрешение конфликтов с сохранением удалений, смена пароля, отзыв сеансов и восстановление серверных копий | Общедоступный сервер, домен, сертификат и сопровождение владельца |
-| F · Фото | Локальные модели, серия до 12 файлов, подтверждение по одному и группой, подсказки, кадрирование, необязательные черновики, проверка покупки без записи в шкаф | Независимые домашние снимки и сравнение времени с ручным вводом |
-| G · Стиль | Версии редакции с территорией и сроками, откат, настройка «Смелее», скрытие приёма | Регулярный выпуск и проверка актуальности на выбранном рынке |
-| H · Магазины | Отдельная проверка покупки, импорт и обновление остатков, привязка к филиалу, размеру и бюджету, маркировка рекламы, учёт оплаты и полного возврата | Реального фида, договора, оплаты или отчёта по живой кампании нет. Учебные данные включаются явно. Партнёр управляется командами оператора |
-| I · Мерки | Добровольные мерки, таблица размера конкретной модели, отдельный локальный эксперимент по двум ракурсам и росту | Нет результатов очных примерок. Точность обхватов на людях не установлена. Вес и возраст по снимкам не определяются |
+| Stage | Implemented | Still needed |
+| --- | --- | --- |
+| A. Design | Transparent assets, separate items, text list, touch, swipe, mouse and keyboard. [Desktop](screens/web.png), [phone](screens/mobile.png), [wardrobe](screens/closet.png), [photo import](screens/photo.png) | In-person usability and accessibility on physical devices |
+| B. Foundation | Item model, 32 templates, custom form, laundry, archive, IndexedDB and transfer | Real storage quota checks |
+| C. Stylist | Two occasions, duration, dress code, city or manual weather, descriptions, pins, swaps, alternatives and gaps | Tune weights using actual wear feedback. |
+| D. Pilot | Intent, confirmation, edit and undo by local date. Diary, favorites, builder, [outfit card](screens/look.png), voluntary event export and cohort counts | Recruit participants, interview them and compare against unaided choice. |
+| E. Accounts | API, reconnect sync, guest transfer, conflict resolution preserving deletion, passwords, session revocation and server restore | Public hosting, domain, certificate and ongoing operations |
+| F. Photos | Local models, batches of 12, individual and group confirmation, suggestions, crops, optional drafts and purchase checks | Independent household photos and timed manual comparison |
+| G. Style | Versioned regional editions, date windows, rollback, bolder styling and hiding tips | Regular editions and market review |
+| H. Stores | Import, delta, branches, size, budget, ad labels, payment and full refunds through operator tools | Real partner feed, contract, payment and campaign results. Training data require explicit activation. |
+| I. Sizing | Optional measurements, product chart and separate local height and two-view experiment | Real fittings and measurement accuracy. No weight or age inference. |
 
-### Проверки из PLAN.md
+### Acceptance coverage
 
-| Сценарий | Проверка и место |
-|---|---|
-| T01, T02 | Личный шкаф без регистрации, платье и одна пара обуви в tests/stylist.test.ts и tests/ui/paths.spec.ts. Подтверждается сохранение после перезапуска |
-| T03, T04 | Закреплённые носки, смена обуви, отмена стирки, переход от платья к отдельным вещам в tests/stylist.test.ts, tests/editorial.test.ts и tests/ui/advanced.spec.ts |
-| T05, T06, T07 | Нет защищённой обуви, устаревший прогноз, ручные условия, выход после полуночи, конфликт дресс-кода и закрепления в tests/weather.test.ts, tests/stylist.test.ts, tests/ui/paths.spec.ts и tests/ui/notes.spec.ts |
-| T08 | Восемь исправных файлов и два повреждённых, повтор и удаление в процессе, редактирование и подтверждение, восстановление черновиков в tests/ui/journeys.spec.ts. Быстрый выбор категории и пара обуви в tests/ui/recognition.spec.ts |
-| T09, T10 | Два клиента и два аккаунта, выход без сети, локальные фото после обновления базы, сохранение удалений при слиянии в tests/changes.test.ts, tests/server.test.ts, tests/ui/advanced.spec.ts и tests/ui/account.spec.ts. Переход со старой схемы и неполные локальные фото в tests/ui/restore.spec.ts |
-| T11, T12 | Независимость подбора на день от ставок и филиалов. Проверка времени, цены и размера в tests/market.test.ts. Скрытие и отдельный запрос рекламы в tests/ui/advanced.spec.ts |
-| T13 | Повтор подтверждения за дату, оплаты и возврата в tests/stylist.test.ts, tests/pilot.test.ts, tests/market.test.ts. Выполнена сверка на учебном файле с 31 строкой |
-| T14 | Обновление правил без перезапуска, возврат, срок, отключение и кэш в tests/editorial.test.ts и tests/ui/advanced.spec.ts |
-| T15 | Контроль клавиатуры и фокуса, автоматическая проверка axe, ширины от 320 до 1920, короткий экран, увеличенные заголовки и длинные имена в tests/ui/paths.spec.ts и tests/ui/reflow.spec.ts. Нужен отдельный сеанс с VoiceOver и TalkBack |
-| T16 | Гостевой перенос и очистка, удаление аккаунта, применение актуального журнала к старой копии в tests/ui/journeys.spec.ts, tests/ui/restore.spec.ts, tests/restore.test.ts и tests/snapshot.test.ts |
+Paths below are relative to `tests/`. These checks cover parts of the plan. Some scenarios still require hardware, research or a partner.
 
-### Что изменилось после проверок
+| Plan IDs | Checks and files |
+| --- | --- |
+| T01–T02 | Guest outfit, dress with one pair of shoes and persistence after restart in `stylist.test.ts` and `ui/paths.spec.ts` |
+| T03–T04 | Pinned socks, shoe swap, laundry undo and dress-to-separates switch in `stylist.test.ts`, `editorial.test.ts` and `ui/advanced.spec.ts` |
+| T05–T07 | Missing rain shoes, stale forecast, manual conditions, midnight and dress-code conflicts in `weather.test.ts`, `stylist.test.ts`, `ui/paths.spec.ts` and `ui/notes.spec.ts` |
+| T08 | Eight valid and two damaged files, retry, deletion during processing, editing, confirmation and draft recovery in `ui/journeys.spec.ts`. Quick categories and paired shoes in `ui/recognition.spec.ts` |
+| T09–T10 | Two clients and accounts, offline sign-out, photo migration, deletion-aware merges and partial local images in `changes.test.ts`, `server.test.ts`, `ui/advanced.spec.ts`, `ui/account.spec.ts` and `ui/restore.spec.ts` |
+| T11–T12 | Daily choices independent of bids and branches, freshness, price and size in `market.test.ts`. Explicit ad requests and hides in `ui/advanced.spec.ts` |
+| T13 | Duplicate wear, payment and refund handling in `stylist.test.ts`, `pilot.test.ts` and `market.test.ts`. Reconciled a 31-row sample. |
+| T14 | Live edition change, rollback, expiry, disable and caching in `editorial.test.ts` and `ui/advanced.spec.ts` |
+| T15 | Focus, keyboard, axe, 320–1920 px widths, short screens, enlarged headings and long names in `ui/paths.spec.ts` and `ui/reflow.spec.ts`. VoiceOver and TalkBack sessions remain open. |
+| T16 | Guest transfer and clearing, deletion and applying a current erasure log to an older snapshot in `ui/journeys.spec.ts`, `ui/restore.spec.ts`, `restore.test.ts` and `snapshot.test.ts` |
 
-- Firefox при восстановлении страницы без сети мог обновить признак соединения без события online. Добавлена перепроверка признака при возвращении на экран и во время отсутствия связи. Она не отправляет сетевые запросы.
-- При ширине 320 и высоте 256 CSS-пикселей длинное имя могло вытеснить все действия из карточки. Короткое окно теперь прокручивается целиком. Проверен переход в редактирование и назад для строки из 64 широких букв.
-- В 29 из 32 подготовленных примеров цвет совпал с каталогом после изменения анализа яркости и контура. Раньше совпадений было 19. В 30 случаях правильная вещь оказалась среди ближайших подсказок. [Сравнение](vision-benchmark.json) содержит результаты по каждому файлу. Эти изображения участвовали в настройке и не позволяют предсказать точность на пользовательских снимках.
-- Нативный модуль Android выполняет сегментацию и классификацию непосредственно через ONNX Runtime. В проверке на старом WebView в эмуляторе для одной рубашки обработка маски заняла около 2,3 секунды и классификация около 1,8 секунды. В браузере используется отдельный обработчик WebAssembly. Скорость на телефоне зависит от устройства и сцены.
-- Для проверки восстановления PostgreSQL 18 созданы две тестовые записи, сделана копия, затем один из двух аккаунтов удалён. После восстановления в чистую базу и применения журнала остались один аккаунт и одна вещь, действующих сессий не осталось.
+### Findings and fixes
 
-- При повторном запуске тестового Android 12 с WebView 91 старая версия IndexedDB перестала читать большое значение. Из тестовых данных собрана копия с пятью предметами и одной фотографией в формате JSON. Исходная запись стала недоступна после перезапуска браузерного движка. Для проверки экрана восстановления на устройстве воспроизведена неполная запись, затем через системный выбор файла восстановлена копия. Отдельно подтверждены совпадение фото и записи дневника. Получение такой копии из повреждённого хранилища потребовало инженерной работы с данными тестовой сборки. Гарантии восстановления при потере данных устройства нет.
-- Хранилище версии 4 избегает больших единичных записей, а при отсутствии части фотографии продолжает открывать шкаф. Для аккаунта проверено получение фото и целой записи с сервера без загрузки неполных данных обратно. Для гостя проверены отказ от неверного файла, отмена и явное подтверждение замены из JSON.
-- При новом [импорте на Android](screens/android-choice.png) на первом месте были шорты. В подсказках выбраны брюки. На экране [«Гардероб»](screens/android-import.png) видны обе сохранённые фотографии. В этом запуске измерены 2,32 секунды на сегментацию и 2,18 на классификацию, без открывания системной галереи или подготовки карточки.
-- После полной перезагрузки Android 12 открылись шесть вещей, два снимка и запись «Надену». Проверены прежний город, все исходные ID и точное совпадение контрольной фотографии. Девять блоков содержали максимум 24 576 кодовых единиц каждый.
-- Правила 1.2 учитывают до восьми отметок за 42 дня для похожих поводов и температур с разницей меньше шести градусов. Поправки для обуви и верхних слоёв раздельны. Тепло учитывается по фактической носке, включая заменённые вещи. Стиль и повторы обрабатываются отдельно. Форма дневника и изменения исключений проверяются также в tests/ui/preferences.spec.ts.
-- Для исключений по составу доступны частые русские и английские названия тканей и произвольные слова. Модель не подтверждает состав по фотографии. Для шаблонов подставлены только материалы, прямо названные в самом образце. При необходимости можно скрыть все вещи без заполненного состава. При выборе аксессуаров учитываются погода и повод. Закрепление и явное удаление из выбранного комплекта приоритетны.
-- Правила 1.3 учитывают, можно ли снять верхний слой в помещении и вернуть его перед прохладной дорогой домой. Проверочный шкаф содержит рубашку, джемпер, джинсы, три пары обуви и бомбер. В офис и на ужин при +14° днём и +9° вечером стилист предлагает бомбер. В стирке и при ручном снятии он исключён. Для вечера при +23° остаётся лёгкий вариант.
-- В проверке двух устройств одна и та же подпись была у карточки в каталоге и у уже добавленной вещи. Тест дожидается закрытия диалога после записи. При офлайн-перезагрузке браузер мог успеть передать изменения, но потерять ответ. Добавлены проверка признака сети перед отправкой, задержка для серии событий подключения и повторное подтверждение сервером идентичного содержимого, только если ревизия продвинулась ровно на одну. При другой правке сохраняется выбор версии. Реальная запись с искусственно потерянным ответом проверена на SQLite в четырёх конфигурациях браузера. Тот же контракт на уровне API проверен на PostgreSQL.
-- На большом экране браузер тратил время на отрисовку размытия за выдвижной панелью. В шести сериях по три запуска отдельно отключались тени, размытие, движение при наведении и их сочетания. Самая медленная реакция на выбор в исходной серии занимала до 192 мс. С одним затемнением при сохранении теней и анимации она заняла до 56 мс. Каталог теперь затемняет фон без размытия.
+**Browser behavior.** Firefox could change connectivity state without firing an online event after an offline restore. Rechecking state on focus and while offline adds no network calls. A 64-character wide-letter name once pushed all controls off a 320 × 256 CSS px screen. Full-window scrolling restored editing and back navigation.
 
-### Измерения на собранной версии
+**Recognition.** Luminance and contour changes raised color matches from 19 to 29 out of 32. The right item appeared among nearby suggestions in 30 cases. The [comparison](vision-benchmark.json) uses tuning images and cannot predict accuracy on unseen photos. Native Android ONNX Runtime processed a shirt mask in about 2.3 seconds and classified it in about 1.8 seconds in the old emulator. A later import ranked shorts first. Selecting trousers from suggestions preserved both photos. That run took 2.32 seconds for segmentation and 2.18 for classification, excluding gallery and card preparation. Browsers use a separate WebAssembly worker.
 
-[Протокол настольного Chromium](performance-web.json) содержит все исходные отсчёты. Для каждого шкафа пять разогревов и 40 замеров с чередованием режима, погоды, повода и истории носки. Предметы повторяют 32 шаблона с отдельными идентификаторами. Время относится к чистой функции подбора. Результаты проверяются на наличие вещей и совместимость уже после остановки таймера.
+**Android recovery.** WebView 91 on Android 12 failed to read a large legacy IndexedDB value after restart. Engineering work on test data produced a JSON backup of five items and one photo. The original record became inaccessible after an engine restart. A reproduced partial record was restored through the system file picker and the photo and diary entry verified. Recovery from device data loss cannot be guaranteed.
 
-При проверке интерфейса использованы пять новых профилей Chromium на каждый размер. Открывается «Сегодня», выбираются три вещи, нажимаются «Собрать образ» и «Надену». Клиент и сервер на одной машине, без задержки мобильной сети. Размер 390 × 844 имитирует касания в Chromium. Значения в таблице — 75-й процентиль по запускам.
+Schema v4 splits large values and still opens a wardrobe with missing photo chunks. Account tests recovered server images and whole records without uploading incomplete copies. Guest tests covered rejecting invalid files, cancellation and confirmed JSON replacement. A full emulator reboot preserved six items, two photos, one saved intention, the city, all original IDs and a byte-identical control photo. Nine chunks each held at most 24,576 code units.
 
-| Окно | LCP | CLS | Самое долгое взаимодействие за сеанс | Запись в IndexedDB | Показ комплекта с записью |
-|---|---:|---:|---:|---:|---:|
-| 1440 × 900 | 248 мс | 0,0007 | 64 мс | 10,6 мс | 65 мс |
-| 390 × 844 | 220 мс | 0 | 48 мс | 22,5 мс | 65 мс |
+**Account recovery.** A PostgreSQL 18 test created two accounts, backed them up, deleted one and restored into a clean database. Replaying the journal left one account, one garment and no sessions.
 
-Показ комплекта измерен от клика до двух кадров браузера после декодирования трёх изображений. Время записи входит в этот интервал. События взаимодействия собираются при длительности от 16 мс. Эти локальные результаты не измеряют INP на реальном трафике. Загрузка моделей и обработка фото выполняются отдельно.
+A catalog card and a saved item once shared a label. The two-device test now waits for the dialog to close after saving. A separate offline reload could lose the reply after a successful write. The client checks connectivity before sending and coalesces reconnection events. The server acknowledges identical content again only when the revision advanced exactly once. Other conflicts retain the user's version choice. A deliberately lost reply was exercised on SQLite in four browser configurations and the same API contract checked on PostgreSQL.
 
-Для отдельного замера подбора на [эмуляторе Android 12](performance-android.json) подключён WebView 91 установленного приложения. В оба движка передана одна и та же собранная функция из текущих исходников. В таблице пары значений показывают медиану и 95-й процентиль в миллисекундах.
+**Rules 1.2.** Consider up to eight ratings over 42 days for similar occasions and temperature differences below six degrees. Shoes and upper layers have independent adjustments. Warmth uses actual wear including swaps. Style and repetition are separate. `ui/preferences.spec.ts` covers diary and exclusion changes. Fabric filters support common names and custom terms. Only explicit sample materials are prefilled. Users can hide items with unknown composition. Pins and removals take priority over accessory suggestions.
 
-| Вещей | Chromium 161 на Linux | Android 12 в эмуляторе |
-|---:|---:|---:|
-| 5 | 0,1 / 0,2 | 0,7 / 1,3 |
-| 30 | 3,4 / 9,1 | 5,4 / 28,5 |
-| 150 | 10,4 / 31,8 | 22,8 / 75,8 |
-| 500 | 11,3 / 31,5 | 37,3 / 95,2 |
+**Rules 1.3.** Removable layers can go back on for a cool trip home. A test wardrobe included a shirt, sweater, jeans, three pairs of shoes and a bomber. For office and dinner at 14°C falling to 9°C, the bomber appeared unless in laundry or explicitly removed. A 23°C evening kept the lighter option.
 
-Цель 300 мс для 150 вещей выполнена в обоих лабораторных прогонах. Проверка на реальном согласованном телефоне остаётся открытой.
+**Rendering.** Six series of three runs isolated shadows, panel blur, hover motion and combinations. The slowest selection response improved from 192 ms to 56 ms by dimming the catalog background without blur while preserving shadows and animation.
 
-### Контроль поставки
+### Lab measurements
 
-- После установки обновления поверх предыдущей версии в эмуляторе Android 12 сохранились [комплект дня](screens/android-updated.png), [гардероб](screens/android-update-closet.png) из шести вещей с двумя фотографиями, город и одна запись дневника. Контрольная фотография вновь совпала по содержимому. Выполнены два локальных теста Android и проверка упакованных ресурсов на эмуляторе. Проверочная подпись APK предназначена для установки на тестовое устройство.
-- Для iOS проверены настройки доступа, структура Swift-пакетов, каталоги ресурсов, модели и состав готового веб-интерфейса в проекте Xcode. Подписанный IPA, испытания на Mac, физическом iPhone или iPad отсутствуют.
-- Изображения «Сегодня» и «Гардероба» зафиксированы в самом проекте. В отдельном запуске с тем же примером, датой 28 декабря 2026 года и Chromium 161 настольный снимок совпал. На мобильном «Сегодня» у 23 пикселей из 329 160 разница больше 12 единиц в одном из каналов. На мобильном «Гардеробе» таких пикселей 75. Это проверка стабильности рендеринга относительно собственных образцов.
-- Подготовлена [Студия](STUDIO.md) в виде одного автономного HTML-файла. [Проверка магазина](screens/studio-shop.png), [редактор выпуска](screens/studio-editor.png) и [сводка пилота](screens/studio-pilot.png) протестированы в Chromium, Firefox и WebKit с отключённой сетью на десяти ширинах от 320 до 1440 пикселей. Проведены загрузка файлов, дельта, повтор события, полный возврат, фильтрация, скачивание, открытие выпуска, смена порядка правил, отказ от личной копии вместо отчёта и сброс. HTTP-запросов не зафиксировано. Автоматические проверки axe в Chromium прошли после исправления разметки списка показателей.
+The [desktop Chromium record](performance-web.json) contains raw readings. Each wardrobe size used five warmups and 40 measurements varying mode, weather, occasion and wear history. Fixtures repeated 32 templates with unique IDs. Timing captured the selection function alone. Item and compatibility checks followed the timer.
 
-- Общая проверка прошла без пропусков и повторных запусков отдельных случаев в финальной серии. Пройдены 49 тестов логики, хранилища и сервера. Выполнены проверка типов и ESLint. Все 35 браузерных сценариев прошли в каждом из четырёх вариантов, всего 140. В [протоколе проверок](verification.json) перечислены названия случаев, конфигурации и времена. Название safari в файле обозначает мобильную конфигурацию движка WebKit под Linux.
-- Архив Linux x86-64 распакован в отдельный каталог. С собственным Node.js пройдены ещё пять сценариев в Chromium — карточка PNG, замена с подтверждением носки, аккаунт в двух сеансах, повторное открытие без сети и исключения по ткани с отзывом о тепле. Проверены команды для снимка и восстановления SQLite, импорта остатков, двух одинаковых оплат с одним начислением, полного возврата, остановки кампании, проверки скачанного выпуска и сводки пяти вымышленных отчётов. Файлы сайта и автономная Студия в распакованной версии совпадают с оригиналами.
+Five fresh Chromium profiles per viewport opened Today, chose three items, built an outfit and recorded intent. Client and server shared one machine. The 390 × 844 viewport simulated touch without mobile network delays. Values are p75 across runs.
+
+| Viewport | LCP | CLS | Longest interaction | IndexedDB write | Outfit paint with write |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1440 × 900 | 248 ms | 0.0007 | 64 ms | 10.6 ms | 65 ms |
+| 390 × 844 | 220 ms | 0 | 48 ms | 22.5 ms | 65 ms |
+
+Paint ran from click through decoding three images and two browser frames, including persistence. Interaction events had a 16 ms minimum. These measurements exclude field INP, model loading and image processing.
+
+The [Android 12 emulator run](performance-android.json) used the installed app's WebView 91. Both engines received the same built selection function. Values show median / p95 in milliseconds.
+
+| Items | Chromium 161 on Linux | Android 12 emulator |
+| ---: | ---: | ---: |
+| 5 | 0.1 / 0.2 | 0.7 / 1.3 |
+| 30 | 3.4 / 9.1 | 5.4 / 28.5 |
+| 150 | 10.4 / 31.8 | 22.8 / 75.8 |
+| 500 | 11.3 / 31.5 | 37.3 / 95.2 |
+
+Both lab runs met the 300 ms target for 150 items. A physical reference phone still needs testing.
+
+### Release checks
+
+- An in-place Android 12 emulator upgrade preserved the day's outfit, six garments, two photos, city and diary entry. The control photo matched again. Two local Android tests and an emulator resource check ran. The APK used a test signature.
+- iOS checks covered permissions, Swift package structure, assets, models and embedded UI. No signed IPA, Mac build or physical iPhone or iPad test was available.
+- In Chromium 161 with December 28 fixed, the original desktop reference matched. Of 329,160 mobile pixels, 23 on Today and 75 in Wardrobe differed by over 12 in a channel. This measured stability against the original build's own references.
+- The offline [Studio](STUDIO.md) file went through store, editorial and pilot workflows in Chromium, Firefox and WebKit at ten widths from 320 to 1440 px. Checks included loading files, applying a delta, duplicate events, a full refund, filters, downloads, reopening an edition, rule ordering, rejecting a personal backup and resetting. No HTTP requests were observed. Chromium axe checks passed after correcting metrics list markup.
+- Type checking, ESLint and 49 logic, storage and server tests passed. All 35 browser scenarios passed in four configurations, 140 cases without skips or individual retries in the final series. The [verification record](verification.json) lists cases, configurations and times. Its `safari` project means mobile WebKit on Linux.
+- A separately extracted Linux x86-64 package used bundled Node.js for five more Chromium journeys covering PNG export, swap and wear confirmation, two account sessions, offline reopening and fabric exclusions with warmth feedback. Operator checks covered SQLite snapshot and restore, stock import, duplicate payments yielding one fee, full refund, campaign pause, downloaded edition validation and five fictional pilot reports. Extracted site and Studio files matched the originals.

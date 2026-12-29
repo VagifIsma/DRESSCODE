@@ -32,12 +32,12 @@ const SizeChart = lazy(() => import('./components/SizeChart'))
 const Photos = lazy(() => import('./components/Photos'))
 const Nearby = lazy(() => import('./components/Nearby'))
 const pages = {
-  today: { title: 'Сегодня', icon: CalendarDays },
-  ideas: { title: 'Идеи', icon: Layers },
-  closet: { title: 'Гардероб', icon: Shirt },
-  looks: { title: 'Образы', icon: Bookmark },
-  map: { title: 'Карта', icon: MapPin },
-  profile: { title: 'Профиль', icon: UserRound },
+  today: { title: 'Today', icon: CalendarDays },
+  ideas: { title: 'Ideas', icon: Layers },
+  closet: { title: 'Wardrobe', icon: Shirt },
+  looks: { title: 'Outfits', icon: Bookmark },
+  map: { title: 'Map', icon: MapPin },
+  profile: { title: 'Profile', icon: UserRound },
 }
 function urlTab(): Tab {
   const key = location.hash.slice(1)
@@ -47,10 +47,10 @@ function Header() {
   const { go, tab, open } = useApp()
   return (
     <header className="masthead">
-      <button className="wordmark" aria-label="DRESSCODE — Сегодня" onClick={() => go('today')}>
+      <button className="wordmark" aria-label="DRESSCODE — Today" onClick={() => go('today')}>
         DRESSCODE
       </button>
-      <nav aria-label="Основные разделы">
+      <nav aria-label="Main navigation">
         {(Object.keys(pages) as Tab[]).map((k) => {
           const { title, icon: Icon } = pages[k]
           return (
@@ -70,14 +70,14 @@ function Header() {
         <button
           type="button"
           className="head-add"
-          aria-label="Добавить вещь в гардероб"
+          aria-label="Add item to wardrobe"
           onClick={() => open({ kind: 'pick' })}
         >
           <Plus size={19} />
-          <span>Добавить вещь</span>
+          <span>Add item</span>
         </button>
         <span className="separator" />
-        <IconButton label="Профиль" className="profile-link" onClick={() => go('profile')}>
+        <IconButton label="Profile" className="profile-link" onClick={() => go('profile')}>
           <CircleUserRound size={27} />
         </IconButton>
       </div>
@@ -103,8 +103,8 @@ function Overlay({ sheet }: { sheet: Sheet }) {
       return (
         <Suspense
           fallback={
-            <SheetFrame title="Собрать образ">
-              <p>Открываем…</p>
+            <SheetFrame title="Build an outfit">
+              <p>Opening…</p>
             </SheetFrame>
           }
         >
@@ -115,8 +115,8 @@ function Overlay({ sheet }: { sheet: Sheet }) {
       return (
         <Suspense
           fallback={
-            <SheetFrame title="Чем дополнить?">
-              <p>Открываем…</p>
+            <SheetFrame title="What’s missing?">
+              <p>Opening…</p>
             </SheetFrame>
           }
         >
@@ -133,8 +133,8 @@ function Overlay({ sheet }: { sheet: Sheet }) {
       return (
         <Suspense
           fallback={
-            <SheetFrame title="Мерки по фото">
-              <p>Открываем…</p>
+            <SheetFrame title="Measure from photos">
+              <p>Opening…</p>
             </SheetFrame>
           }
         >
@@ -145,8 +145,8 @@ function Overlay({ sheet }: { sheet: Sheet }) {
       return (
         <Suspense
           fallback={
-            <SheetFrame title="Сверить размер">
-              <p>Открываем…</p>
+            <SheetFrame title="Check size">
+              <p>Opening…</p>
             </SheetFrame>
           }
         >
@@ -165,8 +165,8 @@ function Overlay({ sheet }: { sheet: Sheet }) {
       return (
         <Suspense
           fallback={
-            <SheetFrame title="Добавить по фото">
-              <div className="drawer-body">Открываем камеру и галерею…</div>
+            <SheetFrame title="Add from photo">
+              <div className="drawer-body">Opening camera and photo library…</div>
             </SheetFrame>
           }
         >
@@ -242,7 +242,7 @@ export function App() {
     document.title = pages[tab].title + ' — DRESSCODE'
   }, [tab])
   useEffect(() => {
-    const refreshed = (e: Event) => notify('Доступно обновление', (e as CustomEvent).detail, 'Обновить')
+    const refreshed = (e: Event) => notify('Update available', (e as CustomEvent).detail, 'Update')
     window.addEventListener('dresscode-update', refreshed)
     return () => window.removeEventListener('dresscode-update', refreshed)
   }, [notify])
@@ -283,7 +283,7 @@ export function App() {
                 })
             })
             .catch(() => {
-              if (live) notify('Не удалось вернуть снимок. Выбери его ещё раз.')
+              if (live) notify('Couldn’t recover the photo. Please select it again.')
             })
         })
       },
@@ -324,7 +324,7 @@ export function App() {
     >
       <div className="shell">
         <button className="skip" onClick={() => main.current?.focus()}>
-          К содержанию
+          Skip to content
         </button>
         <Header />
         {!hasModal && session.limit && (
@@ -335,9 +335,9 @@ export function App() {
         )}
         {!!session.cache.missingPhotos?.length && (
           <div role="alert" className="storage-error">
-            Часть фото недоступна. Вещи и образы сохранены.{' '}
+            Some photos are unavailable. Your items and outfits are safe.{' '}
             <button className="text-link" onClick={() => open({ kind: 'data' })}>
-              Данные и копия
+              Data and backups
             </button>
           </div>
         )}
@@ -348,14 +348,14 @@ export function App() {
         )}
         {session.cache.key !== 'guest' && ['conflict', 'expired', 'error'].includes(session.sync) && (
           <button className="offline full" onClick={() => open({ kind: 'account' })}>
-            Проверить синхронизацию →
+            Check sync →
           </button>
         )}
-        {!online && <div className="offline">Без сети · Гардероб доступен на устройстве</div>}
+        {!online && <div className="offline">Offline · Your wardrobe is available on this device</div>}
         <main tabIndex={-1} ref={main}>
           {(tab === 'ideas' || (tab === 'today' && !v.items.length)) && <Discover />}
           {tab === 'map' && (
-            <Suspense fallback={<p>Открываем карту Баку…</p>}>
+            <Suspense fallback={<p>Opening the map of Baku…</p>}>
               <Nearby key={target} target={target} />
             </Suspense>
           )}
@@ -382,7 +382,7 @@ export function App() {
               {notice.label}
             </button>
           )}
-          <IconButton label="Скрыть сообщение" onClick={() => setNotice(undefined)}>
+          <IconButton label="Dismiss message" onClick={() => setNotice(undefined)}>
             <X size={17} />
           </IconButton>
         </div>

@@ -5,70 +5,72 @@ const button = (p: Page, name: string | RegExp) =>
 const click = (p: Page, name: string | RegExp) => button(p, name).click()
 async function prime(p: Page) {
   await p.goto('/')
-  await click(p, 'Выбрать свои вещи')
+  await click(p, 'Choose my items')
   for (const i of [
-    'Джемпер в рубчик',
-    'Брюки с защипами',
-    'Белые кеды',
-    'Кожаные лоферы',
-    'Прямые джинсы',
-    'Ботинки челси',
+    'Ribbed sweater',
+    'Pleated trousers',
+    'White sneakers',
+    'Leather loafers',
+    'Straight-leg jeans',
+    'Chelsea boots',
   ])
     await click(p, i)
-  await click(p, 'Собрать образ')
-  await expect(button(p, 'Надену')).toBeVisible()
+  await click(p, 'Build an outfit')
+  await expect(button(p, "I'll wear this")).toBeVisible()
 }
 
 test('manual builder keeps the selected garment, completes a look and saves a named favorite', async ({
   page: p,
 }) => {
   await prime(p)
-  await click(p, 'Образы')
-  await click(p, 'Собрать образ')
-  await click(p, 'Прямые джинсы')
-  await click(p, 'Дополнить')
-  await expect(p.getByRole('group', { name: /Состав образа.*Прямые джинсы/ })).toBeVisible()
-  await click(p, 'Кожаные лоферы')
-  if (!(await button(p, 'Сохранить').isEnabled())) await click(p, 'Кожаные лоферы')
-  await p.getByLabel('Название образа').fill('В выходной')
-  await click(p, 'Сохранить')
-  await expect(p.getByRole('heading', { name: 'В выходной' })).toBeVisible()
+  await click(p, 'Outfits')
+  await click(p, 'Build an outfit')
+  await click(p, 'Straight-leg jeans')
+  await click(p, 'Complete outfit')
+  await expect(p.getByRole('group', { name: /Outfit items.*Straight-leg jeans/ })).toBeVisible()
+  await click(p, 'Leather loafers')
+  if (!(await button(p, 'Save').isEnabled())) await click(p, 'Leather loafers')
+  await p.getByLabel('Outfit name').fill('Weekend plans')
+  await click(p, 'Save')
+  await expect(p.getByRole('heading', { name: 'Weekend plans' })).toBeVisible()
   await p.reload()
   await p.locator('.look-open').click()
-  await click(p, 'Выбрать на сегодня')
-  await expect(p.locator('.cutout.shoes')).toHaveAttribute('title', 'Кожаные лоферы')
-  await expect(p.locator('.cutout.bottom')).toHaveAttribute('title', 'Прямые джинсы')
+  await click(p, 'Wear today')
+  await expect(p.locator('.cutout.shoes')).toHaveAttribute('title', 'Leather loafers')
+  await expect(p.locator('.cutout.bottom')).toHaveAttribute('title', 'Straight-leg jeans')
 })
 test('natural description and a negative temperature are visible and correctable', async ({
   page: p,
 }) => {
   await prime(p)
-  await click(p, 'Планы и погода')
-  await p.getByText('Описать день своими словами').click()
-  await p.getByLabel('Описание дня').fill('Утром в офис, вечером на ужин, хочу в этих джинсах')
-  await click(p, 'Заполнить по описанию')
-  await expect(button(p, /Прямые джинсы Открепить/)).toBeVisible()
-  await p.getByLabel('Сейчас, °C').fill('-2')
-  await p.getByLabel('Позже, °C').fill('-3')
-  await click(p, 'Подобрать образ')
-  await expect(p.locator('.headline h1')).toContainText('В офис и на ужин')
+  await click(p, 'Plans and weather')
+  await p.getByText('Describe your day in your own words').click()
+  await p
+    .getByLabel('Day description')
+    .fill('Office this morning, dinner tonight, I want to wear these jeans')
+  await click(p, 'Fill in from description')
+  await expect(button(p, /Straight-leg jeans Unpin/)).toBeVisible()
+  await p.getByLabel('Now, °C').fill('-2')
+  await p.getByLabel('Later, °C').fill('-3')
+  await click(p, 'Suggest an outfit')
+  await expect(p.locator('.headline h1')).toContainText('From work to dinner')
   await expect(p.locator('.weather')).toContainText('-2°')
-  await expect(p.locator('.cutout.bottom')).toHaveAttribute('title', 'Прямые джинсы')
+  await expect(p.locator('.cutout.bottom')).toHaveAttribute('title', 'Straight-leg jeans')
 })
 fixtureTest(
   'a city is searched locally and the hourly weather influences shoes',
   async ({ page: p }) => {
     await prime(p)
     await p.locator('.weather').click()
-    await click(p, 'Прогноз по городу')
-    await p.getByLabel('Поиск города').fill('Баку')
-    await button(p, /Баку Азербайджан/)
+    await click(p, 'City forecast')
+    await p.getByLabel('Search cities').fill('Baku')
+    await button(p, /Baku Azerbaijan/)
       .first()
       .click()
     await expect(p.locator('.weather-summary')).toContainText('13°')
-    await click(p, 'Подобрать образ')
-    await expect(p.locator('.cutout.shoes')).toHaveAttribute('title', 'Ботинки челси')
+    await click(p, 'Suggest an outfit')
+    await expect(p.locator('.cutout.shoes')).toHaveAttribute('title', 'Chelsea boots')
     await p.reload()
-    await expect(p.locator('.weather')).toContainText('Баку')
+    await expect(p.locator('.weather')).toContainText('Baku')
   },
 )

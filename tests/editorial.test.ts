@@ -21,7 +21,7 @@ const winter = {
   rules: [
     {
       ...baseEdition.rules[0],
-      cities: ['Баку'],
+      cities: ['Baku'],
       contexts: ['office' as const],
       exclude: ['sport' as const],
     },
@@ -59,7 +59,7 @@ test('editorial filters are local and optional, expiry and opt-out use the same 
   const rule = () => conditionsFor(v.day, v.profile, winter)
   assert.equal(rule(), undefined)
   v.day.occasion = 'office'
-  v.day.weather.place = { city: 'Баку', latitude: 40, longitude: 49, timezone: 'Asia/Baku' }
+  v.day.weather.place = { city: 'Baku', latitude: 40, longitude: 49, timezone: 'Asia/Baku' }
   assert.equal(rule()?.id, 'accent')
   v.day.second = 'sport'
   assert.equal(rule(), undefined)

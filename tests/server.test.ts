@@ -29,10 +29,10 @@ test('two devices sync by account, concurrent edit is preserved, logout and dele
       headers,
       payload: { revision, vault: { ...account.vault, items: [{ ...fromTemplate(library[0]), name }] } },
     })
-  assert.equal((await write(a, 1, 'Моя куртка')).json().revision, 2)
-  assert.equal((await write(b, 1, 'Старая копия')).statusCode, 409)
+  assert.equal((await write(a, 1, 'My jacket')).json().revision, 2)
+  assert.equal((await write(b, 1, 'Old copy')).statusCode, 409)
   const read = await app.inject({ url: '/api/vault', headers: b })
-  assert.equal(read.json<Remote>().vault.items[0].name, 'Моя куртка')
+  assert.equal(read.json<Remote>().vault.items[0].name, 'My jacket')
   const resend = () =>
     app.inject({
       method: 'PUT',
@@ -42,7 +42,7 @@ test('two devices sync by account, concurrent edit is preserved, logout and dele
     })
   assert.deepEqual((await resend()).json(), { revision: 2 })
   assert.equal(read.headers['cache-control'], 'private, no-store')
-  assert.equal((await write(b, 2, 'Любимая куртка')).statusCode, 200)
+  assert.equal((await write(b, 2, 'Favorite jacket')).statusCode, 200)
   assert.equal((await resend()).statusCode, 409)
   assert.equal((await app.inject({ method: 'POST', url: '/api/logout', headers: b })).statusCode, 200)
   assert.equal((await app.inject({ url: '/api/session', headers: b })).statusCode, 401)
@@ -65,7 +65,7 @@ test('two devices sync by account, concurrent edit is preserved, logout and dele
 })
 test('forecast respects local hour, rain and return time, description is editable', () => {
   const v = fresh()
-  const day = interpret('В офис, потом на ужин до 18, много пешком', v.day)
+  const day = interpret('Office, then dinner, home by 6 pm, lots of walking', v.day)
   assert.deepEqual(
     [day.occasion, day.second, day.walking, day.returnHour],
     ['office', 'dinner', true, 18],
@@ -79,7 +79,7 @@ test('forecast respects local hour, rain and return time, description is editabl
       weather_code: [1, 1, 61, 71],
       precipitation_probability: [0, 10, 20, 100],
     },
-    { city: 'Баку', latitude: 40.38, longitude: 49.89, timezone: 'Asia/Baku' },
+    { city: 'Baku', latitude: 40.38, longitude: 49.89, timezone: 'Asia/Baku' },
     day.returnHour,
     at,
   )

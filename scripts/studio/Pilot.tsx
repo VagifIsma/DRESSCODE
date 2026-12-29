@@ -17,11 +17,11 @@ export function Pilot() {
   )
   const input = (
     <Files
-      label="Загрузить отчёты"
+      label="Load reports"
       accept=".json"
       multiple
       dark
-      help="Выбери сразу все добровольные отчёты JSON одной группы. Личные копии гардеробов не подходят."
+      help="Select all JSON reports shared by volunteers in one group. Leave out personal wardrobe backups."
       load={async (files) => {
         const entries = await Promise.all(
           files
@@ -31,7 +31,7 @@ export function Pilot() {
                 return readPilot(chooseJson(await file.text()))
               } catch (e) {
                 throw Error(
-                  'Файл ' + (index + 1) + '. ' + (e instanceof Error ? e.message : 'Проверь формат.'),
+                  'File ' + (index + 1) + '. ' + (e instanceof Error ? e.message : 'Check the format.'),
                   { cause: e },
                 )
               }
@@ -45,15 +45,15 @@ export function Pilot() {
   if (!all.length)
     return (
       <Start
-        kicker="03 / Пилот"
+        kicker="03 / Pilot"
         title={
           <>
-            Повторный
+            Repeat
             <br />
-            выбор
+            use
           </>
         }
-        summary="Посмотри, сколько людей действительно надели предложенные комплекты и вернулись на второй неделе."
+        summary="See how many participants wore suggested outfits and returned in the second week."
         action={input}
         pieces={['bomber', 'cream', 'trousers', 'loafers'].map((k) => byAsset[k])}
         demo={() => {
@@ -62,18 +62,18 @@ export function Pilot() {
         }}
       />
     )
-  const seconds = (s: number | null) => (s === null ? 'Нет замеров' : s.toLocaleString('ru') + ' с')
+  const seconds = (s: number | null) => (s === null ? 'No data' : s.toLocaleString('en-US') + ' s')
   return (
     <div className="report">
       <div className="heading">
         <div>
-          <div className="eyebrow">03 / Пилот · 14 дней</div>
-          <h1>Повторный выбор</h1>
+          <div className="eyebrow">03 / Pilot · 14 days</div>
+          <h1>Repeat use</h1>
         </div>
         <div className="right">
           <Demo show={demo} />
           <Reset
-            label="Закрыть отчёты"
+            label="Close reports"
             onReset={() => {
               set([])
               change('30')
@@ -85,7 +85,7 @@ export function Pilot() {
       </div>
       <div className="pilot-total">
         <label>
-          Участников на старте
+          Initial enrollment
           <input
             type="number"
             min={codes}
@@ -95,41 +95,48 @@ export function Pilot() {
           />
         </label>
         <p className="sub">
-          Учитывай и тех, кто перестал участвовать. Загружено файлов — {all.length}, уникальных кодов —{' '}
-          {codes}.
+          Include participants who dropped out. {all.length} files loaded · {codes} unique IDs
         </p>
       </div>
       {!summary ? (
         <p role="alert" className="error">
-          Укажи целое число участников от {codes} до 1 000 000.
+          Enter a whole number between {codes} and 1,000,000.
         </p>
       ) : (
         <>
           <dl className="stats">
             <Stat
-              name="Возвращались"
-              n={summary.eligible + ' из ' + summary.enrolled}
-              sub="Носили в три разных дня, хотя бы раз на второй неделе"
+              name="Returning participants"
+              n={summary.eligible + ' of ' + summary.enrolled}
+              sub="Wore a suggested outfit on at least three days, including one in week two"
             />
-            <Stat name="На второй неделе" n={summary.secondWeek} sub="Носили от двух дней" />
-            <Stat name="Подтверждений" n={summary.confirmed} sub="Дней в предложенном комплекте" />
-            <Stat name="Меняли комплект" n={summary.changed} sub="Дней с поправкой после решения" />
+            <Stat
+              name="Active in week two"
+              n={summary.secondWeek}
+              sub="Wore suggested outfits on at least two days"
+            />
+            <Stat name="Confirmed wear" n={summary.confirmed} sub="Days wearing a suggested outfit" />
+            <Stat
+              name="Outfit changes"
+              n={summary.changed}
+              sub="Days with changes after the initial decision"
+            />
           </dl>
           <div className="spread">
             <div>
-              <h2>Данные группы</h2>
+              <h2>Group results</h2>
               <div className="bars">
                 {[
-                  ['Получены отчёты', summary.reports],
-                  ['Охвачены две недели', summary.completed],
-                  ['Есть с чем сравнить время', summary.paired],
-                  ['Выбирают быстрее', summary.faster],
+                  ['Reports received', summary.reports],
+                  ['Full two weeks covered', summary.completed],
+                  ['Participants with paired measurements', summary.paired],
+                  ['Participants who chose faster', summary.faster],
                 ].map(([text, value]) => (
                   <div key={text}>
                     <div className="between">
                       <span>{text}</span>
                       <b>
-                        {value} из {n}
+                        {value} of {n}
                       </b>
                     </div>
                     <div className="bar">
@@ -141,60 +148,60 @@ export function Pilot() {
               <Note>
                 <b>{summary.verdict}</b>
                 <p>
-                  Для оценки по исходным критериям нужны полные данные 30 человек. Проверь сопоставимость
-                  дней и согласие на участие.
+                  The original criteria require complete data from 30 participants. Check that the days
+                  are comparable and that participants gave consent.
                 </p>
               </Note>
             </div>
             <aside>
-              <h2>Время выбора</h2>
+              <h2>Time to choose</h2>
               <dl className="lines">
                 <div>
-                  <dt>Первый раз, медиана</dt>
+                  <dt>First choice, median</dt>
                   <dd>{seconds(summary.firstMedian)}</dd>
                 </div>
                 <div>
-                  <dt>Повторно, медиана</dt>
+                  <dt>Repeat choices, median</dt>
                   <dd>{seconds(summary.medianSeconds)}</dd>
                 </div>
                 <div>
-                  <dt>Повторно, 90-й процентиль</dt>
+                  <dt>Repeat choices, 90th percentile</dt>
                   <dd>{seconds(summary.p90Seconds)}</dd>
                 </div>
                 <div>
-                  <dt>Дней с открытием</dt>
+                  <dt>Days participants started choosing</dt>
                   <dd>{summary.opened}</dd>
                 </div>
                 <div>
-                  <dt>Без решения</dt>
+                  <dt>Days without a decision</dt>
                   <dd>{summary.incomplete}</dd>
                 </div>
               </dl>
               <small>
-                Для повторных решений сначала считается медиана каждого участника. Интервалы длиннее 15
-                минут исключаются. «Надену» учитывается как решение. Факт носки подтверждается отдельно в
-                дневнике.
+                For repeat choices, we calculate each participant’s median first. We exclude intervals
+                over 15 minutes. Selecting “I'll wear this” counts as a decision. Participants confirm
+                what they wore separately in their diary.
               </small>
             </aside>
           </div>
           {all.length !== codes && (
             <Note>
-              Обнаружены повторы. Для одинаковых кодов использованы самые длинные наблюдения с наибольшим
-              числом событий.
+              Duplicate IDs found. We kept the longest report for each ID. For ties, we used the report
+              with the most events.
             </Note>
           )}
           <div className="actions end">
             <Save name="dresscode-pilot-summary.json" value={{ demo, ...summary }}>
-              Скачать сводку
+              Download summary
             </Save>
             <button className="light" onClick={() => window.print()}>
               <Printer />
-              Печать сводки
+              Print summary
             </button>
           </div>
           <small>
-            В сводку входят только общие результаты. Чтобы изменить набор файлов, закрой отчёты и загрузи
-            новую группу.
+            The summary includes only group totals and statistics. To change the files, close the reports
+            and load a new group.
           </small>
         </>
       )}

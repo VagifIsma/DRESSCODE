@@ -1,37 +1,36 @@
-# DRESSCODE · Студия
+# Dress Code Studio
 
-**Открой DRESSCODE-studio.html двойным щелчком** в современном браузере. В поставке Linux файл лежит рядом со скриптом запуска. В исходном проекте создай его командой `npm run studio:build` и открой из каталога `delivery`. Для Студии не нужны сервер, учётная запись или доступ к сети. Она предназначена для команды, которая готовит данные для приложения.
+Open `DRESSCODE-studio.html` in a modern browser. The Linux package puts it beside the launcher. From source, run `npm run studio:build` and open the file in `delivery`. Studio works offline without a server or account.
 
-Открой «Магазины → Открыть учебный пример», затем попробуй «Учесть оплату» и «Полный возврат». Вкладки сохраняют текущее состояние при переключении. При обновлении или закрытии окна оно исчезает. Скачай нужные результаты заранее.
+Start with **Stores → Open sample**. Try **Record payment**, then **Full refund**. Switching sections preserves work. **Download your results before refreshing or closing the tab.**
 
-## Магазины
+## Stores
 
-1. В учебном примере разверни «Шаблоны для магазина». Скачай кампанию JSON, полные остатки CSV и изменения CSV. Сроки у вымышленных позиций короткие. Для нового занятия открой пример заново. Учебные показы выключены.
-2. Подготовь кампанию и полный файл магазина по правилам из [PARTNERS.md](PARTNERS.md). В разделе «Магазины» нажми «Проверить файлы» и выбери оба файла вместе. Поддерживается UTF-8. Ошибка в строке останавливает импорт всего набора. После закрытия примера нужны исходные файлы магазина.
-3. Проверь город и филиал, вариант, размер, стоимость, остаток и актуальность. Поиск, фильтры и переключение страниц меняют список. Счётчики вверху показывают всю кампанию. «Могут попасть в выдачу» учитывает период, флаг показа, бюджет и доступность. Личные ограничения и состав своего шкафа покупатель проверяет в приложении.
-4. Нажми «Обновить из CSV» для изменений. В учебном примере остаются 30 вариантов в наличии и один с нулём. Студия не переписывает исходные файлы и не меняет данные сервера.
-5. Для настоящей кампании загрузи события. На файл приходится одно событие JSON с кодом заказа без персональных данных, кодом кампании, типом `paid` или `refund` и полной суммой заказа в AZN. При загрузке группы сначала учитываются оплаты. Повтор события с той же суммой не прибавляет деньги. Частичный возврат не поддерживается.
-6. «Скачать сводку» даёт агрегаты JSON. Для передачи оператору потребуются и исходные файлы. «Печать сводки» включает текущую страницу списка. Сумма начисления расчётная. Списание, банковская оплата, заключение договора и публикация рекламы в Студии отсутствуют.
+1. Expand the sample store templates. Download the campaign JSON, full inventory CSV and changes CSV. Sample stock expires quickly. Reopen the example for new dates. Sample placements are disabled.
+2. Prepare real files using the [operator guide](PARTNERS.md). Select **Check files** and open the campaign and full inventory together. Use UTF-8. A single invalid row stops the import. Keep the originals to reopen the review.
+3. Verify city, branch, variant, size, price, stock and freshness. Search, filters and pagination change the list. Top counters cover the whole campaign. Eligibility accounts for dates, enabled status, budget and availability. The shopper's app handles personal constraints and wardrobe compatibility.
+4. Choose **Update from CSV** to apply changes. The example leaves 30 variants available and one at zero. Studio leaves the input files and server untouched.
+5. For a real campaign choose **Load events**. Each JSON file contains one nonpersonal order code, campaign ID, `paid` or `refund` event and full order amount in AZN. Batch imports apply payments first. Identical repeats add no money. Partial refunds are unsupported.
+6. **Download summary** saves JSON totals. Give the operator the original files too. **Print summary** includes the current list page. Fees are estimates. Payments, contracts and ad publication happen outside Studio.
 
-## Редакция
+## Editorial
 
-1. Открой «Редакция». Введи новый код выпуска и дату. В готовом примере можно изменить сочетание, заголовок и обоснование. На большой ширине рядом с формой виден коллаж из каталога, на телефоне он под формой.
-2. Подбери период от 1 до 28 дней, заполни источник, сезон и редактора. По желанию задай города, поводы, исключения и обязательные категории. Укажи реальное основание для правила. Сама Студия не получает сведения о популярности вещей.
-3. Кнопка «+ Приём» добавляет следующее правило. Перемещай его кнопками «Выше» и «Ниже». Первым поставь самое узкое правило, если интервалы и поводы пересекаются. В режиме «Смелее» применяется первый подходящий приём. Пример из каталога иллюстрирует правило. Результат конкретного человека зависит от погоды, ограничений и наличия вещей.
-4. Нажми «Скачать выпуск». Проверяются даты, уникальность кодов внутри выпуска, ограничения полей, сочетания и размер файла до 128 КБ. Резервные коды `current` и `studio-01` нельзя экспортировать как новые выпуски. Скачанный JSON можно снова открыть и изменить. Подтверди замену черновика только после сохранения текущего.
-5. Отправка на рабочий сервер выполняется отдельно владельцем. Команды проверки, публикации и возврата к предыдущей версии описаны в [PARTNERS.md](PARTNERS.md). Если код уже использован на сервере, задай новый.
+1. Open **Editorial** and enter a new edition ID and date. Edit the sample combination, headline and explanation. The catalog preview sits beside the form on wide screens and below it on phones.
+2. Choose 1–28 days and enter a source, season and editor. Optionally specify cities, occasions, exceptions and required categories. Explain the actual basis for the tip. Studio has no live popularity feed.
+3. Choose **Add tip** and reorder tips with **Move up** or **Move down**. Put the most specific rule first when dates or occasions overlap. The first match applies in the bolder mode. The catalog illustrates the rule. Personal results depend on weather, restrictions and available clothes.
+4. **Download edition** validates dates, unique rule IDs, fields, combinations and a 128 KB file limit. Reserved IDs `current` and `studio-01` cannot identify new editions. Use **Open edition** to edit saved JSON. Save your draft before confirming replacement.
+5. The server owner checks, publishes or rolls back separately using the [operator commands](PARTNERS.md). Choose another ID if the server has seen it before.
 
-## Пилот
+## Pilot
 
-Выбери добровольные отчёты `dresscode-pilot-1` одной группы. Укажи численность на старте, включая ушедших. Тестовый пример содержит пять вымышленных отчётов при 30 приглашённых. Он демонстрирует состояние неполных данных.
+Use **Load reports** for voluntary `dresscode-pilot-1` reports from one cohort. Enter original enrollment, including withdrawals. The sample shows incomplete coverage with five fictional reports from 30 invitees.
 
-- Намерение «Надену» определяет время принятия решения. Подтверждение фактической носки в дневнике учитывается отдельно.
-- Возвратом считается носка предложенного комплекта минимум в три разных дня за первые 14 дней с хотя бы одним днём на второй неделе. Несколько записей одного дня не дают дополнительные дни.
-- При повторе кода берётся более длительный отчёт, затем файл с большим числом событий. При полном совпадении этих признаков оставь только последнюю выгрузку перед загрузкой.
-- Проверь, что периоды и версии правил сопоставимы, а люди согласились на участие. Для окончательного решения нужны наблюдения и проверка условий из плана.
-- «Скачать сводку» сохраняет агрегаты без индивидуальных кодов, списка событий и содержимого шкафов. При загрузке копии гардероба Студия отклоняет её. Выбирай только отчёты пилота.
+- **I'll wear this** marks the decision time. Diary confirmation records actual wear separately.
+- Repeat use means wearing suggested outfits on at least three distinct days in the first 14, including at least one in week two. Multiple entries on one day count once.
+- Duplicate codes resolve to the longest period, then the most events. Keep only the latest export for exact ties.
+- Confirm consent, comparable periods and comparable rule versions. The final decision also requires observation and the conditions in the product plan.
+- **Download summary** excludes participant codes, individual events and wardrobe content. Studio rejects wardrobe backups. Select only pilot reports.
 
-## Где остаются данные
+## Data handling
 
-Студия обрабатывает выбранные файлы в памяти страницы. Принимаются до 150 файлов за раз, до 12 МБ каждый и до 32 МБ вместе. Изображения каталога и шрифты встроены. Исходные файлы, скачанные отчёты, сохранённый PDF и история загрузок находятся под управлением устройства и браузера. Учитывай это при работе за общим компьютером. Для очистки одного раздела используй действие закрытия с подтверждением. Полностью закончить сессию можно закрытием вкладки.
-
+Studio processes selected files in page memory. Load up to 150 at once, at most 12 MB each and 32 MB combined. Catalog images and fonts are embedded. Original files, downloads, saved PDFs and download history remain under browser and device control. Take care on shared computers. Confirm the close action to clear a section or close the tab to end the entire session.

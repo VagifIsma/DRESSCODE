@@ -48,15 +48,16 @@ export function chooseJson<T = unknown>(text: string): T {
   try {
     return JSON.parse(text.trim().replace(/^\ufeff/, ''))
   } catch {
-    throw Error('Не получается прочитать JSON. Проверь файл и кодировку UTF-8.')
+    throw Error('Couldn’t read the JSON file. Check that it uses UTF-8 encoding.')
   }
 }
 
 export function fileError(e: unknown) {
-  const msg = e instanceof Error ? e.message : 'Проверь файлы и повтори.'
+  const msg = e instanceof Error ? e.message : 'Check the files and try again.'
   const lines = msg.split('\n')
   return (
-    lines.slice(0, 4).join('\n') + (lines.length > 4 ? '\nЕщё замечаний — ' + (lines.length - 4) : '')
+    lines.slice(0, 4).join('\n') +
+    (lines.length > 4 ? '\nAdditional issues · ' + (lines.length - 4) : '')
   )
 }
 
@@ -90,7 +91,7 @@ export function Files({
         files.some((f) => f.size > 12 * 1024 * 1024) ||
         files.reduce((a, f) => a + f.size, 0) > 32 * 1024 * 1024
       )
-        throw Error('Выбери до 150 файлов. Максимум 12 МБ на файл и 32 МБ за раз.')
+        throw Error('Choose up to 150 files, with a limit of 12 MB per file and 32 MB total.')
       notify((await load(files)) || '')
     } catch (e) {
       warn(fileError(e))
@@ -115,7 +116,7 @@ export function Files({
       />
       <button className={dark ? 'solid' : 'light'} disabled={busy} onClick={() => ref.current?.click()}>
         <Upload />
-        {busy ? 'Проверяем…' : label}
+        {busy ? 'Checking…' : label}
       </button>
       {help && <small>{help}</small>}
       {error && (
@@ -155,12 +156,12 @@ export function Start({
         <p className="intro">{summary}</p>
         <div className="loader">{action}</div>
         <button className="text-link" onClick={demo}>
-          Открыть учебный пример <ArrowRight />
+          Open sample <ArrowRight />
         </button>
       </div>
       <figure className="cover-art">
         <Plate pieces={pieces} hero />
-        <figcaption>Из каталога DRESSCODE</figcaption>
+        <figcaption>From the DRESSCODE catalog</figcaption>
       </figure>
     </div>
   )
@@ -181,9 +182,9 @@ export function Note({ children }: { children: ReactNode }) {
 }
 export function Demo({ show }: { show: boolean }) {
   if (!show) return null
-  return <p className="example">Учебный пример · Данные вымышлены</p>
+  return <p className="example">Sample · Fictional data</p>
 }
-export function Reset({ label = 'Очистить', onReset }: { label?: string; onReset: () => void }) {
+export function Reset({ label = 'Clear', onReset }: { label?: string; onReset: () => void }) {
   const [asked, ask] = useState(false)
   if (!asked)
     return (
@@ -193,7 +194,7 @@ export function Reset({ label = 'Очистить', onReset }: { label?: string;
     )
   return (
     <div className="confirm">
-      <span>Очистить данные раздела в этом окне?</span>
+      <span>Clear this section’s data in this window?</span>
       <button
         className="danger"
         onClick={() => {
@@ -201,10 +202,10 @@ export function Reset({ label = 'Очистить', onReset }: { label?: string;
           ask(false)
         }}
       >
-        Очистить
+        Clear
       </button>
       <button className="text-link" onClick={() => ask(false)}>
-        Отмена
+        Cancel
       </button>
     </div>
   )

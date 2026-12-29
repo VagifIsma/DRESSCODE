@@ -3,14 +3,14 @@ import type { Profile, Garment } from './model'
 
 // Explicit styling combinations. Every key is stable across reordering and reloads.
 const recipes = [
-  ['Городская классика', 'cream navy oxford', 'trousers chinos', 'loafers boots', 'bomber coat blazer'],
-  ['Свободный ритм', 'hoodie tee', 'sweats jeans', 'trainers sneakers', '- raincoat puffer'],
-  ['Вечер в городе', 'ruby wrap', '-', 'flats boots loafers', 'bag coat blazer'],
-  ['Игра фактур', 'tank navy cream', 'skirt trousers', 'flats boots', 'cardigan blazer'],
-  ['Выходной', 'stripe tee oxford', 'jeans chinos', 'sneakers boots', 'denim raincoat'],
-  ['Лёгкий день', 'tee tank', 'shorts skirt', 'sandals sneakers', '- cap'],
-  ['На тренировку', 'tee hoodie', 'shorts sweats', 'trainers', '- raincoat puffer'],
-  ['Зимняя прогулка', 'navy hoodie', 'jeans trousers', 'boots', 'puffer coat'],
+  ['City classics', 'cream navy oxford', 'trousers chinos', 'loafers boots', 'bomber coat blazer'],
+  ['Off duty', 'hoodie tee', 'sweats jeans', 'trainers sneakers', '- raincoat puffer'],
+  ['A night out', 'ruby wrap', '-', 'flats boots loafers', 'bag coat blazer'],
+  ['Mixed textures', 'tank navy cream', 'skirt trousers', 'flats boots', 'cardigan blazer'],
+  ['Weekend', 'stripe tee oxford', 'jeans chinos', 'sneakers boots', 'denim raincoat'],
+  ['Easy layers', 'tee tank', 'shorts skirt', 'sandals sneakers', '- cap'],
+  ['Workout', 'tee hoodie', 'shorts sweats', 'trainers', '- raincoat puffer'],
+  ['Winter walk', 'navy hoodie', 'jeans trousers', 'boots', 'puffer coat'],
 ]
 const seen = new Set<string>()
 export const collection: { title: string; key: string; pieces: Garment[] }[] = []

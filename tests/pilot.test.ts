@@ -8,10 +8,10 @@ function completed() {
   const start = '2026-12-01'
   let v = participate(fresh(start), true)
   v.items = [
-    { ...byAsset.wrap, name: 'Вещь-в-секрете', photo: 'data:image/webp;base64,ABC=' },
+    { ...byAsset.wrap, name: 'Private item', photo: 'data:image/webp;base64,ABC=' },
     byAsset.boots,
   ]
-  v.profile.name = 'Не включать личные данные'
+  v.profile.name = 'Keep personal data out'
   v.profile.waist = 79
   v.profile.pilot!.baselineSeconds = [54, 110, 80]
   for (const [i, s] of [
@@ -35,7 +35,7 @@ test('opt-in reports omit photos, name, measurements, IDs, absolute times and wi
   for (const secret of [
     v.profile.name,
     '2026-12-',
-    'Вещь-в-секрете',
+    'Private item',
     'image/webp',
     'waist',
     'when',
@@ -61,9 +61,9 @@ test('paired medians, duplicate reports, next week and incomplete cohorts stay s
   assert.equal(single.medianSeconds, 55)
   assert.equal(single.firstMedian, 170)
   assert.equal(single.faster, 1)
-  assert.match(single.verdict, /Недостаточно/)
+  assert.match(single.verdict, /Insufficient/)
   const cohort = Array.from({ length: 30 }, () => ({ ...r, code: uid() }))
-  assert.match(summarizePilot(cohort, 30).verdict, /расширение/)
+  assert.match(summarizePilot(cohort, 30).verdict, /expan/)
   const custom = cohort.map((p) => ({
     ...p,
     decisions: p.decisions.map((d) => ({ ...d, origin: 'manual' as const })),

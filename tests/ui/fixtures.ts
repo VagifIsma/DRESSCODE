@@ -19,7 +19,7 @@ export const fixtureTest = test.extend({
     const issue = {
       version: 'testing-' + browserName,
       issued: date,
-      rules: [{ ...baseEdition.rules[0], id: 'qa', title: 'Тестовый приём', start: date, end: date }],
+      rules: [{ ...baseEdition.rules[0], id: 'qa', title: 'Test style tip', start: date, end: date }],
     }
     app.addHook('preHandler', async (req, reply) => {
       if (req.url === '/api/stock')

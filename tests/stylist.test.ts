@@ -30,7 +30,7 @@ test('T03 pinned festive socks, T04 laundry, local swap, undo', () => {
 test('T05 rain, no suitable shoes or unknown resistance', () => {
   const v = wardrobe('loafers', 'cream', 'trousers')
   v.day.weather.sky = 'rain'
-  assert.match(recommend(v).gap!, /обуви/)
+  assert.match(recommend(v).gap!, /shoes/)
   v.items[0].rain = 'unknown'
   assert.equal(recommend(v).count, 0)
   v.items[0].rain = 'yes'

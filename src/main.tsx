@@ -1,7 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/manrope'
-import '@fontsource/prata/cyrillic-400.css'
+import './styles/fonts.css'
 import '@fontsource/prata/latin-400.css'
 import './styles/base.css'
 import './styles/today.css'

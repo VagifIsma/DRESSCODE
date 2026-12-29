@@ -1,5 +1,5 @@
 {
-  "method": "32 иллюстрации из каталога на однотонном фоне. Chromium, WebAssembly. Использованы при отладке. Не являются независимой оценкой на домашних фото.",
+  "method": "32 catalog illustrations on plain backgrounds. Chromium and WebAssembly. These were used in development. These results do not measure performance on independent home photos.",
   "script": "npm run benchmark:vision",
   "before": {
     "stats": {
@@ -13,19 +13,19 @@
     "results": [
       {
         "id": "bomber",
-        "expected": "Бомбер",
-        "actual": "Пуховик",
+        "expected": "Bomber",
+        "actual": "Puffer",
         "slot": true,
         "color": "burgundy",
         "predictedColor": "burgundy",
         "ms": 24079,
         "masked": true,
-        "warning": "Есть похожие категории. Проверь подсказку."
+        "warning": "Similar categories found. Check the suggestion."
       },
       {
         "id": "cream",
-        "expected": "Джемпер",
-        "actual": "Джемпер",
+        "expected": "Sweater",
+        "actual": "Sweater",
         "slot": true,
         "color": "ivory",
         "predictedColor": "ivory",
@@ -35,30 +35,30 @@
       },
       {
         "id": "trousers",
-        "expected": "Брюки с защипами",
-        "actual": "Юбка",
+        "expected": "Pleated trousers",
+        "actual": "Skirt",
         "slot": true,
         "color": "charcoal",
         "predictedColor": "green",
         "ms": 5110,
         "masked": true,
-        "warning": "Есть похожие категории. Проверь подсказку."
+        "warning": "Similar categories found. Check the suggestion."
       },
       {
         "id": "loafers",
-        "expected": "Лоферы",
-        "actual": "Лоферы",
+        "expected": "Loafers",
+        "actual": "Loafers",
         "slot": true,
         "color": "black",
         "predictedColor": "black",
         "ms": 5170,
         "masked": true,
-        "warning": "Возможно, в кадре несколько вещей. Проверь границы."
+        "warning": "The photo may show more than one item. Check the boundaries."
       },
       {
         "id": "denim",
-        "expected": "Джинсовая куртка",
-        "actual": "Джинсовая куртка",
+        "expected": "Denim jacket",
+        "actual": "Denim jacket",
         "slot": true,
         "color": "blue",
         "predictedColor": "navy",
@@ -68,8 +68,8 @@
       },
       {
         "id": "oxford",
-        "expected": "Рубашка",
-        "actual": "Рубашка",
+        "expected": "Shirt",
+        "actual": "Shirt",
         "slot": true,
         "color": "sky",
         "predictedColor": "sky",
@@ -79,41 +79,41 @@
       },
       {
         "id": "sneakers",
-        "expected": "Кеды",
-        "actual": "Кеды",
+        "expected": "Sneakers",
+        "actual": "Sneakers",
         "slot": true,
         "color": "white",
         "predictedColor": "white",
         "ms": 4590,
         "masked": true,
-        "warning": "Возможно, в кадре несколько вещей. Проверь границы."
+        "warning": "The photo may show more than one item. Check the boundaries."
       },
       {
         "id": "jeans",
-        "expected": "Прямые джинсы",
-        "actual": "Прямые джинсы",
+        "expected": "Straight-leg jeans",
+        "actual": "Straight-leg jeans",
         "slot": true,
         "color": "sky",
         "predictedColor": "grey",
         "ms": 4981,
         "masked": true,
-        "warning": "Есть похожие категории. Проверь подсказку."
+        "warning": "Similar categories found. Check the suggestion."
       },
       {
         "id": "blazer",
-        "expected": "Пиджак",
-        "actual": "Пуховик",
+        "expected": "Blazer",
+        "actual": "Puffer",
         "slot": false,
         "color": "tan",
         "predictedColor": "tan",
         "ms": 4891,
         "masked": true,
-        "warning": "Есть похожие категории. Проверь подсказку."
+        "warning": "Similar categories found. Check the suggestion."
       },
       {
         "id": "tank",
-        "expected": "Топ",
-        "actual": "Топ",
+        "expected": "Top",
+        "actual": "Top",
         "slot": true,
         "color": "black",
         "predictedColor": "black",
@@ -123,8 +123,8 @@
       },
       {
         "id": "boots",
-        "expected": "Ботинки челси",
-        "actual": "Ботинки челси",
+        "expected": "Chelsea boots",
+        "actual": "Chelsea boots",
         "slot": true,
         "color": "black",
         "predictedColor": "black",
@@ -134,8 +134,8 @@
       },
       {
         "id": "skirt",
-        "expected": "Юбка",
-        "actual": "Юбка",
+        "expected": "Skirt",
+        "actual": "Skirt",
         "slot": true,
         "color": "ivory",
         "predictedColor": "tan",
@@ -145,41 +145,41 @@
       },
       {
         "id": "wrap",
-        "expected": "Платье с запахом",
-        "actual": "Платье с запахом",
+        "expected": "Wrap dress",
+        "actual": "Wrap dress",
         "slot": true,
         "color": "black",
         "predictedColor": "black",
         "ms": 4740,
         "masked": true,
-        "warning": "Есть похожие категории. Проверь подсказку."
+        "warning": "Similar categories found. Check the suggestion."
       },
       {
         "id": "ruby",
-        "expected": "Летнее платье",
-        "actual": "Платье с запахом",
+        "expected": "Summer dress",
+        "actual": "Wrap dress",
         "slot": true,
         "color": "red",
         "predictedColor": "burgundy",
         "ms": 3905,
         "masked": true,
-        "warning": "Есть похожие категории. Проверь подсказку."
+        "warning": "Similar categories found. Check the suggestion."
       },
       {
         "id": "flats",
-        "expected": "Туфли с ремешком",
-        "actual": "Лоферы",
+        "expected": "Mary Janes",
+        "actual": "Loafers",
         "slot": true,
         "color": "burgundy",
         "predictedColor": "burgundy",
         "ms": 3875,
         "masked": true,
-        "warning": "Возможно, в кадре несколько вещей. Проверь границы."
+        "warning": "The photo may show more than one item. Check the boundaries."
       },
       {
         "id": "bag",
-        "expected": "Сумка",
-        "actual": "Сумка",
+        "expected": "Bag",
+        "actual": "Bag",
         "slot": true,
         "color": "black",
         "predictedColor": "black",
@@ -189,19 +189,19 @@
       },
       {
         "id": "coat",
-        "expected": "Пальто",
-        "actual": "Пальто",
+        "expected": "Coat",
+        "actual": "Coat",
         "slot": true,
         "color": "brown",
         "predictedColor": "brown",
         "ms": 3861,
         "masked": true,
-        "warning": "Есть похожие категории. Проверь подсказку."
+        "warning": "Similar categories found. Check the suggestion."
       },
       {
         "id": "hoodie",
-        "expected": "Худи",
-        "actual": "Худи",
+        "expected": "Hoodie",
+        "actual": "Hoodie",
         "slot": true,
         "color": "olive",
         "predictedColor": "green",
@@ -211,30 +211,30 @@
       },
       {
         "id": "trainers",
-        "expected": "Кроссовки",
-        "actual": "Кеды",
+        "expected": "Running shoes",
+        "actual": "Sneakers",
         "slot": true,
         "color": "grey",
         "predictedColor": "grey",
         "ms": 4039,
         "masked": true,
-        "warning": "Есть похожие категории. Проверь подсказку."
+        "warning": "Similar categories found. Check the suggestion."
       },
       {
         "id": "sweats",
-        "expected": "Джоггеры",
-        "actual": "Худи",
+        "expected": "Joggers",
+        "actual": "Hoodie",
         "slot": false,
         "color": "grey",
         "predictedColor": "grey",
         "ms": 4020,
         "masked": true,
-        "warning": "Есть похожие категории. Проверь подсказку."
+        "warning": "Similar categories found. Check the suggestion."
       },
       {
         "id": "raincoat",
-        "expected": "Куртка",
-        "actual": "Пуховик",
+        "expected": "Jacket",
+        "actual": "Puffer",
         "slot": true,
         "color": "olive",
         "predictedColor": "olive",
@@ -244,8 +244,8 @@
       },
       {
         "id": "tee",
-        "expected": "Футболка",
-        "actual": "Футболка",
+        "expected": "T-shirt",
+        "actual": "T-shirt",
         "slot": true,
         "color": "white",
         "predictedColor": "ivory",
@@ -255,19 +255,19 @@
       },
       {
         "id": "sandals",
-        "expected": "Сандалии",
-        "actual": "Сандалии",
+        "expected": "Sandals",
+        "actual": "Sandals",
         "slot": true,
         "color": "brown",
         "predictedColor": "brown",
         "ms": 4344,
         "masked": true,
-        "warning": "Возможно, в кадре несколько вещей. Проверь границы."
+        "warning": "The photo may show more than one item. Check the boundaries."
       },
       {
         "id": "shorts",
-        "expected": "Шорты",
-        "actual": "Шорты",
+        "expected": "Shorts",
+        "actual": "Shorts",
         "slot": true,
         "color": "navy",
         "predictedColor": "navy",
@@ -277,8 +277,8 @@
       },
       {
         "id": "puffer",
-        "expected": "Пуховик",
-        "actual": "Пуховик",
+        "expected": "Puffer",
+        "actual": "Puffer",
         "slot": true,
         "color": "black",
         "predictedColor": "black",
@@ -288,8 +288,8 @@
       },
       {
         "id": "navy",
-        "expected": "Водолазка",
-        "actual": "Джемпер",
+        "expected": "Turtleneck",
+        "actual": "Sweater",
         "slot": true,
         "color": "navy",
         "predictedColor": "black",
@@ -299,8 +299,8 @@
       },
       {
         "id": "scarf",
-        "expected": "Шарф",
-        "actual": "Шарф",
+        "expected": "Scarf",
+        "actual": "Scarf",
         "slot": true,
         "color": "red",
         "predictedColor": "burgundy",
@@ -310,8 +310,8 @@
       },
       {
         "id": "socks",
-        "expected": "Носки",
-        "actual": "Носки",
+        "expected": "Socks",
+        "actual": "Socks",
         "slot": true,
         "color": "red",
         "predictedColor": "burgundy",
@@ -321,8 +321,8 @@
       },
       {
         "id": "stripe",
-        "expected": "Тельняшка",
-        "actual": "Тельняшка",
+        "expected": "Breton shirt",
+        "actual": "Breton shirt",
         "slot": true,
         "color": "navy",
         "predictedColor": "white",
@@ -332,19 +332,19 @@
       },
       {
         "id": "cardigan",
-        "expected": "Кардиган",
-        "actual": "Кардиган",
+        "expected": "Cardigan",
+        "actual": "Cardigan",
         "slot": true,
         "color": "ivory",
         "predictedColor": "grey",
         "ms": 4084,
         "masked": true,
-        "warning": "Есть похожие категории. Проверь подсказку."
+        "warning": "Similar categories found. Check the suggestion."
       },
       {
         "id": "cap",
-        "expected": "Кепка",
-        "actual": "Кепка",
+        "expected": "Cap",
+        "actual": "Cap",
         "slot": true,
         "color": "green",
         "predictedColor": "green",
@@ -354,14 +354,14 @@
       },
       {
         "id": "chinos",
-        "expected": "Брюки чинос",
-        "actual": "Брюки с защипами",
+        "expected": "Chinos",
+        "actual": "Pleated trousers",
         "slot": true,
         "color": "tan",
         "predictedColor": "grey",
         "ms": 3799,
         "masked": true,
-        "warning": "Есть похожие категории. Проверь подсказку."
+        "warning": "Similar categories found. Check the suggestion."
       }
     ]
   },
@@ -379,8 +379,8 @@
     "results": [
       {
         "id": "bomber",
-        "expected": "Бомбер",
-        "actual": "Пуховик",
+        "expected": "Bomber",
+        "actual": "Puffer",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -388,12 +388,12 @@
         "predictedColor": "burgundy",
         "ms": 13926,
         "masked": true,
-        "warning": "Уточни, что на фото."
+        "warning": "Identify the item in this photo."
       },
       {
         "id": "cream",
-        "expected": "Джемпер",
-        "actual": "Джемпер",
+        "expected": "Sweater",
+        "actual": "Sweater",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -405,8 +405,8 @@
       },
       {
         "id": "trousers",
-        "expected": "Брюки с защипами",
-        "actual": "Юбка",
+        "expected": "Pleated trousers",
+        "actual": "Skirt",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -414,12 +414,12 @@
         "predictedColor": "charcoal",
         "ms": 4951,
         "masked": true,
-        "warning": "Уточни, что на фото."
+        "warning": "Identify the item in this photo."
       },
       {
         "id": "loafers",
-        "expected": "Лоферы",
-        "actual": "Лоферы",
+        "expected": "Loafers",
+        "actual": "Loafers",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -431,8 +431,8 @@
       },
       {
         "id": "denim",
-        "expected": "Джинсовая куртка",
-        "actual": "Джинсовая куртка",
+        "expected": "Denim jacket",
+        "actual": "Denim jacket",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -444,8 +444,8 @@
       },
       {
         "id": "oxford",
-        "expected": "Рубашка",
-        "actual": "Рубашка",
+        "expected": "Shirt",
+        "actual": "Shirt",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -457,8 +457,8 @@
       },
       {
         "id": "sneakers",
-        "expected": "Кеды",
-        "actual": "Кеды",
+        "expected": "Sneakers",
+        "actual": "Sneakers",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -470,8 +470,8 @@
       },
       {
         "id": "jeans",
-        "expected": "Прямые джинсы",
-        "actual": "Прямые джинсы",
+        "expected": "Straight-leg jeans",
+        "actual": "Straight-leg jeans",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -479,12 +479,12 @@
         "predictedColor": "sky",
         "ms": 5162,
         "masked": true,
-        "warning": "Уточни, что на фото."
+        "warning": "Identify the item in this photo."
       },
       {
         "id": "blazer",
-        "expected": "Пиджак",
-        "actual": "Пуховик",
+        "expected": "Blazer",
+        "actual": "Puffer",
         "suggested": true,
         "proposedSplit": false,
         "slot": false,
@@ -492,12 +492,12 @@
         "predictedColor": "tan",
         "ms": 5060,
         "masked": true,
-        "warning": "Уточни, что на фото."
+        "warning": "Identify the item in this photo."
       },
       {
         "id": "tank",
-        "expected": "Топ",
-        "actual": "Топ",
+        "expected": "Top",
+        "actual": "Top",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -509,8 +509,8 @@
       },
       {
         "id": "boots",
-        "expected": "Ботинки челси",
-        "actual": "Ботинки челси",
+        "expected": "Chelsea boots",
+        "actual": "Chelsea boots",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -522,8 +522,8 @@
       },
       {
         "id": "skirt",
-        "expected": "Юбка",
-        "actual": "Юбка",
+        "expected": "Skirt",
+        "actual": "Skirt",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -535,8 +535,8 @@
       },
       {
         "id": "wrap",
-        "expected": "Платье с запахом",
-        "actual": "Платье с запахом",
+        "expected": "Wrap dress",
+        "actual": "Wrap dress",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -544,12 +544,12 @@
         "predictedColor": "black",
         "ms": 4153,
         "masked": true,
-        "warning": "Уточни, что на фото."
+        "warning": "Identify the item in this photo."
       },
       {
         "id": "ruby",
-        "expected": "Летнее платье",
-        "actual": "Платье с запахом",
+        "expected": "Summer dress",
+        "actual": "Wrap dress",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -557,12 +557,12 @@
         "predictedColor": "red",
         "ms": 3791,
         "masked": true,
-        "warning": "Уточни, что на фото."
+        "warning": "Identify the item in this photo."
       },
       {
         "id": "flats",
-        "expected": "Туфли с ремешком",
-        "actual": "Лоферы",
+        "expected": "Mary Janes",
+        "actual": "Loafers",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -574,8 +574,8 @@
       },
       {
         "id": "bag",
-        "expected": "Сумка",
-        "actual": "Сумка",
+        "expected": "Bag",
+        "actual": "Bag",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -587,8 +587,8 @@
       },
       {
         "id": "coat",
-        "expected": "Пальто",
-        "actual": "Пальто",
+        "expected": "Coat",
+        "actual": "Coat",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -596,12 +596,12 @@
         "predictedColor": "brown",
         "ms": 4312,
         "masked": true,
-        "warning": "Уточни, что на фото."
+        "warning": "Identify the item in this photo."
       },
       {
         "id": "hoodie",
-        "expected": "Худи",
-        "actual": "Худи",
+        "expected": "Hoodie",
+        "actual": "Hoodie",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -613,8 +613,8 @@
       },
       {
         "id": "trainers",
-        "expected": "Кроссовки",
-        "actual": "Кеды",
+        "expected": "Running shoes",
+        "actual": "Sneakers",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -622,12 +622,12 @@
         "predictedColor": "grey",
         "ms": 3810,
         "masked": true,
-        "warning": "Уточни, что на фото."
+        "warning": "Identify the item in this photo."
       },
       {
         "id": "sweats",
-        "expected": "Джоггеры",
-        "actual": "Худи",
+        "expected": "Joggers",
+        "actual": "Hoodie",
         "suggested": false,
         "proposedSplit": false,
         "slot": false,
@@ -635,12 +635,12 @@
         "predictedColor": "grey",
         "ms": 4716,
         "masked": true,
-        "warning": "Уточни, что на фото."
+        "warning": "Identify the item in this photo."
       },
       {
         "id": "raincoat",
-        "expected": "Куртка",
-        "actual": "Пуховик",
+        "expected": "Jacket",
+        "actual": "Puffer",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -652,8 +652,8 @@
       },
       {
         "id": "tee",
-        "expected": "Футболка",
-        "actual": "Футболка",
+        "expected": "T-shirt",
+        "actual": "T-shirt",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -665,8 +665,8 @@
       },
       {
         "id": "sandals",
-        "expected": "Сандалии",
-        "actual": "Сандалии",
+        "expected": "Sandals",
+        "actual": "Sandals",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -678,8 +678,8 @@
       },
       {
         "id": "shorts",
-        "expected": "Шорты",
-        "actual": "Шорты",
+        "expected": "Shorts",
+        "actual": "Shorts",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -691,8 +691,8 @@
       },
       {
         "id": "puffer",
-        "expected": "Пуховик",
-        "actual": "Пуховик",
+        "expected": "Puffer",
+        "actual": "Puffer",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -704,8 +704,8 @@
       },
       {
         "id": "navy",
-        "expected": "Водолазка",
-        "actual": "Джемпер",
+        "expected": "Turtleneck",
+        "actual": "Sweater",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -717,8 +717,8 @@
       },
       {
         "id": "scarf",
-        "expected": "Шарф",
-        "actual": "Шарф",
+        "expected": "Scarf",
+        "actual": "Scarf",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -730,8 +730,8 @@
       },
       {
         "id": "socks",
-        "expected": "Носки",
-        "actual": "Носки",
+        "expected": "Socks",
+        "actual": "Socks",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -743,8 +743,8 @@
       },
       {
         "id": "stripe",
-        "expected": "Тельняшка",
-        "actual": "Тельняшка",
+        "expected": "Breton shirt",
+        "actual": "Breton shirt",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -756,8 +756,8 @@
       },
       {
         "id": "cardigan",
-        "expected": "Кардиган",
-        "actual": "Кардиган",
+        "expected": "Cardigan",
+        "actual": "Cardigan",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -765,12 +765,12 @@
         "predictedColor": "tan",
         "ms": 5630,
         "masked": true,
-        "warning": "Уточни, что на фото."
+        "warning": "Identify the item in this photo."
       },
       {
         "id": "cap",
-        "expected": "Кепка",
-        "actual": "Кепка",
+        "expected": "Cap",
+        "actual": "Cap",
         "suggested": true,
         "proposedSplit": false,
         "slot": true,
@@ -782,8 +782,8 @@
       },
       {
         "id": "chinos",
-        "expected": "Брюки чинос",
-        "actual": "Брюки с защипами",
+        "expected": "Chinos",
+        "actual": "Pleated trousers",
         "suggested": false,
         "proposedSplit": false,
         "slot": true,
@@ -791,7 +791,7 @@
         "predictedColor": "tan",
         "ms": 4733,
         "masked": true,
-        "warning": "Уточни, что на фото."
+        "warning": "Identify the item in this photo."
       }
     ]
   }

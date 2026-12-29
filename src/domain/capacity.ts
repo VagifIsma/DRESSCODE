@@ -17,10 +17,9 @@ export function vaultBytes(v: Vault) {
 
 export function capacityError(v: Vault, account: boolean, previous?: Vault) {
   if (v.items.length > 1500)
-    return 'В шкафу помещается 1 500 вещей. Удали ненужные или добавь меньше вещей.'
-  if (v.saved.length > 3000)
-    return 'В избранном уже 3 000 образов. Удали один из них, чтобы сохранить новый.'
-  if (v.diary.length > 20000) return 'В дневнике уже 20 000 записей. Освободи место перед добавлением.'
+    return 'Your wardrobe holds up to 1,500 items. Remove some items or add fewer at once.'
+  if (v.saved.length > 3000) return 'You have reached 3,000 saved outfits. Remove one to save another.'
+  if (v.diary.length > 20000) return 'Your diary has 20,000 entries. Free up space to add more.'
   const max = account ? SYNC_LIMIT : BACKUP_LIMIT
   // Fast path for small wardrobes. Image data is ASCII. The upper bound
   // includes worst-case UTF-8 and JSON escaping of each text field.
@@ -36,6 +35,6 @@ export function capacityError(v: Vault, account: boolean, previous?: Vault) {
   const size = vaultBytes(v)
   if (size <= max || (previous && size < vaultBytes(previous))) return ''
   return account
-    ? 'Для синхронизации доступно до 35 МБ. Сделай копию или удали ненужные фото.'
-    : 'Копия шкафа превысит 50 МБ. Сохрани резервную копию и освободи место.'
+    ? 'Sync supports up to 35 MB. Make a backup or remove some photos.'
+    : 'Your wardrobe would exceed the 50 MB backup limit. Back up your wardrobe and free up space.'
 }

@@ -8,7 +8,7 @@ async function sample() {
   const picture =
     'data:image/webp;base64,' + (await readFile('public/wardrobe/oxford.webp')).toString('base64')
   v.items = [
-    { ...byAsset.oxford, name: 'Своя рубашка', source: 'photo', photo: picture },
+    { ...byAsset.oxford, name: 'My shirt', source: 'photo', photo: picture },
     byAsset.jeans,
     byAsset.sneakers,
   ]
@@ -68,11 +68,11 @@ test('T09 legacy photos migrate into bounded parts and one missing part leaves t
   page: p,
 }) => {
   const { picture, file } = await first(p)
-  await btn(p, 'Своя рубашка').click()
-  await btn(p, 'В любимые').click()
-  await expect(btn(p, 'Убрать из любимых')).toBeVisible()
+  await btn(p, 'My shirt').click()
+  await btn(p, 'Add to favorites').click()
+  await expect(btn(p, 'Remove from favorites')).toBeVisible()
   await p.reload()
-  const img = p.locator('.closet-grid .mini').filter({ hasText: 'Своя рубашка' }).locator('img')
+  const img = p.locator('.closet-grid .mini').filter({ hasText: 'My shirt' }).locator('img')
   await expect(img).toHaveAttribute('src', picture)
   const stats = await p.evaluate(
     () =>
@@ -103,35 +103,35 @@ test('T09 legacy photos migrate into bounded parts and one missing part leaves t
   expect(Math.max(...stats.sizes)).toBeLessThanOrEqual(24576)
   expect(stats.photos).toBeGreaterThan(1)
   await p.reload()
-  await expect(p.getByText(/Часть фото недоступна/)).toBeVisible()
+  await expect(p.getByText(/Some photos are unavailable/)).toBeVisible()
   await expect(p.locator('.closet-grid .mini')).toHaveCount(3)
-  await btn(p, 'Данные и копия').click()
-  await p.getByLabel('Копия гардероба').setInputFiles(file)
-  await btn(p, 'Заменить').click()
-  await btn(p, 'Восстановить').click()
+  await btn(p, 'Data and backups').click()
+  await p.getByLabel('Wardrobe backup').setInputFiles(file)
+  await btn(p, 'Replace').click()
+  await btn(p, 'Restore').click()
   await expect(img).toHaveAttribute('src', picture)
   await p.reload()
   await expect(img).toHaveAttribute('src', picture)
-  await expect(p.getByText(/Часть фото недоступна/)).toHaveCount(0)
+  await expect(p.getByText(/Some photos are unavailable/)).toHaveCount(0)
 })
 
 test('T16 recovery refuses a bad file, waits for confirmation and restores a complete guest copy', async ({
   page: p,
 }) => {
   const { picture, file } = await first(p, 2)
-  const input = p.getByLabel('Файл для восстановления')
-  await expect(p.getByRole('heading', { name: 'Шкаф не открылся' })).toBeVisible()
-  await expect(btn(p, 'Выбрать свои вещи')).toHaveCount(0)
+  const input = p.getByLabel('Backup file')
+  await expect(p.getByRole('heading', { name: 'Couldn’t open your wardrobe' })).toBeVisible()
+  await expect(btn(p, 'Choose my items')).toHaveCount(0)
   await input.setInputFiles({ ...file, buffer: Buffer.from('{}') })
-  await expect(p.getByRole('alert')).toContainText('Не удалось прочитать')
+  await expect(p.getByRole('alert')).toContainText('Couldn’t read')
   await input.setInputFiles(file)
-  await expect(p.getByText(/3 вещи · Образов/)).toBeVisible()
-  await btn(p, 'Отмена').click()
+  await expect(p.getByText(/3 items · Saved outfits/)).toBeVisible()
+  await btn(p, 'Cancel').click()
   await p.reload()
   await input.setInputFiles(file)
-  await btn(p, 'Заменить местный шкаф').click()
-  await expect(btn(p, 'Своя рубашка')).toBeVisible()
+  await btn(p, 'Replace local wardrobe').click()
+  await expect(btn(p, 'My shirt')).toBeVisible()
   await p.reload()
-  await expect(btn(p, 'Своя рубашка').locator('img')).toHaveAttribute('src', picture)
+  await expect(btn(p, 'My shirt').locator('img')).toHaveAttribute('src', picture)
   await expect(p.locator('.closet-grid .mini')).toHaveCount(3)
 })

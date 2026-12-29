@@ -215,7 +215,7 @@ export function Collage({
     <div
       className={classes}
       role="group"
-      aria-label={'Состав образа. ' + items.map((i) => i.name).join(', ')}
+      aria-label={'Outfit items. ' + items.map((i) => i.name).join(', ')}
     >
       {items.map((i) => {
         const pos = 'cutout ' + i.slot + (pins.includes(i.id) ? ' pinned' : '')
@@ -226,7 +226,7 @@ export function Collage({
             onClick={() => pick(i)}
             key={i.id}
             title={i.name}
-            aria-label={i.name + ' — заменить или закрепить'}
+            aria-label={i.name + ' — swap or pin'}
           >
             <ItemImage item={i} priority />
             {pins.includes(i.id) && (
@@ -291,12 +291,12 @@ export function SheetFrame({
       <div className="drawer-inner">
         <header className="drawer-head">
           {back && (
-            <IconButton label="Назад" onClick={exit}>
+            <IconButton label="Back" onClick={exit}>
               <ArrowLeft />
             </IconButton>
           )}
           <h2 id={label}>{title}</h2>
-          <IconButton label="Закрыть" onClick={exit}>
+          <IconButton label="Close" onClick={exit}>
             <X size={25} />
           </IconButton>
         </header>
@@ -341,10 +341,10 @@ export function Confirm({ sheet }: { sheet: Extract<Sheet, { kind: 'confirm' }> 
             disabled={busy}
             onClick={submit}
           >
-            {busy ? 'Подожди…' : sheet.button}
+            {busy ? 'Please wait…' : sheet.button}
           </button>
           <button className="outline" onClick={close}>
-            Отмена
+            Cancel
           </button>
         </div>
       </div>
@@ -359,7 +359,7 @@ export function ErrorText({ message }: { message?: string }) {
   ) : null
 }
 export function getError(e: unknown) {
-  return e instanceof Error ? e.message : 'Что-то пошло не так. Попробуй ещё раз.'
+  return e instanceof Error ? e.message : 'Something went wrong. Try again.'
 }
 export function Empty({ title, copy, children }: { title: string; copy: string; children: ReactNode }) {
   return (

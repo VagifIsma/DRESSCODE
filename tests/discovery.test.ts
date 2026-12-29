@@ -5,7 +5,7 @@ import { discoveries, validParts } from '../src/domain/stylist'
 import { fresh, vaultSchema } from '../src/domain/model'
 import { collection, tasteScore } from '../src/domain/taste'
 import { mergeAngles } from '../src/domain/decisions'
-import { distance, parsePage, venues } from '../src/domain/nearby'
+import { distance, listingTitle, parsePage, venues } from '../src/domain/nearby'
 import { groupedItem, suggestParent, normalizeGroups, type Draft } from '../src/vision/drafts'
 import { initial } from '../src/vision/types'
 import { vaultBytes } from '../src/domain/capacity'
@@ -50,7 +50,7 @@ test('multiple angles count as a single item, preserve order and references', ()
   assert.equal(suggestParent(all, { ...b, duplicate: true }), undefined)
   const v = fresh()
   v.items = [a.draft!, b.draft!]
-  v.saved = [{ id: 'fav', title: 'Образ', items: ['b'], date: v.day.date, at: 1 }]
+  v.saved = [{ id: 'fav', title: 'Outfit', items: ['b'], date: v.day.date, at: 1 }]
   v.day.pinned = ['b']
   const result = vaultSchema.parse(mergeAngles(v, 'a', 'b'))
   assert.equal(result.items.length, 1)
@@ -115,4 +115,13 @@ test('a 14 degree walk with a requested hoodie avoids shorts and sandals', () =>
         !o.pieces.some((i) => i.id === 'shorts' || i.id === 'sandals'),
     ),
   )
+})
+
+test('the map labels local clothing descriptions in English and preserves size and model', () => {
+  assert.equal(
+    listingTitle({ asset: 'shorts', name: 'Uzun Şort Tünd Qırmızı, L', size: 'L' }),
+    'Dark red long shorts · L',
+  )
+  assert.equal(listingTitle({ asset: 'oxford', name: 'Ağ Köynək AZ8421' }), 'White shirt · AZ8421')
+  assert.equal(listingTitle({ asset: 'tee', name: 'Classic cotton tee' }), 'Classic cotton tee')
 })

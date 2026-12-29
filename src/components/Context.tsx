@@ -82,7 +82,7 @@ export function Context({
           if (live) list(rows)
         })
         .catch(() => {
-          if (live) warn('Справочник недоступен. Укажи погоду вручную.')
+          if (live) warn('City search is unavailable. Enter the weather manually.')
         })
     }, 220)
     return () => {
@@ -103,7 +103,7 @@ export function Context({
       setLater(String(w.later))
       return w
     } catch {
-      warn('Не удалось получить прогноз. Проверь сеть или укажи погоду вручную.')
+      warn('Couldn’t get the forecast. Check your connection or enter the weather manually.')
     } finally {
       wait(false)
     }
@@ -165,23 +165,23 @@ export function Context({
     }
     const summary = [
       occasions[next.occasion],
-      !!omitted.length && 'без этих вещей — ' + omitted.map((i) => i.name).join(', '),
+      !!omitted.length && 'excluding ' + omitted.map((i) => i.name).join(', '),
       next.second && occasions[next.second],
-      duration[next.outside].toLowerCase() + ' на улице',
-      'до ' + String(next.returnHour).padStart(2, '0') + ':00',
-      next.strict && 'строгий дресс-код',
-      next.walking && 'пешком',
+      duration[next.outside].toLowerCase() + ' outside',
+      'until ' + String(next.returnHour).padStart(2, '0') + ':00',
+      next.strict && 'strict dress code',
+      next.walking && 'walking',
       next.mode !== 'classic' && modes[next.mode].toLowerCase(),
       weatherTouched &&
         (manual
           ? [
               stated.temp !== undefined && current + '°',
-              stated.later !== undefined && 'позже ' + evening + '°',
+              stated.later !== undefined && 'later ' + evening + '°',
               stated.sky && condition[stated.sky].toLowerCase(),
             ]
               .filter(Boolean)
               .join(', ')
-          : 'сохранён прогноз по городу'),
+          : 'kept the city forecast'),
     ]
       .filter(Boolean)
       .join(' · ')
@@ -191,8 +191,9 @@ export function Context({
     addSecond(!!next.second)
     warn('')
     say(
-      (JSON.stringify(next) === JSON.stringify(day) && !weatherTouched ? 'Проверь условия. ' : '') +
-        summary,
+      (JSON.stringify(next) === JSON.stringify(day) && !weatherTouched
+        ? 'Check your plans and weather. '
+        : '') + summary,
     )
     return {
       next,
@@ -205,7 +206,7 @@ export function Context({
   async function save() {
     const story = text.trim() && applied !== text ? readPlan() : undefined
     if (story?.choose) {
-      warn('Уточни, какую вещь закрепить, или нажми «Подобрать образ» ещё раз, чтобы пропустить.')
+      warn('Choose which item to pin or tap “Suggest an outfit” again to skip.')
       return
     }
     const planned = story?.next ?? day
@@ -217,11 +218,11 @@ export function Context({
       if (!refreshed) return
       weather = refreshed
     } else if (!manual) {
-      warn('Выбери город или укажи погоду вручную.')
+      warn('Choose a city or enter the weather manually.')
       return
     } else {
       if ([nowTemp, thenTemp].some((s) => !s.trim() || !Number.isInteger(+s) || +s < -60 || +s > 60)) {
-        warn('Введи обе температуры целыми числами от −60 до +60 °C.')
+        warn('Enter both temperatures as whole numbers between −60 and +60 °C.')
         return
       }
       weather = {
@@ -252,11 +253,11 @@ export function Context({
   }
   const weatherPanel = (
     <>
-      <h3>Погода</h3>
+      <h3>Weather</h3>
       <Chips
-        options={{ manual: 'Вручную', auto: 'Прогноз по городу' }}
+        options={{ manual: 'Manual', auto: 'City forecast' }}
         value={manual ? 'manual' : 'auto'}
-        label="Источник погоды"
+        label="Weather source"
         change={(key) => {
           if (busy) return
           warn('')
@@ -278,7 +279,7 @@ export function Context({
         <div className="mt">
           <div className="quick-weather">
             <Chips
-              options={{ warm: 'Тепло', cool: 'Прохладно', cold: 'Холодно' }}
+              options={{ warm: 'Warm', cool: 'Cool', cold: 'Cold' }}
               value={
                 temp === '24' && later === '21'
                   ? 'warm'
@@ -295,17 +296,15 @@ export function Context({
                 setTemp(a)
                 setLater(b)
               }}
-              label="Примерная температура"
+              label="Approximate temperature"
             />
           </div>
           {!touched && (
-            <small className="weather-defaults">
-              Значения для примера. Выбери подходящую температуру или укажи свою.
-            </small>
+            <small className="weather-defaults">Choose a sample temperature or enter your own.</small>
           )}
           <div className="pair">
             <label className="field">
-              Сейчас, °C
+              Now, °C
               <input
                 type="number"
                 step="1"
@@ -320,7 +319,7 @@ export function Context({
               />
             </label>
             <label className="field">
-              Позже, °C
+              Later, °C
               <input
                 type="number"
                 step="1"
@@ -340,7 +339,7 @@ export function Context({
             options={condition}
             value={day.weather.sky}
             change={(sky) => editWeather({ sky })}
-            label="Осадки"
+            label="Precipitation"
           />
         </div>
       ) : (
@@ -348,7 +347,7 @@ export function Context({
           {place && !lookup && (
             <Row
               title={place.city}
-              subtitle="Изменить город"
+              subtitle="Change city"
               icon={MapPin}
               action={() => {
                 locate(true)
@@ -362,9 +361,9 @@ export function Context({
               <label className="search">
                 <Search size={18} />
                 <input
-                  placeholder="Например, Баку"
+                  placeholder="e.g. Baku"
                   value={q}
-                  aria-label="Поиск города"
+                  aria-label="Search cities"
                   onChange={(e) => {
                     search(e.target.value)
                     list([])
@@ -377,14 +376,14 @@ export function Context({
                   disabled={busy}
                   onClick={() =>
                     void forecast({
-                      city: 'Баку',
+                      city: 'Baku',
                       latitude: 40.38,
                       longitude: 49.89,
                       timezone: 'Asia/Baku',
                     })
                   }
                 >
-                  <LocateFixed size={16} /> Выбрать Баку
+                  <LocateFixed size={16} /> Choose Baku
                 </button>
               )}
               {results.map((p, i) => (
@@ -400,7 +399,7 @@ export function Context({
           )}
           {busy ? (
             <p role="status" className="muted mt">
-              Уточняем погоду…
+              Checking the weather…
             </p>
           ) : (
             !day.weather.manual &&
@@ -408,16 +407,16 @@ export function Context({
               <div className="weather-summary">
                 <WeatherIcon weather={day.weather} />
                 <span>
-                  {day.weather.temp}° по ощущениям · {condition[day.weather.sky]}
+                  Feels like {day.weather.temp}° · {condition[day.weather.sky]}
                   <small>
-                    Минимум до возвращения {day.weather.later}° · ветер до {day.weather.wind} км/ч
+                    Low before you return {day.weather.later}° · wind up to {day.weather.wind} km/h
                   </small>
                   {day.weather.fetchedAt && (
                     <small>
-                      Прогноз получен{' '}
+                      Forecast updated{' '}
                       {Date.now() - day.weather.fetchedAt < 60000
-                        ? 'только что'
-                        : Math.floor((Date.now() - day.weather.fetchedAt) / 60000) + ' мин назад'}
+                        ? 'just now'
+                        : Math.floor((Date.now() - day.weather.fetchedAt) / 60000) + ' min ago'}
                     </small>
                   )}
                 </span>
@@ -425,15 +424,15 @@ export function Context({
             )
           )}
           <small className="attribution">
-            Координаты центра города нужны для прогноза. Данные{' '}
+            The forecast uses the city center’s coordinates. Data from{' '}
             <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
               Open-Meteo
             </a>{' '}
-            и{' '}
+            and{' '}
             <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">
               GeoNames
             </a>
-            . Выбраны и округлены по{' '}
+            . Selected and rounded under{' '}
             <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
               CC BY 4.0
             </a>
@@ -445,30 +444,30 @@ export function Context({
   )
   const moodPanel = (
     <>
-      <h3>Как хочется выглядеть?</h3>
-      <Chips options={modes} value={day.mode} change={(mode) => update({ mode })} label="Настроение" />
+      <h3>What look are you going for?</h3>
+      <Chips options={modes} value={day.mode} change={(mode) => update({ mode })} label="Mood" />
       {day.mode === 'bold' && (
         <p className="muted mt">
           {trend
-            ? 'Приём редакции «' + trend.title + '». ' + trend.explanation
+            ? 'Style tip · ' + trend.title + '. ' + trend.explanation
             : !v.profile.trends
-              ? 'Редакционные приёмы выключены. Включить их можно в профиле.'
-              : 'Сейчас подходящих приёмов нет. Сохраним обычный подбор.'}
+              ? 'Style tips are off. Turn them on in your profile.'
+              : 'No style tips match right now. We’ll use your usual preferences.'}
         </p>
       )}
     </>
   )
   return (
-    <SheetFrame title="Планы и погода">
+    <SheetFrame title="Plans and weather">
       <div className="drawer-body">
         {' '}
         <details className="context-notes" open={showStory || undefined}>
-          <summary>Описать день своими словами</summary>
+          <summary>Describe your day in your own words</summary>
           <div className="field">
             <textarea
               autoFocus={showStory}
-              aria-label="Описание дня"
-              placeholder="С утра в офис, вечером в ресторан, много пешком"
+              aria-label="Day description"
+              placeholder="Office in the morning, dinner out, lots of walking"
               maxLength={400}
               value={text}
               onChange={(e) => {
@@ -480,16 +479,16 @@ export function Context({
             />
           </div>
           <button className="outline" disabled={!text.trim() || busy} onClick={readPlan}>
-            Заполнить по описанию
+            Fill in from description
           </button>
           <small className={hint ? 'notes-result' : 'mt'} aria-live="polite">
             {hint && applied === text
               ? hint
-              : 'Попробуй «хочу в джинсах» или «на улице +12°, дождь». Текст остаётся на устройстве.'}
+              : 'Try “I want to wear jeans” or “It’s +12° and raining.” Your text stays on this device.'}
           </small>
           {options.map((group, i) => (
             <div key={i}>
-              <p className="mt">Какая именно вещь?</p>
+              <p className="mt">Which item?</p>
               {group.map((g) => (
                 <Row
                   key={g.id}
@@ -501,7 +500,7 @@ export function Context({
                     suggest(options.filter((o) => o !== group))
                   }}
                 >
-                  <small>Выбрать</small>
+                  <small>Choose</small>
                 </Row>
               ))}
             </div>
@@ -509,20 +508,20 @@ export function Context({
         </details>
         {weatherFirst && weatherPanel}
         {mode && moodPanel}
-        <h3>Куда сегодня?</h3>
+        <h3>Where are you going?</h3>
         <Chips
           options={occasions}
           value={day.occasion}
-          label="Куда сегодня?"
+          label="Where are you going?"
           change={(occasion) => update({ occasion })}
         />
         {showSecond ? (
           <>
-            <h3>А потом?</h3>
+            <h3>And then?</h3>
             <Chips
               options={occasions}
               value={day.second}
-              label="Второй повод"
+              label="Second occasion"
               change={(second) => update({ second })}
             />
             <button
@@ -532,31 +531,31 @@ export function Context({
                 update({ second: undefined })
               }}
             >
-              Убрать второй повод
+              Remove second occasion
             </button>
           </>
         ) : (
           <button className="text-link" onClick={() => addSecond(true)}>
-            Добавить второй повод
+            Add second occasion
           </button>
         )}
         {!!day.wanted?.length && (
           <div className="mt">
             <p>
-              Хочется надеть ·{' '}
+              Want to wear ·{' '}
               {library
                 .filter((i) => day.wanted?.includes(i.id))
                 .map((i) => i.name)
                 .join(' · ')}
             </p>
             <button className="text-link" onClick={() => update({ wanted: [] })}>
-              Снять условие
+              Remove preference
             </button>
           </div>
         )}
         {!!day.omitted?.length && (
           <div className="mt">
-            <h3>Исключено сегодня</h3>
+            <h3>Excluded today</h3>
             <p>
               {Array.from(
                 new Set(
@@ -565,13 +564,13 @@ export function Context({
               ).join(' · ')}
             </p>
             <button className="text-link" onClick={() => update({ omitted: [] })}>
-              Вернуть в подбор
+              Include again
             </button>
           </div>
         )}
         {day.pinned.length > 0 && (
           <>
-            <h3>Закреплено на сегодня</h3>
+            <h3>Pinned for today</h3>
             {v.items
               .filter((i) => day.pinned.includes(i.id))
               .map((i) => (
@@ -580,22 +579,22 @@ export function Context({
                   title={i.name}
                   action={() => update({ pinned: day.pinned.filter((p) => p !== i.id) })}
                 >
-                  <small>Открепить</small>
+                  <small>Unpin</small>
                 </Row>
               ))}
           </>
         )}
-        <h3>Сколько будешь на улице?</h3>
+        <h3>How long will you be outside?</h3>
         <Chips
           options={duration}
           value={day.outside}
           change={(outside) => update({ outside })}
-          label="Время на улице"
+          label="Time outside"
         />
-        <Switch title="Много пешком" on={day.walking} change={(walking) => update({ walking })} />
-        <Switch title="Строгий дресс-код" on={day.strict} change={(strict) => update({ strict })} />
+        <Switch title="Lots of walking" on={day.walking} change={(walking) => update({ walking })} />
+        <Switch title="Strict dress code" on={day.strict} change={(strict) => update({ strict })} />
         <label className="row">
-          <span className="grow">Когда вернёшься?</span>
+          <span className="grow">When will you be back?</span>
           <select
             value={day.returnHour}
             disabled={busy}
@@ -612,14 +611,14 @@ export function Context({
             ))}
           </select>
         </label>
-        {overnight && <small>Время возвращения — завтра по местному времени.</small>}
+        {overnight && <small>You’ll be back tomorrow, local time.</small>}
         {!weatherFirst && weatherPanel}
         {!mode && moodPanel}
       </div>
       <div className="drawer-footer stack">
         <ErrorText message={error} />
         <button className="primary" onClick={save} disabled={busy}>
-          Подобрать образ <ArrowRight />
+          Suggest an outfit <ArrowRight />
         </button>
       </div>
     </SheetFrame>

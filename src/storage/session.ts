@@ -74,7 +74,7 @@ export function useSession() {
       .catch((error) => {
         if (stop) return
         if (error instanceof DamagedShelf) setDamagedOwner(error.owner)
-        setProblem('Не удалось прочитать хранилище. Проверь свободное место и доступ к данным.')
+        setProblem('Couldn’t read local data. Check your storage space and permissions.')
       })
     function resetTab(e: StorageEvent) {
       if (e.key === 'dresscode-refresh') {
@@ -133,8 +133,8 @@ export function useSession() {
         setFirstWrite(false)
         failure.current =
           err instanceof StaleTab
-            ? 'Гардероб изменён в другой вкладке. Обнови страницу, чтобы продолжить.'
-            : 'Не получилось сохранить изменения. Проверь свободное место и скачай копию.'
+            ? 'Your wardrobe changed in another tab. Refresh the page to continue.'
+            : 'Couldn’t save your changes. Check your storage space and download a backup.'
         setProblem(failure.current)
       })
   }, [])
@@ -183,12 +183,13 @@ export function useSession() {
         // A reload can start before the network layer has picked up the
         // offline state. A fire-and-forget PUT may reach the server even
         // when the browser cannot deliver its response.
-        if (!connected()) throw new ApiError(0, 'Нет сети. Обновим гардероб при подключении.')
+        if (!connected())
+          throw new ApiError(0, 'You’re offline. Your wardrobe will update when you reconnect.')
         let draft = initial
         if (initial.missingPhotos?.length && resolve !== 'server') {
           const remote = await fetchRemote(initial)
           if (current.current !== initial)
-            throw new ApiError(409, 'Гардероб успел измениться. Попробуй ещё раз.')
+            throw new ApiError(409, 'Your wardrobe has changed. Try again.')
           if (!initial.dirty) {
             commit(remote)
           } else {
@@ -196,7 +197,7 @@ export function useSession() {
             if (initial.missingPhotos.some((id) => !pictures.get(id)?.photo))
               throw new ApiError(
                 409,
-                'Не все снимки доступны. Скачай местную копию перед выбором версии.',
+                'Some photos are unavailable. Download a local backup before choosing a version.',
               )
             const items = initial.vault.items.map((i) =>
               initial.missingPhotos!.includes(i.id)
@@ -208,16 +209,19 @@ export function useSession() {
         } else if (resolve === 'server' || resolve === 'merge') {
           const remote = await fetchRemote(initial)
           if (current.current !== initial)
-            throw new ApiError(409, 'Гардероб успел измениться. Попробуй ещё раз.')
+            throw new ApiError(409, 'Your wardrobe has changed. Try again.')
           if (resolve === 'merge') {
             if (!initial.edits)
-              throw new ApiError(409, 'Недостаточно данных для объединения. Скачай местную копию.')
+              throw new ApiError(
+                409,
+                'There isn’t enough data to merge the versions. Download a local backup.',
+              )
             const combined = reconcile(initial.vault, remote.vault, initial.edits)
             const reason = capacityError(combined, true)
             if (reason) throw new ApiError(409, reason)
             const checked = vaultSchema.safeParse(combined)
             if (!checked.success)
-              throw new ApiError(409, 'Не удалось объединить данные. Скачай местную копию.')
+              throw new ApiError(409, 'Couldn’t merge the versions. Download a local backup.')
             commit({
               ...remote,
               vault: checked.data,
@@ -228,7 +232,7 @@ export function useSession() {
         } else if (initial.dirty) {
           if (resolve === 'local') {
             const user = await api<Remote>('session', 'GET', undefined, initial.key)
-            if (user.id !== initial.key) throw new ApiError(401, 'Войди повторно.')
+            if (user.id !== initial.key) throw new ApiError(401, 'Sign in again.')
             draft = { ...initial, revision: user.revision }
           }
           const { revision } = await send(draft)
@@ -248,7 +252,7 @@ export function useSession() {
             undefined,
             initial.key,
           )
-          if (user.id !== initial.key) throw new ApiError(401, 'Войди повторно.')
+          if (user.id !== initial.key) throw new ApiError(401, 'Sign in again.')
           if (user.revision !== initial.revision) {
             const remote = await fetchRemote(initial)
             if (current.current === initial) commit(remote)
@@ -269,11 +273,11 @@ export function useSession() {
             location.reload()
             return
           } catch {
-            setProblem('Обнови страницу, чтобы завершить удаление локальной копии.')
+            setProblem('Refresh the page to finish removing the local copy.')
           }
         }
         setSync(code === 401 ? 'expired' : code === 409 ? 'conflict' : code === 0 ? 'offline' : 'error')
-        setMsg(e instanceof Error ? e.message : 'Ошибка синхронизации')
+        setMsg(e instanceof Error ? e.message : 'Sync failed')
       } finally {
         busy.current = false
       }
@@ -358,13 +362,13 @@ export function useSession() {
     password: string,
     move: boolean,
   ) {
-    if (busy.current) throw Error('Синхронизация ещё идёт.')
+    if (busy.current) throw Error('Sync is still in progress.')
     const previous = current.current!
     if (previous.key !== 'guest' && previous.login !== login)
-      throw Error('Для смены аккаунта сначала выйди.')
+      throw Error('Sign out before switching accounts.')
     if (previous.key === 'guest' && move) {
       if (previous.missingPhotos?.length)
-        throw Error('Часть фото недоступна. Проверь местный шкаф перед переносом.')
+        throw Error('Some photos are unavailable. Check your local wardrobe before transferring it.')
       const issue = capacityError(previous.vault, true)
       if (issue) throw Error(issue)
     }
@@ -373,7 +377,7 @@ export function useSession() {
     if (previous.key !== 'guest') {
       if (result.key !== previous.key) {
         await api('logout', 'POST')
-        throw Error('Этот аккаунт был удалён. Скачай локальную копию и выйди.')
+        throw Error('This account was deleted. Download a local backup and sign out.')
       }
       setSync('idle')
       await synchronize()
@@ -399,7 +403,7 @@ export function useSession() {
     broadcast()
   }
   async function signOut(password?: string, offline = false) {
-    if (busy.current) throw Error('Дождись окончания синхронизации.')
+    if (busy.current) throw Error('Wait for the sync to finish.')
     const latest = current.current!
     await queue.current
     if (password !== undefined) await api('account', 'DELETE', { password }, latest.key)
@@ -414,7 +418,7 @@ export function useSession() {
     broadcast()
   }
   const reset = async () => {
-    if (current.current?.key !== 'guest') throw Error('Сначала выйди из аккаунта.')
+    if (current.current?.key !== 'guest') throw Error('Sign out first.')
     await queue.current
     await clearAll()
     failure.current = ''

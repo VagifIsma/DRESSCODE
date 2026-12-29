@@ -5,20 +5,20 @@ import { Shops } from './Shops'
 import { Editorial } from './Editorial'
 import { Pilot } from './Pilot'
 
-const tabs = ['Магазины', 'Редакция', 'Пилот']
+const tabs = ['Stores', 'Editorial', 'Pilot']
 function Workspace() {
   const [tab, choose] = useState(0)
   return (
     <div className="book">
       <a href="#main" className="skip">
-        К содержанию
+        Skip to content
       </a>
       <header>
         <div className="mast">
           <strong>DRESSCODE</strong>
-          <span>Студия</span>
+          <span>Studio</span>
         </div>
-        <nav aria-label="Рабочие разделы">
+        <nav aria-label="Studio sections">
           {tabs.map((name, i) => (
             <button
               key={i}
@@ -34,7 +34,7 @@ function Workspace() {
         </nav>
         <div className="privacy">
           <LockKeyhole />
-          Локальный режим
+          Local mode
         </div>
       </header>
       <main id="main" tabIndex={-1}>
@@ -49,8 +49,8 @@ function Workspace() {
         </section>
       </main>
       <footer>
-        <p>Файлы остаются в этом окне. Скачай результаты перед закрытием.</p>
-        <p>Студия ничего не публикует.</p>
+        <p>Your files stay in this window. Download your results before closing it.</p>
+        <p>Studio doesn’t publish anything.</p>
       </footer>
     </div>
   )

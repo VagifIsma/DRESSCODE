@@ -26,7 +26,7 @@ export async function configureServer(url: string) {
   try {
     address = new URL(url)
   } catch {
-    throw Error('Укажи полный адрес сервера с HTTPS.')
+    throw Error('Enter the full server URL, including https://.')
   }
   if (
     address.protocol !== 'https:' ||
@@ -36,7 +36,7 @@ export async function configureServer(url: string) {
     address.search ||
     address.hash
   )
-    throw Error('Нужен адрес сервера с HTTPS без дополнительных путей.')
+    throw Error('Enter the HTTPS base URL without a path.')
   try {
     const probe = await CapacitorHttp.get({
       url: address.origin + '/api/health',
@@ -49,7 +49,7 @@ export async function configureServer(url: string) {
     if (probe.status !== 200 || probe.data?.ok !== true || probe.data?.product !== 'DRESSCODE')
       throw Error()
   } catch {
-    throw Error('Нет ответа от DRESSCODE. Проверь адрес и соединение.')
+    throw Error('No response from DRESSCODE. Check the URL and your connection.')
   }
   localStorage.setItem(key, address.origin)
   window.dispatchEvent(new Event('dresscode-server'))
@@ -57,7 +57,7 @@ export async function configureServer(url: string) {
 export async function api<T>(path: string, method = 'GET', body?: object, owner?: string): Promise<T> {
   const endpoint = server()
   if (native && !endpoint)
-    throw new ApiError(0, 'Укажи адрес своего сервера DRESSCODE или продолжай без входа.')
+    throw new ApiError(0, 'Enter your DRESSCODE server URL or continue without signing in.')
   const headers = {
     'x-dresscode': '1',
     ...(owner ? { 'x-wardrobe': owner } : {}),
@@ -65,7 +65,7 @@ export async function api<T>(path: string, method = 'GET', body?: object, owner?
   }
   const url = endpoint + '/api/' + path
   if (body && JSON.stringify(body).length > 35 * 1024 * 1024)
-    throw new ApiError(413, 'Копия слишком большая для синхронизации. Скачай её в разделе данных.')
+    throw new ApiError(413, 'This backup is too large to sync. Download it from the data section.')
   try {
     let status: number, data
     if (native) {
@@ -93,14 +93,15 @@ export async function api<T>(path: string, method = 'GET', body?: object, owner?
       })
       status = r.status
       if (!r.headers.get('content-type')?.includes('application/json'))
-        throw new ApiError(status, 'Сервер DRESSCODE не подключён.')
+        throw new ApiError(status, 'No DRESSCODE server is connected.')
       data = await r.json()
     }
-    if (status < 200 || status >= 300) throw new ApiError(status, data?.message ?? 'Сервер недоступен.')
+    if (status < 200 || status >= 300)
+      throw new ApiError(status, data?.message ?? 'The server is unavailable.')
     return data as T
   } catch (e) {
     if (e instanceof ApiError) throw e
-    throw new ApiError(0, 'Нет связи с сервером. Проверь сеть и попробуй снова.')
+    throw new ApiError(0, 'Couldn’t reach the server. Check your connection and try again.')
   }
 }
 export type Remote = { id: string; login: string; revision: number; vault: Vault }
@@ -113,7 +114,7 @@ export const remoteCache = (r: Remote): Cache => ({
   dirty: false,
 })
 export async function send(c: Cache) {
-  if (c.missingPhotos?.length) throw new ApiError(409, 'В этой копии не хватает снимков.')
+  if (c.missingPhotos?.length) throw new ApiError(409, 'Some photos are missing from this backup.')
   return api<{ revision: number }>(
     'vault',
     'PUT',
@@ -123,7 +124,7 @@ export async function send(c: Cache) {
 }
 export async function fetchRemote(c: Pick<Cache, 'key'>) {
   const r = await api<Remote>('vault', 'GET', undefined, c.key)
-  if (r.id !== c.key) throw new ApiError(409, 'Обнови страницу для смены аккаунта.')
+  if (r.id !== c.key) throw new ApiError(409, 'Refresh the page to switch accounts.')
   return remoteCache(r)
 }
 export function combine(local: Vault, remote: Vault) {
