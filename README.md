@@ -2,16 +2,20 @@
 
 **Plan an outfit from clothes you already own.** Tell Dress Code about your day, the weather and a piece you want to wear. It builds looks around your constraints and learns from what you actually wore.
 
-[Quick start](#quick-start) · [Try a day](#try-a-day) · [Architecture](#architecture) · [User guide](USER-GUIDE.md) · [Privacy](docs/SECURITY-READINESS.md)
+[**Live demo ↗**](https://vagifisma.github.io/DRESSCODE/) · [Quick start](#quick-start) · [Try a day](#try-a-day) · [Architecture](#architecture) · [User guide](USER-GUIDE.md) · [Privacy](docs/SECURITY-READINESS.md)
 
-![Dress Code desktop view with a suggested outfit and weather controls](docs/screens/web.png)
+[![Animated walkthrough of the planner, similar pieces and example store dashboard](docs/screens/wardrobe-studio.gif)](https://vagifisma.github.io/DRESSCODE/)
+
+**Try it in your browser.** Change the weather, select a garment to find similar pieces, then pause a sample campaign in the store dashboard. The [interactive preview](https://vagifisma.github.io/DRESSCODE/) uses 32 illustrations and fictional inventory. Photo input and signed-in tools are available in the [full app](#quick-start).
 
 ## Wardrobe Studio
 
-This is [Vagif Ismayilov’s](https://github.com/VagifIsma) development fork of [Dress Code by SnopShot](https://github.com/snopshot26/DRESSCODE). The original project provides the wardrobe, local recognition, outfit engine and mobile clients. My work on the project is collected in [upstream pull request #1](https://github.com/snopshot26/DRESSCODE/pull/1).
+This is [Vagif Ismayilov’s](https://github.com/VagifIsma) development fork of [Dress Code by SnopShot](https://github.com/snopshot26/DRESSCODE). The original project provides the wardrobe, local recognition, outfit engine and mobile clients. [Upstream pull request #1](https://github.com/snopshot26/DRESSCODE/pull/1) covers the first set of contributions. Visual search, the merchant dashboard and the interactive demo are developed in this fork.
 
 | Contribution | How it works |
 | --- | --- |
+| [Visual search](src/vision/vector.ts) | Find similar items in your own wardrobe or the catalog. A browser worker creates CLIP embeddings and Orama ranks them in memory. |
+| [Merchant dashboard](docs/PARTNERS.md#merchant-dashboard) | Inspect stock by branch, update prices, preview CSV changes and pause offers for an assigned partner. |
 | [Personal stylist](src/domain/adviser.ts) | Ask for a warmer look, change the occasion or select a color from a photo. Logged wear influences suggestions for similar days. |
 | [Fashion atlas](src/components/Atlas.tsx) | Compare three cities, review your week and plan for a destination. Dated runway reports and community observations appear separately. Small samples stay hidden. |
 | [Private wardrobe](src/storage/private.ts) | A separate passphrase protects confirmed clothes and photos before sync. Saved drafts stay on the device. |
@@ -55,6 +59,7 @@ flowchart LR
     Stylist["Outfit engine and wear history"]
     Local[("IndexedDB")]
     UI <-->|"Photo review"| Vision
+    Vision --> Search["Orama · 512-dimensional image vectors"]
     UI <--> Stylist
     UI <-->|"Local saves"| Local
   end
@@ -75,6 +80,8 @@ npx playwright install chromium
 npm run test:e2e -- --project=desktop --project=phone
 ```
 
-The [application revision](https://github.com/VagifIsma/DRESSCODE/commit/7cc5a6cd083887668ad9e69fcdd6b8a02e04b02b) passed 78 Node tests. Browser checks covered desktop and phone viewports in Edge, including [second-device unlock](tests/ui/next.spec.ts), [draft migration](tests/ui/privateDraft.spec.ts) and [price alerts](tests/ui/priceWatch.spec.ts). Local checks used SQLite and simulated responses for mail and paid rendering.
+The fork passed 80 Node checks, including [catalog retrieval and merchant access](tests/merchant.test.ts). Browser checks covered [photo search](tests/ui/vector.spec.ts), [inventory editing](tests/ui/merchant.spec.ts), [second-device unlock](tests/ui/next.spec.ts) and [price alerts](tests/ui/priceWatch.spec.ts) in Edge at desktop and phone sizes. Local checks used SQLite and simulated responses for mail and paid rendering.
+
+Build the standalone demo with `npm run demo:build` and check the output with `node scripts/demo-check.mjs` after installing Chromium. Only the generated files in `.local/pages` belong on the static site. The interactive preview does not load the full model or a backend.
 
 [Deployment and recovery](docs/OPERATION.md) · [Security readiness](docs/SECURITY-READINESS.md) · [Models and data](docs/MODELS.md) · [Partner inventory](docs/PARTNERS.md) · [Studio for teams](docs/STUDIO.md)

@@ -15,6 +15,7 @@ for (const name of ['CLIP', 'ORT', 'U2NET']) {
 const packages = [
   '@fontsource-variable/manrope',
   '@fontsource/prata',
+  '@orama/orama',
   'react',
   'react-dom',
   'scheduler',
@@ -49,7 +50,13 @@ for (const name of packages) {
   const root = join('node_modules', name)
   const meta = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
   const license = (
-    await readFile(join(root, name === '@simplewebauthn/browser' ? 'LICENSE.md' : 'LICENSE'), 'utf8')
+    await readFile(
+      join(
+        root,
+        name === '@simplewebauthn/browser' || name === '@orama/orama' ? 'LICENSE.md' : 'LICENSE',
+      ),
+      'utf8',
+    )
   ).trim()
   groups.set(license, [...(groups.get(license) || []), name + ' ' + meta.version])
 }

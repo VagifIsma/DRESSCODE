@@ -10,6 +10,7 @@ import files from '@fastify/static'
 import rateLimit from '@fastify/rate-limit'
 import { openDb } from './db'
 import { currentEdition } from './edition'
+import { merchantRoutes } from './merchant'
 import { shopFeed } from './partner'
 import { accounts, RequestError } from './auth'
 import { erasurePath, replayErasures } from './erasure'
@@ -103,6 +104,7 @@ export async function createServer({
   await operations(app, db, identify)
   await community(app, db, identify)
   await shopFeed(app, db)
+  merchantRoutes(app, db, identify)
   nearby(app)
   app.get('/api/edition', { config: { rateLimit: { max: 30, timeWindow: '1 minute' } } }, async () =>
     currentEdition(editorialDir),

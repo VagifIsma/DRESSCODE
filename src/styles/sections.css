@@ -866,3 +866,113 @@
 .dc-security .outline {
   margin-block: 5px;
 }
+.dc-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.dc-matches,
+.dc-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+  gap: 12px;
+}
+.dc-matches .mini {
+  max-width: 192px;
+}
+.dc-ref {
+  width: 80px;
+  height: 80px;
+}
+.dc-ref img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.dc-visual fieldset,
+.dc-merchant fieldset {
+  border: 0;
+  margin: 14px 0;
+  padding: 0;
+  min-width: 0;
+}
+.dc-merchant :is(input, select),
+.dc-visual :is(input, select) {
+  max-width: 100%;
+  min-width: 0;
+}
+.dc-merchant .field {
+  margin: 10px 0;
+}
+.dc-merchant h3,
+.dc-stats h3 {
+  font-size: 18px;
+  margin: 18px 0 8px;
+}
+.dc-stat-head {
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+.dc-stat-head strong {
+  color: var(--wine);
+}
+.dc-kpis {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.dc-kpis div {
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+.dc-kpis b {
+  font-size: 22px;
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.dc-bar {
+  display: grid;
+  gap: 9px;
+  grid-template-columns: 1fr 2fr auto;
+  align-items: center;
+  font-size: 13px;
+  margin: 7px 0;
+  overflow-wrap: anywhere;
+}
+.dc-bar meter {
+  width: 100%;
+  height: 16px;
+}
+.dc-bar meter::-webkit-meter-optimum-value {
+  background: var(--wine);
+}
+.dc-stats p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 14px 0;
+}
+.dc-stock {
+  display: block;
+  width: 100%;
+  padding: 12px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.dc-stock small {
+  display: block;
+  color: var(--muted);
+}
+.dc-merchant form {
+  padding: 12px;
+  border: 1px solid var(--line);
+  margin: 10px 0;
+  border-radius: 14px;
+}
+.dc-merchant details {
+  margin-top: 18px;
+}
+.dc-merchant summary {
+  cursor: pointer;
+}

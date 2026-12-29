@@ -52,3 +52,9 @@ Posture, loose clothing, optics and camera angle affect estimates. Synthetic con
 ## Regional directory
 
 The first-level administrative index uses [GeoNames](https://download.geonames.org/export/dump/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Place `cities15000.zip` and `admin1CodesASCII.txt` from the same export in one directory. Run `python scripts/regions.py PATH_TO_DIRECTORY` from the source root. The index follows the exact order of `public/cities.json`. Rebuild it whenever the city list changes, inspect unmatched rows and update the expected digest in `scripts/check-assets.mjs`. Ambiguous or missing matches appear under **Other areas**.
+
+## Visual search
+
+The browser worker produces a 512-dimensional CLIP image embedding for a single reference and each candidate with a photo. Manual items use their template vectors. The catalog vectors in `src/vision/catalog-vectors.json` come from the 32 bundled illustrations. They are normalized and quantized at a scale of 10,000. To regenerate them after an asset or model change, run `npm run assets:check`, `npx playwright install chromium` and `npm run vectors`. Then run the catalog tests and rebuild both the app and demo.
+
+A temporary Orama database returns up to six matches by cosine similarity. Saved cover embeddings are reused while the panel stays open. Closing it clears the search cache. No reference image or embedding is uploaded by the search. Ordinary wardrobe sync follows the account's separate settings. Large wardrobes can take longer on first search because each photo is embedded locally. The sample site uses only precomputed illustration vectors. Self-retrieval tests check the pipeline and cannot measure general accuracy on real user images.

@@ -1,5 +1,5 @@
 import { Security, RecoverAccount } from './Security'
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import {
   ArrowRight,
   Check,
@@ -18,6 +18,7 @@ import { configureServer, native, server } from '../storage/api'
 import { exportVault } from '../storage/backup'
 import { Chips, ErrorText, getError, Row, SheetFrame, Switch, useNetwork } from './common'
 
+const Merchant = lazy(() => import('./Merchant'))
 export function Account() {
   const { session, v, go, notify, open } = useApp()
   const { sync, cache, message } = session
@@ -160,6 +161,11 @@ export function Account() {
                 <summary>Security and devices</summary>
                 <Security owner={cache.key} />
               </details>
+            )}
+            {cache && sync !== 'expired' && (
+              <Suspense fallback={null}>
+                <Merchant key={cache.key} owner={cache.key} />
+              </Suspense>
             )}
             {message && (
               <p role="status" className="error">

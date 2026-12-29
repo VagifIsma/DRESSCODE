@@ -4,6 +4,16 @@
 
 ![Today in a desktop browser](docs/screens/web.png)
 
+## Finding a similar item
+
+Open **Wardrobe → Visual search**. Choose a saved piece or load a JPEG, PNG or WebP photo showing a single garment. Choose **My wardrobe** or **Catalog**, then **Compare images**. A photo takes precedence over the selected item. Remove the reference photo to return to a saved piece. With a saved reference you can restrict results to the same category.
+
+Select a result to open your garment or preview a catalog item. Archived items are excluded. A higher cosine score means the images are more similar in the model's representation. A score is not a fit probability. Backgrounds, folds and lighting can change the order. Close visual search to discard temporary embeddings and the reference photo.
+
+## Merchant accounts
+
+The [merchant dashboard](docs/PARTNERS.md#merchant-dashboard) appears under **Profile → Account and sign out** for accounts with an assigned campaign. The public demo shows fictional stock and resets it when you leave the store tab.
+
 ## Wardrobe studio
 
 Open **Outfits → Studio**. The week planner uses the clothes you own, an occasion for each day and the conditions you enter. Save open days to the diary and use the next-week arrow to review them. **Travel capsule** favors reuse and builds a packing checklist. **Laundry** excludes scheduled pieces from that day forward until you mark them clean. **Style DNA** summarizes style votes, favorite colors, actual wears, cost per wear and possible duplicates. Add a purchase price and currency under **Fit, size and other details**.

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import {
   ArrowRight,
   Camera,
@@ -36,7 +36,9 @@ import { mergeAngles, forget, updateItem, resetSelection, changeAvailability } f
 import { Chips, Empty, IconButton, ItemImage, Mini, Row, SheetFrame, Switch } from './common'
 import { useApp } from './controller'
 
+const VisualSearch = lazy(() => import('./VisualSearch'))
 export function Closet() {
+  const [visual, setVisual] = useState(false)
   const { v, open, patch, notify } = useApp()
   const [cat, setCat] = useState<'all' | Slot>('all')
   const [q, search] = useState('')
@@ -101,6 +103,14 @@ export function Closet() {
           </button>
         </div>
       </div>
+      <button className="text-link dc-search" aria-expanded={visual} onClick={() => setVisual(!visual)}>
+        <Search size={17} /> {visual ? 'Close visual search' : 'Visual search'}
+      </button>
+      {visual && (
+        <Suspense fallback={<p>Loading search…</p>}>
+          <VisualSearch key={v.items.map((i) => i.id + i.updated + i.status).join(',')} />
+        </Suspense>
+      )}
       {v.items.length === 0 ? (
         <div className="closet-empty">
           <div className="empty-capsule" aria-hidden="true">

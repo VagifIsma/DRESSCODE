@@ -136,15 +136,19 @@ export class Vision {
   private onCancel?: () => void
   private offline = false
   private android = hasNativeVision()
+  async embed(image: Blob) {
+    return this.task('embed', square(await decode(image), 224, true))
+  }
+  private task(op: 'embed', data: Uint8ClampedArray): Promise<Float32Array>
   private task(op: 'mask', data: Uint8ClampedArray): Promise<Uint8ClampedArray | null>
   private task(op: 'classify', data: Uint8ClampedArray): Promise<Prediction[]>
   private task(op: VisionRequest['op'], data: Uint8ClampedArray) {
-    return new Promise<Uint8ClampedArray | Prediction[] | null>((resolve, reject) => {
+    return new Promise<Float32Array | Uint8ClampedArray | Prediction[] | null>((resolve, reject) => {
       if (this.offline) {
         reject()
         return
       }
-      if (this.android) {
+      if (this.android && op !== 'embed') {
         const timer = setTimeout(() => this.stop(), 45000)
         const finish = () => {
           clearTimeout(timer)

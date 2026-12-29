@@ -1,8 +1,23 @@
 # Dress Code pilot operations
 
-Use [Studio](STUDIO.md) offline to review inventory, sales, voluntary pilot reports and editorial editions. The server owner runs all write operations locally. There is no remote inventory editor. Users open partner offers explicitly from an item or **What’s missing?**. Daily outfit selection never reads the campaign table.
+Use [Studio](STUDIO.md) offline to review inventory, sales, voluntary pilot reports and editorial editions. Operators create campaigns and record payments and refunds locally. Authorized merchant accounts can maintain assigned inventory through the application. Users open partner offers explicitly from an item or **What’s missing?**. Daily outfit selection never reads the campaign table.
 
 Run the tools from the same directory and with the same database settings as the server. The source command `npm run partner -- report preview` corresponds to `./runtime/node --env-file-if-exists=.env runtime/partner.mjs report preview` in portable Linux. The same convention applies to `edition.mjs` and `pilot.mjs`.
+
+## Merchant dashboard
+
+1. Create a campaign and import its first full feed using the operator tools below. Register the staff account on the same server and look up its private account UUID in the accounts table.
+2. On the server, set `DRESSCODE_MERCHANTS` to a JSON object mapping each account UUID to allowed partner IDs. For an isolated training campaign, replace the example UUID below. Restart the service after granting or revoking access.
+
+```dotenv
+DRESSCODE_MERCHANTS='{"e33cd8a2-6b01-4002-b5c6-be02958f91a8":["preview"]}'
+```
+
+3. Open **Profile → Account and sign out → Merchant dashboard**. Choose a campaign and filter by product, branch, city or size. Confirming a variant updates the price and quantity and records a fresh one-hour stock check. Use zero units to mark a variant sold out.
+4. Under **Import inventory CSV**, select a delta or full replacement. Validate the file and check the counts before publishing. A full replacement removes omitted variants. Uploads support up to 3 MB and 5,000 resulting variants. The server revalidates data on submission. A concurrent write requires a refresh and a new review.
+5. Pause or resume a campaign independently of its stock. Availability still depends on budget, time window and fresh inventory. Low stock means one to three units. A stale count includes expired observations. The branch chart includes fresh units even when a campaign is paused.
+
+Access covers all campaigns of an assigned partner. Each request checks the active session and campaign scope. The dashboard returns aggregate sales and full refunds in the campaign's settlement units. It excludes individual order records and customer data. Only grant access to trusted staff authorized to change prices and resume offers. A public demo uses sample data in memory and cannot change server inventory.
 
 ## How a suggestion is selected
 

@@ -45,7 +45,7 @@ async function mask(data: Uint8ClampedArray) {
     alpha[n] = Math.max(0, Math.min(255, ((pixels[n] - low) / (high - low) - 0.18) * 398))
   return alpha
 }
-async function classify(data: Uint8ClampedArray) {
+async function classify(data: Uint8ClampedArray, embed: boolean) {
   const net = await session('clip-vision')
   const input = tensor(
     data,
@@ -55,12 +55,12 @@ async function classify(data: Uint8ClampedArray) {
   )
   const out = await net.run({ pixel_values: input })
   const vector = out.image_embeds.data as Float32Array
-  return rank(vector)
+  return embed ? vector : rank(vector)
 }
 self.onmessage = async (e: MessageEvent<VisionRequest>) => {
   const { id, op, data } = e.data
   try {
-    const result = op === 'mask' ? await mask(data) : await classify(data)
+    const result = op === 'mask' ? await mask(data) : await classify(data, op === 'embed')
     self.postMessage({ id, result })
   } catch {
     self.postMessage({ id, failed: true })
