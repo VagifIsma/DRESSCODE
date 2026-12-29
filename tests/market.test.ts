@@ -124,3 +124,30 @@ test('Partner feeds isolate country, region and currency while legacy clients re
   assert.deepEqual(await list('?country=FR'), [])
   assert.equal((await app.inject({ method: 'GET', url: '/api/stock?country=TUR' })).statusCode, 400)
 })
+
+test('Partner picks prioritize reusable combinations, respect the budget and never feed back into Today', () => {
+  const v = {
+    ...fresh(),
+    items: ['cream', 'trousers', 'jeans', 'sneakers', 'loafers', 'oxford'].map((key) => byAsset[key]),
+  }
+  const dresses = stock.find((row) => row.asset === 'wrap' && row.size === 'M')!
+  const chinos = stock.find((row) => row.asset === 'chinos' && row.size === 'M')!
+  const options = [
+    { ...dresses, price: 15, campaign: 'a' },
+    { ...chinos, price: 65, campaign: 'b' },
+    { ...chinos, price: 40, campaign: 'c' },
+  ]
+  const before = recommend(v)
+  const pick = bestOffer(v, options, filters, now)!
+  assert.equal(pick.offer.campaign, 'c')
+  assert.equal(pick.looks.length, 3)
+  assert.match(pick.reason, /3 outfits/)
+  assert.equal(bestOffer(v, options, { ...filters, budget: 20 }, now)?.offer.campaign, 'a')
+  assert.equal(bestOffer(v, options, { ...filters, budget: 10 }, now), undefined)
+  assert.equal(
+    bestOffer({ ...v, profile: { ...v.profile, hiddenOffers: ['c'] } }, options, filters, now)?.offer
+      .campaign,
+    'b',
+  )
+  assert.deepEqual(recommend(v), before)
+})

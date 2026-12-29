@@ -142,6 +142,8 @@ export const profileSchema = z.object({
   covered: z.boolean(),
   trends: z.boolean(),
   offers: z.boolean(),
+  gender: z.enum(['female', 'male', 'nonbinary', 'other']).optional(),
+  weight: z.number().positive().max(1000).optional(),
   height: z.number().min(80).max(255).optional(),
   size: z.string().max(16),
   shoeSize: z.string().max(16),

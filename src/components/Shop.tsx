@@ -504,6 +504,21 @@ export function Shop({
                         My size · {category === 'shoes' ? v.profile.shoeSize : v.profile.size}
                       </button>
                     )}
+                    {presented && !suggestion && sync === 'loaded' && (
+                      <button
+                        className="outline full mt"
+                        onClick={() => {
+                          lock(undefined)
+                          request(false)
+                          flag(false)
+                          seen.current = false
+                          select(0)
+                          warn('')
+                        }}
+                      >
+                        Reset search
+                      </button>
+                    )}
                     {!showing && v.items.length > 0 && (
                       <button
                         className="primary full mt"
@@ -518,7 +533,7 @@ export function Shop({
                     {showing && !suggestion && sync !== 'loading' && v.items.length > 0 && (
                       <p className="intro mt">
                         {presented
-                          ? 'This item is hidden or doesn’t match your filters. No new offers will appear in this view.'
+                          ? 'This item is hidden or doesn’t match your filters. No new offers will appear automatically.'
                           : 'No matching offers. We only show items you can pair with your wardrobe to make a new outfit.'}
                       </p>
                     )}
@@ -545,6 +560,11 @@ export function Shop({
               <div className="sponsor" ref={sponsor}>
                 Sponsored · {offer.store}
               </div>
+            )}
+            {view === 'local' && suggestion && (
+              <p className="intro">
+                {suggestion.reason} We rank by outfit compatibility and use price to break ties.
+              </p>
             )}
             <div className="product-row">
               <span className="thumb">

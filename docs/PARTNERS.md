@@ -4,6 +4,14 @@ Use [Studio](STUDIO.md) offline to review inventory, sales, voluntary pilot repo
 
 Run the tools from the same directory and with the same database settings as the server. The source command `npm run partner -- report preview` corresponds to `./runtime/node --env-file-if-exists=.env runtime/partner.mjs report preview` in portable Linux. The same convention applies to `edition.mjs` and `pilot.mjs`.
 
+## How a suggestion is selected
+
+The client checks stock only when the user opens the shopping view with offers enabled. It shows a sponsored item only after **Find in stores**. The server filters inventory by market. The client checks availability, expiration, size, district, category, budget and hidden campaigns. The wardrobe stays outside inventory requests.
+
+For each distinct template the client tries its lowest-priced eligible variant. It drops near-duplicates and candidates that cannot form a new outfit. The score adds the strongest compatible outfit score, four points for each additional distinct look and one point per distinct owned piece used, capped at six pieces. Lower price breaks ties within the chosen currency. The score is a heuristic. Campaign fees, user gender, weight and community popularity have no influence.
+
+The result shows one sponsored item and up to three combinations. Hiding a campaign does not automatically replace its offer. **Reset search** allows a new explicit search. The checkout link rechecks the variant against the feed. Inventory examples are for testing only.
+
 ## Regional inventory
 
 Add optional `country` and `region` columns to the CSV. Use a two-letter country code and the region and city names shown in Map, for example `TR,Istanbul,Istanbul` for country, region and city. Use a distinct branch ID for each physical location across all countries for the same partner. Legacy files without country default to AZ. A row without a region is discoverable under **All regions**.

@@ -136,15 +136,38 @@ export function tryItem(v: Vault, candidate: Garment, anchor?: string) {
 }
 export function bestOffer(v: Vault, stock: Stock[], filters: ShoppingFilters, now: number) {
   if (!v.profile.offers || !v.items.length) return
-  const tested = new Set<string>()
-  for (const r of stock
-    .filter((r) => eligible(r, filters, now) && !v.profile.hiddenOffers.includes(r.campaign))
-    .sort((a, b) => a.price - b.price)) {
-    if (tested.has(r.asset)) continue
-    tested.add(r.asset)
-    const match = tryItem(v, byAsset[r.asset], filters.anchor)
-    if (!match.analogue && match.looks.length) return { offer: r, looks: match.looks }
+  // Evaluate each distinct template once. Fee, campaign budget and social popularity
+  // never enter the ranking. Prices are comparable only inside the selected currency.
+  const candidates = new Map<string, Stock>()
+  for (const row of stock) {
+    if (!eligible(row, filters, now) || v.profile.hiddenOffers.includes(row.campaign)) continue
+    const prev = candidates.get(row.asset)
+    if (!prev || row.price < prev.price) candidates.set(row.asset, row)
   }
+  let best:
+    | { offer: Stock; looks: ReturnType<typeof tryItem>['looks']; score: number; reason: string }
+    | undefined
+  for (const offer of candidates.values()) {
+    const item = byAsset[offer.asset]
+    const { looks, analogue } = tryItem(v, item, filters.anchor)
+    if (analogue || !looks.length) continue
+    const pairs = new Set(
+      looks.flatMap((l) => l.pieces.filter((i) => i.id !== 'new-' + item.id).map((i) => i.id)),
+    )
+    const score =
+      Math.max(...looks.map((l) => l.score)) + 4 * (looks.length - 1) + Math.min(6, pairs.size)
+    if (best && (score < best.score || (score === best.score && offer.price >= best.offer.price)))
+      continue
+    const reason =
+      'Pairs with ' +
+      pairs.size +
+      (pairs.size === 1 ? ' piece' : ' pieces') +
+      ' you own across ' +
+      looks.length +
+      (looks.length === 1 ? ' outfit.' : ' outfits.')
+    best = { offer, looks, score, reason }
+  }
+  return best
 }
 export function sampleStock(now: number): Stock[] {
   const defaults = {

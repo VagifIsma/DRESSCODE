@@ -1,3 +1,4 @@
+import { community } from './community'
 import { nearby } from './nearby'
 import path from 'node:path'
 import { z } from 'zod'
@@ -82,7 +83,8 @@ export async function createServer({
     version: '1.0',
     weather: !!key || noncommercial,
   }))
-  accounts(app, db, origin?.startsWith('https://') ?? false, erasureLog)
+  const identify = accounts(app, db, origin?.startsWith('https://') ?? false, erasureLog)
+  await community(app, db, identify)
   await shopFeed(app, db)
   nearby(app)
   app.get('/api/edition', { config: { rateLimit: { max: 30, timeWindow: '1 minute' } } }, async () =>

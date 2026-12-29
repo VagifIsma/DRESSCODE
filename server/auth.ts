@@ -218,4 +218,5 @@ export function accounts(app: FastifyInstance, db: DB, secure: boolean, erasureL
     reply.clearCookie(cookie, opts)
     return { ok: true }
   })
+  return identify
 }

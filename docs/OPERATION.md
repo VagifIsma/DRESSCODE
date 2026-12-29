@@ -2,6 +2,12 @@
 
 This guide covers the 1.0 private preview. One computer can run the web client, account server and operator tools. Mobile builds include the interface and both models.
 
+## Community on a shared server
+
+All members must use the same DRESSCODE server. A local-only server has its own separate community. The server creates community tables on startup for SQLite or PostgreSQL. Community requests require an active account session. The feed uses pages of 12 posts. Members can publish a validated combination of template keys and colors. They cannot send photos, arbitrary captions or private profile data in a post. Ratings are unique per account and post. The feed returns totals and the current member’s own rating.
+
+Posts, follows, bookmarks and votes live on the server outside the wardrobe backup. Deleting an account removes its posts and interactions through foreign-key cascades. Deleting a post removes ratings and bookmarks from the live database. Treat database snapshots as private data. A restore of an older snapshot can bring back individual posts removed after the snapshot. The account erasure journal covers whole accounts only.
+
 ## Local setup
 
 **Portable Windows build.** Extract the complete x64 ZIP to a writable folder under your user profile. Launch `start-dresscode.cmd`, open [the local app](http://127.0.0.1:4173/) and leave the terminal open. Press Ctrl+C to stop. Windows file access follows the folder ACL. Keep the folder and any snapshots private to your Windows user.

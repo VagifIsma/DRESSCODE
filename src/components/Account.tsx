@@ -40,6 +40,8 @@ export function Account() {
     v.diary.length ||
     v.profile.name ||
     v.profile.size ||
+    v.profile.gender ||
+    v.profile.weight ||
     v.profile.height
   )
   const volume = useMemo(() => {

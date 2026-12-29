@@ -4,6 +4,13 @@
 
 ![Today in a desktop browser](docs/screens/web.png)
 
+## Sharing and shopping
+
+- Save an outfit with the heart in **Today**. Open **Outfits → Community → Share a favorite** and check the illustration. Only **Publish to community** shares it with other accounts on this server. Other members see template illustrations, colors and a generated alias. Photos, login, measurements, personal titles and notes stay out of the feed.
+- **Try this look** opens the member’s illustrations in your own fitting room. Your wardrobe is unchanged.
+- Rate another member’s outfit from one to five stars. Change your rating or use **Clear rating**. **Follow** adds a creator to **Following**. Bookmarks are private to the signed-in account. **My posts → Remove** withdraws a shared copy and removes its ratings and bookmarks. Editing or deleting the original favorite does not withdraw a shared copy.
+- Open **Outfits → What’s missing? → Nearby stores** to check partner inventory. **Find in stores** requests one labeled recommendation with compatible looks from your own wardrobe. Hide an unwanted offer or turn off **Show offers**. Partner inventory and community ratings never enter the daily stylist.
+
 ## Open Dress Code
 
 - **Windows x64.** Extract the entire portable ZIP into your user folder, run `start-dresscode.cmd` and open [Dress Code](http://127.0.0.1:4173/). The ZIP includes Node.js and both vision models.
@@ -18,7 +25,7 @@ The build machine uses `delivery` for separate artifacts such as `DRESSCODE-andr
 
 ## Start with an empty wardrobe
 
-- In **Sizes and measurements**, enter measurements manually or try an optional estimate from height and two clothed photos. Check the numbers before saving and choose a preferred fit.
+- In **Profile → Sizes and measurements**, enter height in centimeters, weight in kilograms and gender if you wish. The two-photo tool uses your stated height to estimate chest, waist and hips. It cannot determine height, weight or gender from a photo. Signed-in profiles sync with the account. Community members never receive these fields.
 - In **Ideas**, browse 152 combinations made from 32 illustrations. Swipe, use the buttons or press arrow keys with the collage focused. Ratings influence future suggestions without adding clothes to your wardrobe.
 - In **Wardrobe**, import up to 12 photos. Shoot each item's angles consecutively and review groups before confirming. Later, add a view, change a cover or merge saved cards.
 - **Add to wardrobe** saves the selected items for future suggestions. To store them without using them in new suggestions, turn on **Save to archive only** before confirming. Use **Wardrobe → View archive → Restore from archive** to enable suggestions later. Both options store the edited photos locally for guests and sync them for signed-in accounts. **Save drafts** is optional and local. Drafts never enter suggestions.
@@ -48,6 +55,7 @@ The build machine uses `delivery` for separate artifacts such as `DRESSCODE-andr
 | Daily choice | Combine one or two occasions, walking time, return time, dress code, fit, color and fabric restrictions with manual or hourly weather. Compare up to three explained options. |
 | Styling | Pin, swap, undo, skip for today or complete an outfit by hand. Record warmth separately for shoes and upper layers. Export a personal PNG. |
 | Fit | Compare optional measurements with an individual product chart or try experimental two-view estimation. |
+| Community | Preview and publish illustrated favorites, follow stylists, rate outfits and save bookmarks. |
 | Shopping | Check a purchase by photo without adding it. Filter by country, region, currency, city, district, budget and size. Paid placements are labeled. |
 | Editorial | Try optional styling exercises with version, date, region and disable controls. There is no external popularity feed. |
 | Data | Use guest mode, export and restore JSON, sync accounts, reconcile offline changes, delete profiles or opt into a separate pilot report. |

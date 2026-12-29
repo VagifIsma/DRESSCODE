@@ -1,0 +1,272 @@
+import { useEffect, useState } from 'react'
+import { Bookmark, RefreshCw, Star, UserPlus, Check, Trash2, ArrowRight } from 'lucide-react'
+import { api } from '../storage/api'
+import { named } from '../domain/catalog'
+import {
+  feeds,
+  previewLook,
+  renderLook,
+  sharedLook,
+  type Action,
+  type Feed,
+  type Page,
+} from '../domain/community'
+import { Chips, Collage, Empty, getError } from './common'
+import { useApp } from './controller'
+import '../styles/community.css'
+
+const empty = {
+  latest: 'No shared outfits yet. Be the first to share a favorite.',
+  following: 'Follow a member in Latest to see their outfits here.',
+  saved: 'Bookmark a shared outfit to keep it here.',
+  mine: 'Share a favorite to see it here. You can remove it at any time.',
+}
+export default function Community({ owner }: { owner: string }) {
+  const { v, open } = useApp()
+  const [query, set] = useState<{ feed: Feed; page: number }>({ feed: 'latest', page: 0 })
+  const [data, show] = useState<Page>()
+  const [busy, wait] = useState(false)
+  const [error, warn] = useState('')
+  const [notice, say] = useState('')
+  const [draft, choose] = useState<string>()
+  const favorite = v.saved.find((l) => l.id === draft)
+  const items = favorite ? named(favorite.items, v.items) : []
+  const preview = previewLook(items)
+  const ready =
+    favorite &&
+    items.length === favorite.items.length &&
+    items.every((i) => i.status !== 'archive') &&
+    sharedLook.safeParse(preview).success
+  const { feed, page } = query
+  const guest = owner === 'guest'
+  useEffect(() => {
+    if (guest) return
+    let active = true
+    api<Page>('community?feed=' + feed + '&page=' + page, 'GET', undefined, owner)
+      .then((result) => {
+        if (!active) return
+        if (!result.posts.length && page > 0) set({ feed, page: page - 1 })
+        else show(result)
+      })
+      .catch((e) => {
+        if (active) warn(getError(e))
+      })
+    return () => {
+      active = false
+    }
+  }, [query, feed, page, guest, owner])
+  function visit(next: Feed, offset = 0) {
+    warn('')
+    say('')
+    show(undefined)
+    set({ feed: next, page: offset })
+  }
+  async function act(action: Action) {
+    if (busy) return
+    wait(true)
+    warn('')
+    say('')
+    try {
+      await api('community', 'POST', action, owner)
+      if (action.kind === 'publish') {
+        choose(undefined)
+        visit('mine')
+        say('Shared with signed-in members.')
+      } else {
+        visit(feed, page)
+        if (action.kind === 'remove') say('Post removed. Your personal favorite is unchanged.')
+      }
+    } catch (e) {
+      warn(getError(e))
+    } finally {
+      wait(false)
+    }
+  }
+  if (guest)
+    return (
+      <Empty
+        title="Style community"
+        copy="Sign in to browse member looks, rate outfits and follow creators. Your wardrobe stays private."
+      >
+        <button className="primary" onClick={() => open({ kind: 'account' })}>
+          Sign in or create account <ArrowRight size={18} />
+        </button>
+      </Empty>
+    )
+  return (
+    <div className="dc-community">
+      <div className="dc-toolbar">
+        <Chips options={feeds} label="Community feed" value={feed} change={(next) => visit(next)} />
+        <button
+          className="primary"
+          disabled={busy}
+          onClick={() => choose(draft === undefined ? (v.saved[0]?.id ?? '') : undefined)}
+        >
+          {draft === undefined ? 'Share a favorite' : 'Cancel sharing'}
+        </button>
+        <button className="text-link" disabled={busy} onClick={() => visit(feed, page)}>
+          <RefreshCw size={16} /> Refresh
+        </button>
+      </div>
+      {draft !== undefined && (
+        <div className="dc-publish">
+          {favorite && ready && (
+            <div className="look-art">
+              <Collage items={renderLook(preview)} small />
+            </div>
+          )}
+          <div>
+            <div className="dc-eyebrow">Private preview</div>
+            {!v.saved.length ? (
+              <p>Save an outfit with the heart in Today, then return here to share it.</p>
+            ) : (
+              <>
+                <label className="field">
+                  Choose a favorite
+                  <select value={draft} onChange={(e) => choose(e.target.value)}>
+                    {v.saved.map((l, i) => (
+                      <option key={l.id} value={l.id}>
+                        {i + 1}. {l.title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {ready ? (
+                  <>
+                    <p>
+                      Members see these illustrations and colors under a generated alias. Your photos,
+                      login, outfit title and measurements stay private.
+                    </p>
+                    <p>Shared copies stay here until you remove the post or delete your account.</p>
+                    <button
+                      className="primary mt"
+                      disabled={busy}
+                      onClick={() => void act({ kind: 'publish', pieces: preview })}
+                    >
+                      Publish to community
+                    </button>
+                  </>
+                ) : (
+                  <p>Choose a complete outfit with shoes and no missing or archived items.</p>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      )}
+      {error && <p role="alert">{error}</p>}
+      <p role="status" className="muted">
+        {notice || (!data && !error ? 'Loading outfits…' : '')}
+      </p>
+      {data && !data.posts.length && <p className="intro">{empty[feed]}</p>}
+      <div className="dc-feed" aria-busy={busy}>
+        {data?.posts.map((post) => {
+          const { id, mine, rating, saved, following } = post
+          return (
+            <article className="dc-post" key={id}>
+              <div className="dc-byline">
+                <strong>{mine ? 'Your look' : 'Stylist ' + post.alias.slice(0, 8).toUpperCase()}</strong>
+                {!mine && (
+                  <button
+                    disabled={busy}
+                    className="text-link"
+                    aria-pressed={following}
+                    onClick={() => void act({ kind: 'follow', id, on: !following })}
+                  >
+                    {following ? <Check size={16} /> : <UserPlus size={16} />}
+                    {following ? 'Following' : 'Follow'}
+                  </button>
+                )}
+              </div>
+              <div className="look-art">
+                <Collage items={renderLook(post.pieces)} small />
+                <button
+                  className="dc-preview-link"
+                  onClick={() => open({ kind: 'fitting', pieces: renderLook(post.pieces) })}
+                >
+                  Try this look <ArrowRight size={16} />
+                </button>
+              </div>
+              <div className="dc-byline">
+                <span>
+                  {post.votes
+                    ? post.average.toFixed(1) +
+                      ' / 5 · ' +
+                      post.votes +
+                      (post.votes === 1 ? ' rating' : ' ratings')
+                    : 'No ratings yet'}
+                </span>
+                {mine ? (
+                  <button
+                    className="text-link"
+                    disabled={busy}
+                    onClick={() =>
+                      open({
+                        kind: 'confirm',
+                        title: 'Remove this post?',
+                        text: 'This also removes its ratings and bookmarks. Your private outfit stays in Favorites.',
+                        button: 'Remove post',
+                        danger: true,
+                        action: () => act({ kind: 'remove', id }),
+                      })
+                    }
+                  >
+                    <Trash2 size={16} /> Remove
+                  </button>
+                ) : (
+                  <button
+                    className="text-link"
+                    disabled={busy}
+                    aria-pressed={saved}
+                    onClick={() => void act({ kind: 'bookmark', id, on: !saved })}
+                  >
+                    <Bookmark size={17} fill={saved ? 'currentColor' : 'none'} />
+                    {saved ? 'Bookmarked' : 'Bookmark'}
+                  </button>
+                )}
+              </div>
+              {!mine && (
+                <div className="dc-stars" role="group" aria-label="Rate this outfit">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button
+                      key={n}
+                      aria-pressed={rating === n}
+                      aria-label={'Rate ' + n + ' out of 5'}
+                      disabled={busy}
+                      onClick={() => void act({ kind: 'rate', id, rating: n })}
+                    >
+                      <Star size={21} fill={rating >= n ? 'currentColor' : 'none'} />
+                    </button>
+                  ))}
+                  {rating > 0 ? (
+                    <button
+                      className="text-link"
+                      disabled={busy}
+                      onClick={() => void act({ kind: 'rate', id, rating: 0 })}
+                    >
+                      Clear rating
+                    </button>
+                  ) : (
+                    <small>Rate this look</small>
+                  )}
+                </div>
+              )}
+            </article>
+          )
+        })}
+      </div>
+      <div className="dc-toolbar">
+        {page > 0 && (
+          <button className="outline" onClick={() => visit(feed, page - 1)}>
+            Previous page
+          </button>
+        )}
+        {data?.more && (
+          <button className="outline" onClick={() => visit(feed, page + 1)}>
+            Next page
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
