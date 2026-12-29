@@ -65,6 +65,7 @@ export function Closet() {
     setCat('all')
     setStatus('all')
   }
+  const archiveCount = v.items.filter((i) => i.status === 'archive').length
   const washing = v.items.filter((i) => i.status === 'wash')
   const restore = () => {
     patch((s) => ({
@@ -168,6 +169,24 @@ export function Closet() {
                 <button className="text-link" onClick={restore}>
                   Return all from laundry
                 </button>
+              )}
+            </div>
+          )}
+          {((archiveCount > 0 && status === 'all') || status === 'archive') && (
+            <div className="archive-note">
+              <button
+                className="text-link"
+                onClick={() => {
+                  reset()
+                  if (status === 'all') setStatus('archive')
+                }}
+              >
+                {status === 'all' ? 'View archive · ' + itemCount(archiveCount) : 'Back to wardrobe'}
+              </button>
+              {status === 'archive' && (
+                <p className="muted">
+                  Archived items stay out of new suggestions until you restore them.
+                </p>
               )}
             </div>
           )}
@@ -449,16 +468,18 @@ export function Details({ id }: { id: string }) {
               }
             />
           )}
-          <Row
-            icon={WashingMachine}
-            title={i.status === 'wash' ? 'Return from laundry' : 'Send to laundry'}
-            action={() =>
-              setAvailability(
-                { status: i.status === 'wash' ? 'ready' : 'wash', skip: undefined },
-                i.status === 'wash' ? 'Back in wardrobe' : 'Item in laundry',
-              )
-            }
-          />
+          {i.status !== 'archive' && (
+            <Row
+              icon={WashingMachine}
+              title={i.status === 'wash' ? 'Return from laundry' : 'Send to laundry'}
+              action={() =>
+                setAvailability(
+                  { status: i.status === 'wash' ? 'ready' : 'wash', skip: undefined },
+                  i.status === 'wash' ? 'Back in wardrobe' : 'Item in laundry',
+                )
+              }
+            />
+          )}
           <Row
             icon={i.status === 'archive' ? Undo2 : Archive}
             title={i.status === 'archive' ? 'Restore from archive' : 'Archive item'}

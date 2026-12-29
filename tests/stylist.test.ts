@@ -166,3 +166,14 @@ test('Style feedback counts confirmed pairs in similar conditions and respects l
   p.items[0].status = 'wash'
   assert.equal(recommend(p).looks.length, 0)
 })
+
+test('An archived garment cannot fill a missing outfit slot, even if pinned', () => {
+  const v = wardrobe('oxford', 'chinos', 'sneakers')
+  const item = v.items[0]
+  item.status = 'archive'
+  assert.equal(recommend(v).looks.length, 0)
+  v.day.pinned = [item.id]
+  assert.equal(recommend(v).looks.length, 0)
+  item.status = 'ready'
+  assert.ok(recommend(v).looks[0].pieces.some((i) => i.id === item.id))
+})

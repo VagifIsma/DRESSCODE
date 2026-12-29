@@ -73,3 +73,36 @@ test('Shop requests only the chosen market and clears a budget on currency chang
     ),
   ).toBeTruthy()
 })
+
+test('Archived imports survive reload without joining normal suggestions until restored', async ({
+  page: p,
+}) => {
+  const click = (name: string | RegExp) =>
+    p
+      .getByRole('button', { name, exact: typeof name === 'string' })
+      .first()
+      .click({ timeout: 6500 })
+  await p.goto('/')
+  await click('Add from photo')
+  await p.getByRole('switch', { name: /Remove background/ }).click()
+  await p.getByLabel('Item photos', { exact: true }).setInputFiles('public/wardrobe/ruby.webp')
+  await p.locator('.draft-link').click()
+  await p.getByLabel('Name', { exact: true }).fill('Party dress')
+  await click('Dresses')
+  await click('Confirm item')
+  await expect(p.getByText(/Adding selected items lets/)).toContainText('stay on this device')
+  await p.getByRole('switch', { name: /Save to archive only/ }).click()
+  await expect(p.getByText('Save and style this item')).toHaveCount(0)
+  await click('Save to archive · 1 item')
+  await expect(p.getByRole('button', { name: /View archive/ })).toBeVisible()
+  await p.reload()
+  await expect(p.getByRole('button', { name: 'Party dress' })).toHaveCount(0)
+  await click(/View archive/)
+  await click('Party dress')
+  await expect(p.getByText('Build an outfit around this item')).toHaveCount(0)
+  await click('Restore from archive')
+  await expect(p.getByText('Back in wardrobe')).toBeVisible()
+  await p.reload()
+  await click('Party dress')
+  await expect(p.getByText('Build an outfit around this item')).toBeVisible()
+})

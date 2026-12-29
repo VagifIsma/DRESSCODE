@@ -61,8 +61,8 @@
   display: block;
 }
 .dc-photo {
-  width: auto;
-  max-width: 100%;
+  width: min(100%, clamp(218px, 39dvh, 398px));
+  height: auto;
   aspect-ratio: 3/4;
 }
 .dc-back {
@@ -152,7 +152,26 @@
   .dc-fields label.field {
     margin: 0;
   }
-  .dc-stage {
+  .dc-stage:not(.dc-photo) {
     height: clamp(260px, 44dvh, 395px);
   }
+  .dc-photo {
+    width: min(100%, clamp(195px, 33dvh, 296px));
+  }
+}
+.drawer-footer.photo-permission {
+  gap: 8px;
+}
+.photo-permission .row {
+  padding: 4px 0;
+  min-height: 40px;
+}
+.photo-permission p,
+.archive-note p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.archive-note {
+  margin-bottom: 16px;
 }

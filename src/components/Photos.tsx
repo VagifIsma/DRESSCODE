@@ -224,6 +224,7 @@ export default function Photos({
     camera = useRef<HTMLInputElement>(null)
   const instance = useRef<Vision | undefined>(undefined)
   const active = useRef<string | undefined>(undefined)
+  const [archiveOnly, setArchiveOnly] = useState(false)
   const taken = rows.filter((r) => !r.parent && r.selected && r.draft?.name)
   const running = rows.some((r) => !!r.progress)
   const current = rows.find((r) => r.id === editing)
@@ -371,7 +372,11 @@ export default function Photos({
     }
   }
   async function commit(style = false) {
-    const items = taken.map((r) => groupedItem(r, rows))
+    if (!taken.length || (archiveOnly && style)) return
+    const items = taken.map((r) => {
+      const item = groupedItem(r, rows)
+      return archiveOnly ? { ...item, status: 'archive' as const } : item
+    })
     const committed = rows.filter(
       (x) => taken.includes(x) || (!!x.parent && items.some((i) => i.id === x.parent)),
     )
@@ -387,10 +392,12 @@ export default function Photos({
             {
               ...s,
               items: [...items, ...s.items],
-              day: matchWanted(
-                { ...resetSelection(s.day), ...(style ? { pinned: [items[0].id] } : {}) },
-                [...items, ...s.items],
-              ),
+              day: archiveOnly
+                ? s.day
+                : matchWanted(
+                    { ...resetSelection(s.day), ...(style ? { pinned: [items[0].id] } : {}) },
+                    [...items, ...s.items],
+                  ),
             },
             'photo_reviewed',
             {
@@ -411,7 +418,7 @@ export default function Photos({
       if (returnToPicker) close()
       else {
         go(style ? 'today' : 'closet')
-        notify('Added to wardrobe · ' + itemCount(items.length))
+        notify((archiveOnly ? 'Saved to Archive · ' : 'Added to wardrobe · ') + itemCount(items.length))
       }
     } else {
       set((all) => all.filter((r) => !committed.includes(r)))
@@ -719,7 +726,22 @@ export default function Photos({
           )}
         </div>
         {rows.length > 0 && (
-          <div className="drawer-footer stack">
+          <div className="drawer-footer stack photo-permission">
+            {!onCheck && (
+              <>
+                {!returnToPicker && (
+                  <Switch title="Save to archive only" on={archiveOnly} change={setArchiveOnly} />
+                )}
+                <p className="muted" aria-live="polite">
+                  {archiveOnly
+                    ? 'Excluded from new suggestions until you restore from Archive.'
+                    : 'Adding selected items lets Dress Code use them in future outfits.'}{' '}
+                  {owner === 'guest'
+                    ? 'Items and photos stay on this device.'
+                    : 'Items and photos sync to your account.'}
+                </p>
+              </>
+            )}
             <button
               className="primary"
               disabled={running || !taken.length || session.saving}
@@ -728,12 +750,13 @@ export default function Photos({
               {onCheck
                 ? 'Compare with wardrobe'
                 : taken.length
-                  ? 'Add to wardrobe · ' + itemCount(taken.length)
+                  ? (archiveOnly ? 'Save to archive · ' : 'Add to wardrobe · ') + itemCount(taken.length)
                   : 'Choose items'}{' '}
               <Check size={20} />
             </button>
             {!onCheck &&
               !returnToPicker &&
+              !archiveOnly &&
               taken.length === 1 &&
               rows.every((x) => x === taken[0] || x.parent === taken[0].draft?.id) &&
               !v.day.pinned.length && (

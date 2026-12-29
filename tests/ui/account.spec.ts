@@ -287,3 +287,41 @@ test('T09 lost acknowledgement retries an identical wardrobe without a conflict 
   await click(p, 'Profile')
   await remove(p, a.secret)
 })
+
+test('Only confirmed photos reach the account and a second device can reuse them', async ({
+  page: p,
+  browser,
+  baseURL,
+}) => {
+  const a = account()
+  const second = await browser.newPage({ baseURL })
+  try {
+    await signIn(p, a, true)
+    await click(p, 'Wardrobe')
+    await click(p, 'From photo')
+    await p.getByRole('switch', { name: /Remove background/ }).click()
+    await p.getByLabel('Item photos', { exact: true }).setInputFiles('public/wardrobe/oxford.webp')
+    await p.locator('.draft-link').click()
+    await p.getByLabel('Name', { exact: true }).fill('Saved blue shirt')
+    await click(p, 'Confirm item')
+    await expect(p.getByText(/Adding selected items lets/)).toContainText('sync to your account')
+    await signIn(second, a)
+    await click(second, 'Wardrobe')
+    await expect(button(second, 'Browse catalog')).toBeVisible()
+    const saved = p.waitForResponse(
+      (r) =>
+        r.url().endsWith('/api/vault') &&
+        r.request().method() === 'PUT' &&
+        r.request().postData()?.includes('Saved blue shirt') === true,
+    )
+    await click(p, 'Add to wardrobe · 1 item')
+    expect((await saved).ok()).toBeTruthy()
+    await second.reload()
+    await expect(button(second, 'Saved blue shirt')).toBeVisible()
+    await expect(second.locator('.closet-grid img').first()).toHaveAttribute('src', /^data:image/)
+    await click(second, 'Saved blue shirt')
+    await expect(button(second, 'Build an outfit around this item')).toBeVisible()
+  } finally {
+    await second.close()
+  }
+})

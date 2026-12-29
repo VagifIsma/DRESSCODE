@@ -1,8 +1,9 @@
-import { lazy, Suspense, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { Garment } from '../domain/model'
 import { Chips, ItemImage, SheetFrame } from './common'
 import { useApp } from './controller'
-import { decode } from '../vision/process'
+import { placeLayers } from '../vision/placement'
+import { decode, Vision } from '../vision/process'
 
 const Mannequin = lazy(() => import('./Mannequin').then((m) => ({ default: m.Mannequin })))
 const layout = {
@@ -24,11 +25,66 @@ export default function Fitting({ pieces }: { pieces: Garment[] }) {
   const [positions, set] = useState(() => pieces.map((i) => [...layout[i.slot]]))
   const [hidden, hide] = useState<string[]>([])
   const token = useRef(0)
+  const photo = useRef<HTMLImageElement>(null)
+  const vision = useRef<Vision | undefined>(undefined)
+  const [busy, working] = useState(false)
+  const [previous, remember] = useState<number[][]>()
+  useEffect(
+    () => () => {
+      token.current++
+      vision.current?.stop()
+    },
+    [],
+  )
   const drag = useRef<number[]>([])
   const ordered = Object.keys(layout).flatMap((k) => pieces.filter((i) => i.slot === k))
   const visible = useMemo(() => pieces.filter((i) => !hidden.includes(i.id)), [pieces, hidden])
+  function clearPhoto() {
+    token.current++
+    vision.current?.stop()
+    vision.current = undefined
+    working(false)
+    setBackground('')
+    remember(undefined)
+    warn('')
+    set(pieces.map((i) => [...layout[i.slot]]))
+  }
+  async function align() {
+    const img = photo.current
+    if (!img || busy) return
+    const key = ++token.current
+    const model = new Vision()
+    vision.current = model
+    warn('')
+    working(true)
+    try {
+      await img.decode()
+      if (key !== token.current) return
+      const copy = document.createElement('canvas')
+      copy.width = img.naturalWidth
+      copy.height = img.naturalHeight
+      copy.getContext('2d')!.drawImage(img, 0, 0)
+      const shape = await model.silhouette(copy)
+      if (key !== token.current) return
+      const next = placeLayers(shape, pieces)
+      remember(positions)
+      set(next)
+    } catch {
+      if (key === token.current)
+        warn(
+          'Couldn’t align the outfit. Try one front-facing, full-length photo with a plain background or adjust layers by hand.',
+        )
+    } finally {
+      if (key === token.current) {
+        model.stop()
+        vision.current = undefined
+        working(false)
+      }
+    }
+  }
   async function load(file?: File) {
     if (!file) return
+    clearPhoto()
     const key = ++token.current
     warn('')
     try {
@@ -60,7 +116,7 @@ export default function Fitting({ pieces }: { pieces: Garment[] }) {
             <>
               <div className="dc-stage dc-photo" aria-label="Local outfit preview">
                 {background && (
-                  <img className="dc-back" src={background} alt="Your local fitting photo" />
+                  <img ref={photo} className="dc-back" src={background} alt="Your local fitting photo" />
                 )}
                 {ordered.map((item) => {
                   const i = pieces.indexOf(item),
@@ -70,6 +126,7 @@ export default function Fitting({ pieces }: { pieces: Garment[] }) {
                     <button
                       key={item.id}
                       className="dc-layer"
+                      disabled={busy}
                       aria-label={'Move ' + item.name}
                       aria-pressed={current === i}
                       style={{ left: x + '%', top: y + '%', width: w + '%', height: h + '%' }}
@@ -151,15 +208,29 @@ export default function Fitting({ pieces }: { pieces: Garment[] }) {
               </p>
               {error && <p role="alert">{error}</p>}
               {background && (
-                <button
-                  className="text-link"
-                  onClick={() => {
-                    token.current++
-                    setBackground('')
-                  }}
-                >
-                  Remove photo
-                </button>
+                <>
+                  <p className="dc-note">
+                    Auto-align uses your outline on this device. Use a front view with your head and feet
+                    visible.
+                  </p>
+                  <button className="outline full" disabled={busy} onClick={() => void align()}>
+                    {busy ? 'Finding outline…' : 'Auto-align outfit'}
+                  </button>
+                  {previous && !busy && (
+                    <button
+                      className="text-link"
+                      onClick={() => {
+                        set(previous)
+                        remember(undefined)
+                      }}
+                    >
+                      Undo alignment
+                    </button>
+                  )}
+                  <button className="text-link" onClick={clearPhoto}>
+                    Remove photo
+                  </button>
+                </>
               )}
               <h3>{pieces[current].name}</h3>
               {['Left / right', 'Up / down', 'Width', 'Height'].map((label, k) => (
@@ -167,6 +238,7 @@ export default function Fitting({ pieces }: { pieces: Garment[] }) {
                   {label}
                   <input
                     type="range"
+                    disabled={busy}
                     min={k < 2 ? 0 : 5}
                     max={k < 2 ? 100 : 140}
                     value={position[k]}
@@ -175,7 +247,11 @@ export default function Fitting({ pieces }: { pieces: Garment[] }) {
                   {Math.round(position[k])}%
                 </label>
               ))}
-              <button className="text-link" onClick={() => update([...layout[pieces[current].slot]])}>
+              <button
+                className="text-link"
+                disabled={busy}
+                onClick={() => update([...layout[pieces[current].slot]])}
+              >
                 Reset placement
               </button>
             </>
