@@ -22,6 +22,12 @@ This is [Vagif Ismayilov’s](https://github.com/VagifIsma) development fork of 
 | [Community](server/network.ts) | Approve followers, vote between illustrated outfits and share a capsule with a mutual follower. |
 | [Shopping](src/domain/buy.ts) | Compare offers, check sizing and see how many outfits a purchase could complete. Watch a price and check for a drop on the next store visit. |
 
+## Android preview
+
+[Download a test build](https://github.com/VagifIsma/DRESSCODE/actions/workflows/android-preview.yml) · [Phone setup, PostgreSQL and Google sign-in](docs/ANDROID-PREVIEW.md)
+
+Guest mode works without a server. Shared accounts need a deployed HTTPS API. Google sign-in needs configured OAuth clients and a matching signing certificate.
+
 ## Quick start
 
 Install **Node.js 24** and Git. The first build fetches an [89 MB vision model](docs/MODELS.md) and checks its SHA-256 digest. You can try the wardrobe as a guest without API keys.
