@@ -71,6 +71,12 @@ export const garmentSchema = z.object({
   views: z.array(photo).max(11).optional(),
   warmth: score,
   formal: score,
+  price: z.number().min(0).max(1e8).optional(),
+  currency: z
+    .string()
+    .regex(/^[A-Z]{3}$/)
+    .optional(),
+  laundryDue: date.optional(),
   material: z.string().trim().max(80).optional(),
   note: z.string().trim().max(160).optional(),
   wind: z.enum(['yes', 'no', 'unknown']).optional(),

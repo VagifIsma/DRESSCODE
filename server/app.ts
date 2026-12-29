@@ -1,3 +1,4 @@
+import { prepareSecurity, storageKey } from './protection'
 import { community } from './community'
 import { nearby } from './nearby'
 import path from 'node:path'
@@ -37,6 +38,7 @@ export async function createServer({
   const db = await openDb(target)
   try {
     await replayErasures(db, erasureLog)
+    await prepareSecurity(db, storageKey())
   } catch (e) {
     await db.close()
     throw e
@@ -83,7 +85,7 @@ export async function createServer({
     version: '1.0',
     weather: !!key || noncommercial,
   }))
-  const identify = accounts(app, db, origin?.startsWith('https://') ?? false, erasureLog)
+  const identify = accounts(app, db, origin, erasureLog)
   await community(app, db, identify)
   await shopFeed(app, db)
   nearby(app)

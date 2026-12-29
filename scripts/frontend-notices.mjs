@@ -21,6 +21,7 @@ const packages = [
   'lucide-react',
   'leaflet',
   'three',
+  '@simplewebauthn/browser',
   'idb',
   'image-size',
   'zod',
@@ -47,8 +48,10 @@ const groups = new Map()
 for (const name of packages) {
   const root = join('node_modules', name)
   const meta = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
-  const license = (await readFile(join(root, 'LICENSE'), 'utf8')).trim()
+  const license = (
+    await readFile(join(root, name === '@simplewebauthn/browser' ? 'LICENSE.md' : 'LICENSE'), 'utf8')
+  ).trim()
   groups.set(license, [...(groups.get(license) || []), name + ' ' + meta.version])
 }
 for (const [license, names] of groups) notices.push(names.join(', ') + '\n' + license)
-await writeFile('public/licenses.txt', notices.join('\n\n') + '\n')
+await writeFile('public/licenses.txt', notices.join('\n\n').replaceAll('\r\n', '\n') + '\n')

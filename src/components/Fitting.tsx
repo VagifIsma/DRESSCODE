@@ -1,3 +1,5 @@
+import { Drape } from './Drape'
+import type { Shape } from '../vision/silhouette'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { Garment } from '../domain/model'
 import { Chips, ItemImage, SheetFrame } from './common'
@@ -28,6 +30,7 @@ export default function Fitting({ pieces }: { pieces: Garment[] }) {
   const photo = useRef<HTMLImageElement>(null)
   const vision = useRef<Vision | undefined>(undefined)
   const [busy, working] = useState(false)
+  const [body, outline] = useState<Shape>()
   const [previous, remember] = useState<number[][]>()
   useEffect(
     () => () => {
@@ -44,6 +47,7 @@ export default function Fitting({ pieces }: { pieces: Garment[] }) {
     vision.current?.stop()
     vision.current = undefined
     working(false)
+    outline(undefined)
     setBackground('')
     remember(undefined)
     warn('')
@@ -67,6 +71,7 @@ export default function Fitting({ pieces }: { pieces: Garment[] }) {
       const shape = await model.silhouette(copy)
       if (key !== token.current) return
       const next = placeLayers(shape, pieces)
+      outline(shape)
       remember(positions)
       set(next)
     } catch {
@@ -154,13 +159,18 @@ export default function Fitting({ pieces }: { pieces: Garment[] }) {
                         )
                       }}
                     >
-                      <ItemImage item={item} />
+                      {body && item.photo && !['shoes', 'extra'].includes(item.slot) ? (
+                        <Drape item={item} shape={body} />
+                      ) : (
+                        <ItemImage item={item} />
+                      )}
                     </button>
                   )
                 })}
               </div>
               <p className="dc-note">
-                Drag a piece or use the sliders. This is a flat overlay, not a prediction of fit.
+                Drag a piece or use the sliders. Alignment adapts garment photos to your outline. This
+                preview cannot predict fit.
               </p>
             </>
           )}
@@ -220,6 +230,7 @@ export default function Fitting({ pieces }: { pieces: Garment[] }) {
                     <button
                       className="text-link"
                       onClick={() => {
+                        outline(undefined)
                         set(previous)
                         remember(undefined)
                       }}

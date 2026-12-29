@@ -30,10 +30,18 @@ export const previewLook = (items: Garment[]) =>
   items.map((i) => ({ asset: illustration(i), color: i.color }))
 export const renderLook = (look: SharedLook) =>
   look.map((i) => ({ ...byAsset[i.asset], color: i.color }))
-export const feeds = { latest: 'Latest', following: 'Following', saved: 'Bookmarks', mine: 'My posts' }
+export const feeds = {
+  latest: 'Latest',
+  personal: 'For you',
+  week: 'Weekly challenge',
+  following: 'Following',
+  saved: 'Bookmarks',
+  mine: 'My posts',
+}
 export type Feed = keyof typeof feeds
 export type SharedPost = {
   id: string
+  bio?: string
   alias: string
   mine: boolean
   pieces: SharedLook
@@ -46,7 +54,16 @@ export type SharedPost = {
 }
 export type Page = { posts: SharedPost[]; more: boolean }
 export const action = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('publish'), pieces: sharedLook }),
+  z.strictObject({
+    kind: z.literal('publish'),
+    pieces: sharedLook,
+    region: z
+      .string()
+      .min(4)
+      .max(110)
+      .regex(/^[A-Z]{2}:[^\r\n]+$/)
+      .optional(),
+  }),
   z.strictObject({ kind: z.literal('rate'), id: z.uuid(), rating: z.int().min(0).max(5) }),
   z.strictObject({ kind: z.literal('bookmark'), id: z.uuid(), on: z.boolean() }),
   z.strictObject({ kind: z.literal('follow'), id: z.uuid(), on: z.boolean() }),

@@ -1,3 +1,5 @@
+import { LoginAlert } from './components/LoginAlert'
+import { DeviceLock } from './components/Security'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Discover } from './components/Discover'
 import {
@@ -336,71 +338,74 @@ export function App() {
         startTime,
       }}
     >
-      <div className="shell">
-        <button className="skip" onClick={() => main.current?.focus()}>
-          Skip to content
-        </button>
-        <Header />
-        {!hasModal && session.limit && (
-          <button className="limit-error" onClick={() => session.setLimit('')}>
-            <span role="alert">{session.limit}</span>
-            <X size={20} />
+      <DeviceLock key={session.cache.key} owner={session.cache.key}>
+        <div className="shell">
+          <button className="skip" onClick={() => main.current?.focus()}>
+            Skip to content
           </button>
-        )}
-        {!!session.cache.missingPhotos?.length && (
-          <div role="alert" className="storage-error">
-            Some photos are unavailable. Your items and outfits are safe.{' '}
-            <button className="text-link" onClick={() => open({ kind: 'data' })}>
-              Data and backups
+          <Header />
+          {!hasModal && session.limit && (
+            <button className="limit-error" onClick={() => session.setLimit('')}>
+              <span role="alert">{session.limit}</span>
+              <X size={20} />
             </button>
+          )}
+          {!!session.cache.missingPhotos?.length && (
+            <div role="alert" className="storage-error">
+              Some photos are unavailable. Your items and outfits are safe.{' '}
+              <button className="text-link" onClick={() => open({ kind: 'data' })}>
+                Data and backups
+              </button>
+            </div>
+          )}
+          {session.problem && (
+            <p className="error storage-error" role="alert">
+              {session.problem}
+            </p>
+          )}
+          {session.cache.key !== 'guest' && ['conflict', 'expired', 'error'].includes(session.sync) && (
+            <button className="offline full" onClick={() => open({ kind: 'account' })}>
+              Check sync →
+            </button>
+          )}
+          {!online && <div className="offline">Offline · Your wardrobe is available on this device</div>}
+          <main tabIndex={-1} ref={main}>
+            <LoginAlert owner={session.cache.key} />
+            {(tab === 'ideas' || (tab === 'today' && !v.items.length)) && <Discover />}
+            {tab === 'map' && (
+              <Suspense fallback={<p>Opening store finder…</p>}>
+                <Nearby key={target} target={target} />
+              </Suspense>
+            )}
+            {tab === 'today' && !!v.items.length && <Today />}
+            {tab === 'closet' && <Closet />}
+            {tab === 'looks' && <Looks initial={looksTab} key={looksTab} />}
+            {tab === 'profile' && <Profile />}
+          </main>
+        </div>
+        {stack.map((s, i) => (
+          <Overlay key={i + '-' + s.kind} sheet={s} />
+        ))}
+        {notice && !hasModal && (
+          <div role="status" className="toast">
+            <span>{notice.message}</span>
+            {notice.action && (
+              <button
+                className="text-link"
+                onClick={() => {
+                  notice.action?.()
+                  setNotice(undefined)
+                }}
+              >
+                {notice.label}
+              </button>
+            )}
+            <IconButton label="Dismiss message" onClick={() => setNotice(undefined)}>
+              <X size={17} />
+            </IconButton>
           </div>
         )}
-        {session.problem && (
-          <p className="error storage-error" role="alert">
-            {session.problem}
-          </p>
-        )}
-        {session.cache.key !== 'guest' && ['conflict', 'expired', 'error'].includes(session.sync) && (
-          <button className="offline full" onClick={() => open({ kind: 'account' })}>
-            Check sync →
-          </button>
-        )}
-        {!online && <div className="offline">Offline · Your wardrobe is available on this device</div>}
-        <main tabIndex={-1} ref={main}>
-          {(tab === 'ideas' || (tab === 'today' && !v.items.length)) && <Discover />}
-          {tab === 'map' && (
-            <Suspense fallback={<p>Opening store finder…</p>}>
-              <Nearby key={target} target={target} />
-            </Suspense>
-          )}
-          {tab === 'today' && !!v.items.length && <Today />}
-          {tab === 'closet' && <Closet />}
-          {tab === 'looks' && <Looks initial={looksTab} key={looksTab} />}
-          {tab === 'profile' && <Profile />}
-        </main>
-      </div>
-      {stack.map((s, i) => (
-        <Overlay key={i + '-' + s.kind} sheet={s} />
-      ))}
-      {notice && !hasModal && (
-        <div role="status" className="toast">
-          <span>{notice.message}</span>
-          {notice.action && (
-            <button
-              className="text-link"
-              onClick={() => {
-                notice.action?.()
-                setNotice(undefined)
-              }}
-            >
-              {notice.label}
-            </button>
-          )}
-          <IconButton label="Dismiss message" onClick={() => setNotice(undefined)}>
-            <X size={17} />
-          </IconButton>
-        </div>
-      )}
+      </DeviceLock>
     </State.Provider>
   )
 }

@@ -32,14 +32,20 @@ export async function download(text: string, name: string, mime = 'application/j
 }
 export const exportVault = (v: Vault) =>
   download(JSON.stringify(forDisk(v)), 'dresscode-' + localDate() + '.json')
-export async function readBackup(file: File) {
-  if (file.size > BACKUP_LIMIT) throw Error('The file is larger than 50 MB.')
+export async function readBackup(file: File, password = '') {
+  if (file.size > BACKUP_LIMIT * 1.35) throw Error('The backup is too large.')
+  let encrypted = false
   try {
-    const raw = JSON.parse(await file.text())
+    let raw = JSON.parse(await file.text())
+    encrypted = raw?.format === 'dresscode-protected-1'
+    if (encrypted) raw = await (await import('./protected')).decrypt(raw.body, password)
+    else if (file.size > BACKUP_LIMIT) throw Error()
     const v = vaultSchema.parse(raw)
     if (v.items.length !== new Set(v.items.map((i) => i.id)).size) throw Error()
     return v
   } catch {
+    if (encrypted)
+      throw Error('Check the password in Encrypted backup and choose the protected file again.')
     throw Error('Couldn’t read this backup. Choose a JSON file exported from DRESSCODE.')
   }
 }

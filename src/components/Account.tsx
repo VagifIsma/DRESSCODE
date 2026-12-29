@@ -1,3 +1,4 @@
+import { Security, RecoverAccount } from './Security'
 import { useMemo, useState } from 'react'
 import {
   ArrowRight,
@@ -13,7 +14,7 @@ import {
 import { vaultBytes, MiB } from '../domain/capacity'
 import { itemCount } from '../domain/model'
 import { useApp } from './controller'
-import { api, configureServer, native, server } from '../storage/api'
+import { configureServer, native, server } from '../storage/api'
 import { exportVault } from '../storage/backup'
 import { Chips, ErrorText, getError, Row, SheetFrame, Switch, useNetwork } from './common'
 
@@ -71,7 +72,9 @@ export function Account() {
     set(true)
     warn('')
     try {
-      await api('password', 'POST', { password, next }, cache?.key)
+      await (
+        await import('../storage/verify')
+      ).sensitive('password', 'POST', { password, next }, cache?.key)
       secret('')
       password2('')
       go('profile')
@@ -151,6 +154,12 @@ export function Account() {
                 </small>
               </div>
             </div>
+            {cache && sync !== 'expired' && (
+              <details className="more-fields">
+                <summary>Security and devices</summary>
+                <Security owner={cache.key} />
+              </details>
+            )}
             {message && (
               <p role="status" className="error">
                 {message}
@@ -296,6 +305,7 @@ export function Account() {
                 <ArrowRight size={19} />
               </button>
             </form>
+            {!registering && <RecoverAccount />}
           </>
         )}
         {signed && (

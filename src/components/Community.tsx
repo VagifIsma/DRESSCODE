@@ -1,3 +1,7 @@
+import { Preferences, Discussion } from './Circle'
+import { recreate } from '../domain/circle'
+import { nearest, tag } from '../domain/fashion'
+import { directory } from './Markets'
 import { useEffect, useState } from 'react'
 import { Bookmark, RefreshCw, Star, UserPlus, Check, Trash2, ArrowRight } from 'lucide-react'
 import { api } from '../storage/api'
@@ -16,6 +20,8 @@ import { useApp } from './controller'
 import '../styles/community.css'
 
 const empty = {
+  personal: 'No members with a public profile have shared an outfit yet.',
+  week: 'Share a look to enter this week’s challenge.',
   latest: 'No shared outfits yet. Be the first to share a favorite.',
   following: 'Follow a member in Latest to see their outfits here.',
   saved: 'Bookmark a shared outfit to keep it here.',
@@ -29,6 +35,22 @@ export default function Community({ owner }: { owner: string }) {
   const [error, warn] = useState('')
   const [notice, say] = useState('')
   const [draft, choose] = useState<string>()
+  const [area, region] = useState<string>()
+  const [share, consent] = useState(false)
+  const place = v.day.weather.place
+  useEffect(() => {
+    let live = true
+    if (draft && place)
+      directory()
+        .then((rows) => {
+          const p = nearest(rows, place.latitude, place.longitude)
+          if (live) region(p ? tag(p) : undefined)
+        })
+        .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [draft, place])
   const favorite = v.saved.find((l) => l.id === draft)
   const items = favorite ? named(favorite.items, v.items) : []
   const preview = previewLook(items)
@@ -93,14 +115,38 @@ export default function Community({ owner }: { owner: string }) {
         </button>
       </Empty>
     )
+  const shown = data?.posts
+    .map((post) => ({
+      post,
+      match: feed === 'personal' ? recreate(v.items, post.pieces, v.day.date).score : 0,
+    }))
+    .sort((a, b) => b.match - a.match)
+  const refresh = () => visit(feed, page)
   return (
     <div className="dc-community">
+      <Preferences owner={owner} refresh={refresh} />
+      {feed === 'personal' && (
+        <p>
+          Discover members with similar styles. Each page is ranked on your device by matches with your
+          ready pieces.
+        </p>
+      )}
+      {feed === 'week' && (
+        <p>
+          Look of the week · All looks shared since Monday UTC compete by number of voters, then average
+          rating.
+        </p>
+      )}
       <div className="dc-toolbar">
         <Chips options={feeds} label="Community feed" value={feed} change={(next) => visit(next)} />
         <button
           className="primary"
           disabled={busy}
-          onClick={() => choose(draft === undefined ? (v.saved[0]?.id ?? '') : undefined)}
+          onClick={() => {
+            consent(false)
+            region(undefined)
+            choose(draft === undefined ? (v.saved[0]?.id ?? '') : undefined)
+          }}
         >
           {draft === undefined ? 'Share a favorite' : 'Cancel sharing'}
         </button>
@@ -137,11 +183,27 @@ export default function Community({ owner }: { owner: string }) {
                       Members see these illustrations and colors under a generated alias. Your photos,
                       login, outfit title and measurements stay private.
                     </p>
-                    <p>Shared copies stay here until you remove the post or delete your account.</p>
+                    <p>
+                      Shared copies stay here until you remove the post or delete your account. All posts
+                      enter the weekly challenge.
+                    </p>
+                    {area && (
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={share}
+                          onChange={(e) => consent(e.target.checked)}
+                        />{' '}
+                        Include this look in the regional color sample for {area}. This saves the region
+                        with the post until removal.
+                      </label>
+                    )}
                     <button
                       className="primary mt"
                       disabled={busy}
-                      onClick={() => void act({ kind: 'publish', pieces: preview })}
+                      onClick={() =>
+                        void act({ kind: 'publish', pieces: preview, region: share ? area : undefined })
+                      }
                     >
                       Publish to community
                     </button>
@@ -160,7 +222,7 @@ export default function Community({ owner }: { owner: string }) {
       </p>
       {data && !data.posts.length && <p className="intro">{empty[feed]}</p>}
       <div className="dc-feed" aria-busy={busy}>
-        {data?.posts.map((post) => {
+        {shown?.map(({ post, match }) => {
           const { id, mine, rating, saved, following } = post
           return (
             <article className="dc-post" key={id}>
@@ -178,6 +240,8 @@ export default function Community({ owner }: { owner: string }) {
                   </button>
                 )}
               </div>
+              {post.bio && <p>{post.bio}</p>}
+              {feed === 'personal' && <small>{match}% wardrobe match</small>}
               <div className="look-art">
                 <Collage items={renderLook(post.pieces)} small />
                 <button
@@ -251,6 +315,7 @@ export default function Community({ owner }: { owner: string }) {
                   )}
                 </div>
               )}
+              <Discussion post={post} owner={owner} refresh={refresh} />
             </article>
           )
         })}

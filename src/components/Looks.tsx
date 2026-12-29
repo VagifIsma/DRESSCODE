@@ -25,6 +25,7 @@ import {
 import { Chips, Collage, Empty, IconButton, Mini, SheetFrame, ItemImage } from './common'
 import { useApp } from './controller'
 
+const Planner = lazy(() => import('./Planner'))
 const Community = lazy(() => import('./Community'))
 const wearLabels = {
   planned: 'Planned',
@@ -57,10 +58,10 @@ function Calendar({ date, setDate }: { date: string; setDate: (s: string) => voi
       })}
       <IconButton
         label="Next week"
-        disabled={date >= v.day.date}
+        disabled={date >= plusDay(v.day.date, 365)}
         onClick={() => {
           const end = plusDay(date, 7)
-          setDate(end > v.day.date ? v.day.date : end)
+          setDate(end)
         }}
       >
         <ChevronRight />
@@ -70,7 +71,7 @@ function Calendar({ date, setDate }: { date: string; setDate: (s: string) => voi
 }
 export function Looks({ initial }: { initial?: 'saved' | 'diary' }) {
   const { v, open, go, session } = useApp()
-  const [filter, set] = useState<'saved' | 'diary' | 'community'>(
+  const [filter, set] = useState<'saved' | 'diary' | 'community' | 'studio'>(
     initial ?? (v.diary.length ? 'diary' : 'saved'),
   )
   const [date, setDate] = useState(v.day.date)
@@ -109,7 +110,12 @@ export function Looks({ initial }: { initial?: 'saved' | 'diary' }) {
       </div>
       <div className="look-tabs">
         <Chips
-          options={{ saved: 'Favorites · ' + v.saved.length, diary: 'Diary', community: 'Community' }}
+          options={{
+            saved: 'Favorites · ' + v.saved.length,
+            diary: 'Diary',
+            studio: 'Studio',
+            community: 'Community',
+          }}
           value={filter}
           change={set}
           label="Collection"
@@ -130,7 +136,11 @@ export function Looks({ initial }: { initial?: 'saved' | 'diary' }) {
           <Calendar date={date} setDate={setDate} />
         </div>
       )}
-      {filter === 'community' ? (
+      {filter === 'studio' ? (
+        <Suspense fallback={<p>Opening studio…</p>}>
+          <Planner />
+        </Suspense>
+      ) : filter === 'community' ? (
         <Suspense fallback={<p>Opening community…</p>}>
           <Community owner={session.cache!.key} key={session.cache!.key} />
         </Suspense>
@@ -168,7 +178,7 @@ export function Looks({ initial }: { initial?: 'saved' | 'diary' }) {
                     {'status' in l ? ' · ' + wearLabels[l.status] : ''}
                   </span>
                 </button>
-                {'status' in l && (
+                {'status' in l && l.date <= v.day.date && (
                   <button className="text-link" onClick={() => open({ kind: 'worn', id: l.id })}>
                     {l.status === 'planned' ? 'Did you wear it?' : 'Edit entry'}
                   </button>

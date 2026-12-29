@@ -1,4 +1,5 @@
-import test, { expect, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { fixtureTest as test } from './fixtures'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { fresh, localDate } from '../../src/domain/model'

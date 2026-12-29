@@ -792,3 +792,17 @@
   padding: 8px 12px;
   font-size: 14px;
 }
+
+.dc-alert {
+  padding: 14px 5%;
+  background: var(--panel);
+  color: var(--wine);
+  line-height: 1.6;
+}
+.dc-security {
+  overflow-wrap: anywhere;
+  padding: 12px 0;
+}
+.dc-security small {
+  display: block;
+}

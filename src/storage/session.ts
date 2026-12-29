@@ -46,6 +46,7 @@ async function finishLogout() {
 }
 export function useSession() {
   const [cache, set] = useState<Cache>()
+  const [verifiedOwner, verified] = useState<string>()
   const current = useRef<Cache | undefined>(undefined)
   const [limit, setLimit] = useState('')
   const [firstWrite, setFirstWrite] = useState(false)
@@ -373,7 +374,12 @@ export function useSession() {
       if (issue) throw Error(issue)
     }
     if (previous.key === 'guest') await finishLogout()
-    const result = remoteCache(await api<Remote>(kind, 'POST', { login, password }))
+    const first = await api<Remote | import('./verify').Challenge>(kind, 'POST', { login, password })
+    const result = remoteCache(
+      'ticket' in first
+        ? await (await import('./verify')).respond<Remote>(kind, { login, password }, first)
+        : first,
+    )
     if (previous.key !== 'guest') {
       if (result.key !== previous.key) {
         await api('logout', 'POST')
@@ -397,6 +403,7 @@ export function useSession() {
       result.dirty = true
     }
     await switchCache(result, latest, move)
+    verified('ticket' in first ? result.key : undefined)
     setSync('idle')
     setMsg('')
     adopt(result)
@@ -406,10 +413,12 @@ export function useSession() {
     if (busy.current) throw Error('Wait for the sync to finish.')
     const latest = current.current!
     await queue.current
-    if (password !== undefined) await api('account', 'DELETE', { password }, latest.key)
+    if (password !== undefined)
+      await (await import('./verify')).sensitive('account', 'DELETE', { password }, latest.key)
     else if (offline) localStorage.setItem(logoutKey(), latest.key)
     else await api('logout', 'POST', undefined, latest.key)
     await switchCache(emptyCache(), latest)
+    verified(undefined)
     adopt(await loadCache())
     setSync('idle')
     setMsg('')
@@ -428,6 +437,7 @@ export function useSession() {
   }
   return {
     cache,
+    verifiedOwner,
     patch,
     limit,
     setLimit,

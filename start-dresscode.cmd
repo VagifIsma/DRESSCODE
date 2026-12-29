@@ -4,7 +4,8 @@ cd /d "%~dp0"
 set "DRESSCODE_HOST=127.0.0.1"
 if not defined PORT set "PORT=4173"
 if exist "runtime\node.exe" (
-  echo Open http://127.0.0.1:%PORT%/ in your browser. Press Ctrl+C to stop.
+  echo Open http://localhost:%PORT%/ for passkeys. Press Ctrl+C to stop.
+  echo Existing 127.0.0.1 users should keep that address for their local wardrobe.
   "runtime\node.exe" --env-file-if-exists=.env runtime/start.mjs
   if errorlevel 1 pause
   exit /b

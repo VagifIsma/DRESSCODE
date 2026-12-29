@@ -59,6 +59,7 @@ export type ShoppingFilters = {
   country?: string
   region?: string
   currency?: string
+  alternative?: Garment
   budget: number
   size: string
   city: string
@@ -79,6 +80,11 @@ export function eligible(r: Stock, f: ShoppingFilters, now: number) {
     r.currency === (f.currency ?? 'AZN') &&
     (!f.region || eq(f.region, r.region ?? '')) &&
     (!f.category || f.category === 'all' || byAsset[r.asset].slot === f.category) &&
+    (!f.alternative ||
+      (f.alternative.price !== undefined &&
+        r.currency === f.alternative.currency &&
+        r.price < f.alternative.price &&
+        byAsset[r.asset].slot === f.alternative.slot)) &&
     r.price <= f.budget &&
     (!f.size ||
       eq(f.size, r.size) ||
@@ -154,8 +160,18 @@ export function bestOffer(v: Vault, stock: Stock[], filters: ShoppingFilters, no
     const pairs = new Set(
       looks.flatMap((l) => l.pieces.filter((i) => i.id !== 'new-' + item.id).map((i) => i.id)),
     )
+    const similar = filters.alternative
+    const affinity = similar
+      ? (item.color === similar.color ? 5 : 0) +
+        (item.asset === similar.asset ? 6 : 0) -
+        Math.abs(item.formal - similar.formal) -
+        Math.abs(item.warmth - similar.warmth)
+      : 0
     const score =
-      Math.max(...looks.map((l) => l.score)) + 4 * (looks.length - 1) + Math.min(6, pairs.size)
+      affinity +
+      Math.max(...looks.map((l) => l.score)) +
+      4 * (looks.length - 1) +
+      Math.min(6, pairs.size)
     if (best && (score < best.score || (score === best.score && offer.price >= best.offer.price)))
       continue
     const reason =

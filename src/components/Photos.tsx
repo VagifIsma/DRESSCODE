@@ -16,7 +16,7 @@ import { type Garment, colors, itemCount, slots, track, uid } from '../domain/mo
 import { matchWanted } from '../domain/requests'
 import { resetSelection } from '../domain/decisions'
 import { initial, type Crop } from '../vision/types'
-import { suggestedName } from '../domain/catalog'
+import { byAsset, suggestedName } from '../domain/catalog'
 import { chooseType, templateFor } from '../vision/suggestions'
 import { decode, Vision } from '../vision/process'
 import { useApp } from './controller'
@@ -155,6 +155,27 @@ function DraftEditor({
         {row.warning && !row.checked && <p className="intro">{row.warning}</p>}
         {!row.checked && (
           <PhotoOptions row={row} choose={(key) => set(chooseType(item, key))} number={number} />
+        )}
+        {item.asset && byAsset[item.asset] && (
+          <p className="intro">
+            Check these category hints against the label.{' '}
+            {(
+              {
+                jeans: 'Denim',
+                denim: 'Denim',
+                coat: 'Wool',
+                bomber: 'Suede',
+                shorts: 'Linen',
+                tee: 'Cotton',
+                skirt: 'Satin',
+                loafers: 'Leather',
+              } as Record<string, string>
+            )[item.asset] ?? 'Material unknown'}{' '}
+            · {byAsset[item.asset].fit === 'loose' ? 'relaxed' : byAsset[item.asset].fit} cut ·{' '}
+            {item.warmth >= 3 ? 'cold weather' : item.warmth <= 1 ? 'warm weather' : 'mid-season'} ·{' '}
+            {item.formal >= 3 ? 'dressy' : item.formal < 2 ? 'casual' : 'smart casual'}. Verify the
+            fabric and fit manually.
+          </p>
         )}
         {row.palette && row.palette.length > 1 && (
           <div className="field">

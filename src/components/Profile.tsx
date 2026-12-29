@@ -502,6 +502,7 @@ export function DataSettings() {
   const { v, open, go, notify, session, patch } = useApp()
   const [error, warn] = useState('')
   const [backup, preview] = useState<Vault>()
+  const [passphrase, protect] = useState('')
   const file = useRef<HTMLInputElement>(null)
   const logged = session.cache?.key !== 'guest'
   const report = pilotReport(v)
@@ -558,9 +559,38 @@ export function DataSettings() {
             {logged ? 35 : 50} MB
           </small>
         </p>
+        <details className="more-fields">
+          <summary>Encrypted backup</summary>
+          <p>
+            Protect your photos and profile with a separate password. Enter it here before restoring a
+            protected file. Lost backup passwords cannot be recovered.
+          </p>
+          <label className="field">
+            Backup password
+            <input
+              type="password"
+              autoComplete="off"
+              value={passphrase}
+              onChange={(e) => protect(e.target.value)}
+            />
+          </label>
+          <button
+            className="primary full"
+            disabled={passphrase.length < 12}
+            onClick={() =>
+              void import('../storage/protected')
+                .then((m) => m.saveProtected(v, passphrase))
+                .then(() => protect(''))
+                .catch((e) => warn(getError(e)))
+            }
+          >
+            Download encrypted backup
+          </button>
+          <small>Use at least 12 characters.</small>
+        </details>
         <Row
           title="Download backup"
-          subtitle="JSON file with photos and profile. Keep it somewhere safe."
+          subtitle="Unencrypted JSON with photos and profile. Keep it somewhere safe."
           icon={FileDown}
           action={() => void exportVault(v).catch((e) => warn(getError(e)))}
         />
@@ -577,8 +607,11 @@ export function DataSettings() {
             if (!f) return
             warn('')
             preview(undefined)
-            void readBackup(f)
-              .then(preview)
+            void readBackup(f, passphrase)
+              .then((value) => {
+                preview(value)
+                protect('')
+              })
               .catch((err) => warn(getError(err)))
           }}
         />

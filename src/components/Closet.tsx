@@ -656,6 +656,33 @@ export function GarmentForm({ item, setItem }: { item: Garment; setItem: (i: Gar
       </div>
       <details className="more-fields">
         <summary>Fit, size and other details</summary>
+        <label className="field">
+          Purchase price
+          <input
+            type="number"
+            min="0"
+            step=".01"
+            max="100000000"
+            value={item.price ?? ''}
+            onChange={(e) =>
+              change({
+                price: e.target.value === '' ? undefined : Math.min(1e8, Math.max(0, +e.target.value)),
+              })
+            }
+          />
+        </label>
+        <label className="field">
+          Currency
+          <select
+            value={item.currency ?? ''}
+            onChange={(e) => change({ currency: e.target.value || undefined })}
+          >
+            <option value="">Unspecified</option>
+            {Intl.supportedValuesOf('currency').map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+        </label>
         <div className="pair">
           <label className="field">
             Brand

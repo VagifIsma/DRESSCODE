@@ -5,9 +5,16 @@ import { byAsset } from '../domain/catalog'
 import { slots } from '../domain/model'
 
 type City = [string, string, string, string, number, number, string]
-type Entry = { city: string; region: string; country: string; lat: number; lng: number; id: number }
+export type Entry = {
+  city: string
+  region: string
+  country: string
+  lat: number
+  lng: number
+  id: number
+}
 
-async function directory() {
+export async function directory() {
   const [cities, regions] = (await Promise.all(
     ['/cities.json', '/regions.json'].map(async (path) => {
       const response = await fetch(path)
@@ -27,7 +34,7 @@ async function directory() {
 }
 
 const names = new Intl.DisplayNames('en', { type: 'region' })
-const countryName = (code: string) => names.of(code) || code
+export const countryName = (code: string) => names.of(code) || code
 export default function Markets({ target, children }: { target?: string; children: React.ReactNode }) {
   const { open } = useApp()
   const [data, setData] = useState<Entry[]>([])

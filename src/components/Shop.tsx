@@ -61,6 +61,7 @@ export function Shop({
     sponsor = useRef<HTMLDivElement>(null)
   const [reported, flag] = useState(false)
   const [view, changeView] = useState<'test' | 'local'>(market ? 'local' : 'test')
+  const [alternative, compare] = useState<Garment>()
   const [selected, pick] = useState<Garment | undefined>(candidate)
   const [filter, setFilter] = useState<'all' | Slot>('all')
   const [budget, setBudget] = useState(''),
@@ -133,6 +134,7 @@ export function Shop({
       country,
       region,
       currency,
+      alternative,
       budget: budget ? Math.max(0, Number(budget)) : Infinity,
       size,
       city,
@@ -140,7 +142,7 @@ export function Shop({
       category,
       anchor,
     }),
-    [budget, size, district, city, category, anchor, country, currency, region],
+    [alternative, budget, size, district, city, category, anchor, country, currency, region],
   )
   const showing = requested || !!presented
   const candidates = useMemo(
@@ -207,6 +209,7 @@ export function Shop({
   const districts = [...new Set(rows.filter((r) => !city || r.city === city).map((r) => r.district))]
   const setView = (mode: 'test' | 'local') => {
     select(0)
+    compare(undefined)
     changeView(mode)
     warn('')
     if (mode === 'local') patch((s) => track(s, 'shop_opened'))
@@ -328,6 +331,24 @@ export function Shop({
             >
               <Pencil size={16} /> Edit details
             </button>
+            {selected.price && selected.currency ? (
+              <button
+                className="outline"
+                onClick={() => {
+                  setView('local')
+                  compare(selected)
+                  setSize('')
+                  setCategory(selected.slot)
+                  setCurrency(selected.currency!)
+                  setBudget(String(selected.price))
+                  request(false)
+                }}
+              >
+                Find cheaper alternatives
+              </button>
+            ) : (
+              <p>Enter the price and currency in Edit details to compare cheaper options.</p>
+            )}
           </div>
         )}
         {view === 'local' && (
@@ -337,6 +358,22 @@ export function Shop({
               on={v.profile.offers}
               change={(offers) => patch((s) => ({ ...s, profile: { ...s.profile, offers } }))}
             />
+            {alternative && (
+              <p>
+                Similar {alternative.name} under {alternative.price} {alternative.currency} · same
+                currency only.{' '}
+                <button
+                  className="text-link"
+                  onClick={() => {
+                    compare(undefined)
+                    setBudget('')
+                    request(false)
+                  }}
+                >
+                  Clear comparison
+                </button>
+              </p>
+            )}
             {v.profile.offers && (
               <>
                 {sync === 'loading' && <p className="intro mt">Checking store availability…</p>}

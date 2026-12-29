@@ -4,16 +4,28 @@
 
 ![Today in a desktop browser](docs/screens/web.png)
 
+## Wardrobe studio
+
+Open **Outfits → Studio**. The week planner uses the clothes you own, an occasion for each day and the conditions you enter. Save open days to the diary and use the next-week arrow to review them. **Travel capsule** favors reuse and builds a packing checklist. **Laundry** excludes scheduled pieces from that day forward until you mark them clean. **Style DNA** summarizes style votes, favorite colors, actual wears, cost per wear and possible duplicates. Add a purchase price and currency under **Fit, size and other details**.
+
+**Local fashion** opens a separate edition for the saved weather city. Use a one-time location lookup or search for another city. Archived runway reporting, dated editorial tips, optional community color counts and personal suggestions have separate labels. The on-device language model can expand the report in supported browsers with an installed model. The written stylist works without it. Read [how the local edition works](docs/OPERATION.md#regional-editions).
+
 ## Sharing and shopping
 
 - Save an outfit with the heart in **Today**. Open **Outfits → Community → Share a favorite** and check the illustration. Only **Publish to community** shares it with other accounts on this server. Other members see template illustrations, colors and a generated alias. Photos, login, measurements, personal titles and notes stay out of the feed.
 - **Try this look** opens the member’s illustrations in your own fitting room. Your wardrobe is unchanged.
 - Rate another member’s outfit from one to five stars. Change your rating or use **Clear rating**. **Follow** adds a creator to **Following**. Bookmarks are private to the signed-in account. **My posts → Remove** withdraws a shared copy and removes its ratings and bookmarks. Editing or deleting the original favorite does not withdraw a shared copy.
+- **Community profile, activity & safety** controls bio visibility, discovery, activity notifications and unblocking. Listed profiles can appear in **For you**. Published looks enter a weekly ranking. Open **Discuss, remix & report** to comment, react, propose a variation, find similar pieces in your own wardrobe, report a problem or block a member.
+- Enter a test purchase’s price and currency to request a lower-priced item in the same category and currency. Partner availability depends on the inventory feed.
 - Open **Outfits → What’s missing? → Nearby stores** to check partner inventory. **Find in stores** requests one labeled recommendation with compatible looks from your own wardrobe. Hide an unwanted offer or turn off **Show offers**. Partner inventory and community ratings never enter the daily stylist.
+
+## Protect an account
+
+Open **Profile → Account and sign out → Security and devices**. Save the one-time recovery code before enabling the platform passkey. Login then requires the password and a device check. A device may use biometrics or a PIN. Use **Profile → Data and privacy → Encrypted backup** for a password-protected export. Plain JSON exports remain available. Server-side vault encryption needs a separately managed key. See [operator settings](docs/OPERATION.md#account-protection).
 
 ## Open Dress Code
 
-- **Windows x64.** Extract the entire portable ZIP into your user folder, run `start-dresscode.cmd` and open [Dress Code](http://127.0.0.1:4173/). The ZIP includes Node.js and both vision models.
+- **Windows x64.** Extract the entire portable ZIP into your user folder, run `start-dresscode.cmd` and open [Dress Code](http://localhost:4173/) for passkeys. Existing users should back up guest data before switching from 127.0.0.1 because browser storage is separate. The ZIP includes Node.js and both vision models.
 - **Linux.** Open [the local app](http://127.0.0.1:4173/). If the server is off, run `./start-dresscode.sh` from the prepared project root. Extract the full portable Linux x86-64 archive first. It includes Node.js. For a fresh checkout, follow the development instructions below.
 - **Android.** Install the preview APK if supplied. Camera tools, wardrobe and recognition work offline. Signing in on another device requires a shared server.
 - **iPhone and iPad.** Open the [Xcode project on a Mac](docs/IOS.md). The separate Xcode archive includes the built interface, resources and local plugins.
