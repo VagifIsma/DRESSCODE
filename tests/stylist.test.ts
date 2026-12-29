@@ -150,3 +150,19 @@ test('a slim coat outside the shortlist cannot hide a valid pinned layer', () =>
   assert.ok(result.looks[0].pieces.some((i) => i.id === 'coat7'))
   assert.equal(result.count, 1)
 })
+
+test('Style feedback counts confirmed pairs in similar conditions and respects laundry', () => {
+  const v = wardrobe('cream', 'trousers', 'sneakers')
+  const p = plan(v, recommend(v).looks[0].pieces)
+  const entry = p.diary[0]
+  entry.date = '2026-12-20'
+  entry.feedback = 'good'
+  const baseline = recommend(p).looks[0].score
+  entry.status = 'worn'
+  assert.ok(recommend(p).looks[0].score > baseline)
+  entry.temp = -40
+  assert.equal(recommend(p).looks[0].score, baseline)
+  entry.temp = Math.min(p.day.weather.temp, p.day.weather.later)
+  p.items[0].status = 'wash'
+  assert.equal(recommend(p).looks.length, 0)
+})

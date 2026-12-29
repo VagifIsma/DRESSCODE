@@ -21,6 +21,7 @@
     "pilot": "tsx scripts/pilot.ts",
     "partner:example": "tsx scripts/partner-example.ts",
     "partner": "node --env-file-if-exists=.env --import tsx scripts/partner.ts",
+    "package:windows": "npm run build && node scripts/package-linux.mjs --windows",
     "package:linux": "npm run build && node scripts/package-linux.mjs",
     "build:android": "npm run mobile:sync && cd android && ./gradlew --no-daemon --max-workers=2 :app:assembleDebug",
     "snapshot": "node --env-file-if-exists=.env --import tsx scripts/snapshot.ts",
@@ -59,6 +60,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sharp": "^0.35.6",
+    "three": "^0.180.0",
     "tsx": "^4.23.16",
     "zod": "^4.6.7"
   },
@@ -72,6 +74,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.180.0",
     "@vitejs/plugin-react": "^6.4.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.17.0",

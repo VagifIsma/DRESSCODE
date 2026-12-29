@@ -25,6 +25,8 @@ import { Today } from './components/Today'
 import { Pick, Swap } from './components/Pick'
 import { Closet, Details, Manual } from './components/Closet'
 
+import './styles/fitting.css'
+const Fitting = lazy(() => import('./components/Fitting'))
 const Compose = lazy(() => import('./components/Compose'))
 const Shop = lazy(() => import('./components/Shop').then((m) => ({ default: m.Shop })))
 const BodyScan = lazy(() => import('./components/BodyScan'))
@@ -111,6 +113,18 @@ function Overlay({ sheet }: { sheet: Sheet }) {
           <Compose initial={sheet.initial} />
         </Suspense>
       )
+    case 'fitting':
+      return (
+        <Suspense
+          fallback={
+            <SheetFrame title="Fitting room">
+              <p>Opening…</p>
+            </SheetFrame>
+          }
+        >
+          <Fitting pieces={sheet.pieces} />
+        </Suspense>
+      )
     case 'shop':
       return (
         <Suspense
@@ -120,7 +134,7 @@ function Overlay({ sheet }: { sheet: Sheet }) {
             </SheetFrame>
           }
         >
-          <Shop candidate={sheet.candidate} anchor={sheet.anchor} />
+          <Shop market={sheet.market} candidate={sheet.candidate} anchor={sheet.anchor} />
         </Suspense>
       )
     case 'account':
@@ -355,7 +369,7 @@ export function App() {
         <main tabIndex={-1} ref={main}>
           {(tab === 'ideas' || (tab === 'today' && !v.items.length)) && <Discover />}
           {tab === 'map' && (
-            <Suspense fallback={<p>Opening the map of Baku…</p>}>
+            <Suspense fallback={<p>Opening store finder…</p>}>
               <Nearby key={target} target={target} />
             </Suspense>
           )}

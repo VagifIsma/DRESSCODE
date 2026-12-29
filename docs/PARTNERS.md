@@ -4,6 +4,12 @@ Use [Studio](STUDIO.md) offline to review inventory, sales, voluntary pilot repo
 
 Run the tools from the same directory and with the same database settings as the server. The source command `npm run partner -- report preview` corresponds to `./runtime/node --env-file-if-exists=.env runtime/partner.mjs report preview` in portable Linux. The same convention applies to `edition.mjs` and `pilot.mjs`.
 
+## Regional inventory
+
+Add optional `country` and `region` columns to the CSV. Use a two-letter country code and the region and city names shown in Map, for example `TR,Istanbul,Istanbul` for country, region and city. Use a distinct branch ID for each physical location across all countries for the same partner. Legacy files without country default to AZ. A row without a region is discoverable under **All regions**.
+
+The unqualified stock endpoint returns AZN inventory in Azerbaijan. Clients can request `/api/stock?country=TR&region=Istanbul&currency=TRY`. The response includes filtered rows and a directory of available country, region and currency combinations. A budget applies to one currency at a time. The server still scans active campaign payloads on each request. Before a large rollout, index inventory by market and paginate responses. The current client validates up to 20,000 rows per response.
+
 ## Practice on an isolated database
 
 For portable Linux, substitute `./runtime/node runtime/partner-example.mjs` for `npm run partner:example` and `./runtime/node runtime/partner.mjs` for `npm run partner --` in this exercise.
@@ -29,7 +35,7 @@ The full file has 31 rows. The delta sets one quantity to zero. Submitting one s
 
 ## Connect a store
 
-Agree on territory, currency, branch and variant IDs, refresh frequency, expiration, link domain, per-order fee and full refunds. The first version uses AZN. Give each campaign a separate ID. Confirm reuse rights and disclosure requirements for the launch.
+Agree on territory, currency, branch and variant IDs, refresh frequency, expiration, link domain, per-order fee and full refunds. Stock prices use the local currency. Campaign fees, budgets, sale events and reconciliation still use AZN. Convert settlement amounts outside the app using your agreed exchange rate. Give each campaign a separate ID. Confirm reuse rights and disclosure requirements for the launch.
 
 Create a JSON object with `partner`, `id`, `start`, `end`, `budget`, `fee`, `enabled`, `branches` and `host`. Use ISO 8601 timestamps with time zones. Enter only the store domain in `host`. The `fee` is a fixed AZN amount per credited order. Start with `enabled: false`.
 
@@ -45,7 +51,7 @@ partner,branch,variant,store,address,district,city,asset,title,size,price,curren
 | `store`, `address`, `district`, `city` | Display name, physical address, district and city. Partner search does not compute distance. |
 | `asset`, `title` | Closest illustration in `public/wardrobe` without extension, such as `chinos`, and the real product name. The image is labeled as an example. Portable builds use `dist/wardrobe`. |
 | `size` | Up to 16 characters including the size system when needed. Matching ignores case. |
-| `price`, `currency`, `quantity` | Positive price, AZN and an integer quantity. Zero hides the variant. |
+| `price`, `currency`, `quantity` | Positive price, three-letter currency code and integer quantity. Zero hides the variant. |
 | `observed`, `expires` | ISO 8601 check and expiry timestamps with time zones. Display lasts at most one hour from observation. |
 | `link` | HTTPS on the agreed domain, with no embedded credentials. |
 

@@ -4,6 +4,8 @@ This guide covers the 1.0 private preview. One computer can run the web client, 
 
 ## Local setup
 
+**Portable Windows build.** Extract the complete x64 ZIP to a writable folder under your user profile. Launch `start-dresscode.cmd`, open [the local app](http://127.0.0.1:4173/) and leave the terminal open. Press Ctrl+C to stop. Windows file access follows the folder ACL. Keep the folder and any snapshots private to your Windows user.
+
 **Portable Linux build.** On x86-64 Linux with glibc, extract the entire archive, change to `DRESSCODE` and run `./start-dresscode.sh`. Open [the local app](http://127.0.0.1:4173/). Stop it with Ctrl+C. The launcher listens on this computer only. To avoid a port conflict, use `PORT=4183 ./start-dresscode.sh`. The browser keeps separate storage for each port.
 
 **Source checkout.** Use Node.js 24 and npm from the directory containing `package.json`. The first install and model download require internet access.
@@ -105,6 +107,8 @@ Install the browser engines' system libraries. Playwright starts a temporary dat
 **Performance.** Run `npm run benchmark:ui` after building and installing Playwright Chromium. It manages a temporary server, measures loading and response in five profiles per size and times outfit selection with 5, 30, 150 and 500 items. For Android, open a matching debug APK on a test emulator and use its adb ID in `DRESSCODE_EMULATOR=emulator-5554 npm run benchmark:ui`. This runs the current source function inside the active WebView. Results go to `.local/performance-web.json` or `.local/performance-android.json`. See the recorded [web](performance-web.json) and [Android](performance-android.json) runs.
 
 **Studio.** Build `delivery/DRESSCODE-studio.html` with `npm run studio:build`. Check it offline in Chromium, Firefox and WebKit with `npm run studio:check -- --all`. Omit `-- --all` for Chromium only. Set `DRESS_STUDIO` to check a different file. Screenshots and a sample edition go to `.local/studio-qa`. See the [Studio guide](STUDIO.md).
+
+**Windows.** On Windows x64 with Node.js 24, npm and tar.exe, run `npm ci --include=dev` and `npm run package:windows`. Set `NODE_LICENSE` to the matching Node.js license file when it is outside the runtime directory. The result is `delivery/DRESSCODE-windows-x64.zip`. The archive excludes the live database and local configuration.
 
 **Linux.** Run `npm run package:linux` on x86-64 Linux. The script uses the current Node executable and `LICENSE` from the parent of its `bin` directory. Set `NODE_LICENSE` for another location. The package includes `dist`, Studio, compiled commands, measurements and instructions. It excludes the live database.
 

@@ -44,3 +44,7 @@ To rebuild city data, unpack `cities15000.txt` as `.local/cities.txt` and run `n
 Adults can provide height and two clothed photos, front and side. The device extracts silhouettes. Adjust the cross-section height and use width and depth at that level as ellipse axes for a rough circumference. Photos stay out of the wardrobe, exports and sync. Only confirmed numbers persist. Usual sizes, tape measurements and product charts work without photos.
 
 Posture, loose clothing, optics and camera angle affect estimates. Synthetic contours cannot establish accuracy on people. Dress Code does not infer age, weight, attractiveness or personal traits from images.
+
+## Regional directory
+
+The first-level administrative index uses [GeoNames](https://download.geonames.org/export/dump/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Place `cities15000.zip` and `admin1CodesASCII.txt` from the same export in one directory. Run `python scripts/regions.py PATH_TO_DIRECTORY` from the source root. The index follows the exact order of `public/cities.json`. Rebuild it whenever the city list changes, inspect unmatched rows and update the expected digest in `scripts/check-assets.mjs`. Ambiguous or missing matches appear under **Other areas**.

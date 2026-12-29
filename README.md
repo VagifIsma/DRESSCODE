@@ -6,21 +6,24 @@
 
 ## Open Dress Code
 
-- **Computer.** Open [the local app](http://127.0.0.1:4173/). If the server is off, run `./start-dresscode.sh` from the prepared project root. Extract the full portable Linux x86-64 archive first. It includes Node.js. For a fresh checkout, follow the development instructions below.
+- **Windows x64.** Extract the entire portable ZIP into your user folder, run `start-dresscode.cmd` and open [Dress Code](http://127.0.0.1:4173/). The ZIP includes Node.js and both vision models.
+- **Linux.** Open [the local app](http://127.0.0.1:4173/). If the server is off, run `./start-dresscode.sh` from the prepared project root. Extract the full portable Linux x86-64 archive first. It includes Node.js. For a fresh checkout, follow the development instructions below.
 - **Android.** Install the preview APK if supplied. Camera tools, wardrobe and recognition work offline. Signing in on another device requires a shared server.
 - **iPhone and iPad.** Open the [Xcode project on a Mac](docs/IOS.md). The separate Xcode archive includes the built interface, resources and local plugins.
 - **Mobile browser.** Add your HTTPS site to the home screen. The address `127.0.0.1` always points to the current device. Starting the server locally keeps it private to your computer.
 
 [First five minutes](docs/LAUNCH.md) · [Operations and builds](docs/OPERATION.md) · [Checks and limits](docs/PROGRESS.md) · [Models and data](docs/MODELS.md) · [Operator guide](docs/PARTNERS.md) · [Studio](docs/STUDIO.md) · [QA report](docs/qa-2026-12-29/README.md)
 
-The build machine uses `delivery` for separate artifacts such as `DRESSCODE-android.apk`, `DRESSCODE-iOS-Xcode.zip`, `DRESSCODE-linux-x64.tar.gz`, `DRESSCODE-studio.html` and `DRESSCODE-source.zip`. The English walkthrough is available as `DRESSCODE-demo.webm`. Binary builds are separate from the source archive. Verify distributed files against their matching `SHA256SUMS`.
+The build machine uses `delivery` for separate artifacts such as `DRESSCODE-android.apk`, `DRESSCODE-iOS-Xcode.zip`, `DRESSCODE-linux-x64.tar.gz`, `DRESSCODE-windows-x64.zip`, `DRESSCODE-studio.html` and `DRESSCODE-source.zip`. The English walkthrough is available as `DRESSCODE-demo.webm`. Binary builds are separate from the source archive. Verify distributed files against their matching `SHA256SUMS`.
 
 ## Start with an empty wardrobe
 
 - In **Sizes and measurements**, enter measurements manually or try an optional estimate from height and two clothed photos. Check the numbers before saving and choose a preferred fit.
 - In **Ideas**, browse 152 combinations made from 32 illustrations. Swipe, use the buttons or press arrow keys with the collage focused. Ratings influence future suggestions without adding clothes to your wardrobe.
 - In **Wardrobe**, import up to 12 photos. Shoot each item's angles consecutively and review groups before confirming. Later, add a view, change a cover or merge saved cards.
-- **Map** shows five Baku storefronts. Start from a look or place a pin, choose a category and filter for published quantities. Check availability with the store before traveling.
+- **Save and style this item** appears when you confirm a single garment with no existing pins. Check its suggested type and colors first. The saved piece is pinned in **Today**. A complete outfit needs compatible pieces in your wardrobe, including shoes. Recent ratings of pieces worn together can change their ranking for similar plans and temperatures.
+- **Try on this look** opens a rotating 3D silhouette and a photo board. Enter measurements in your profile to adjust the silhouette. In **Photo try-on**, load an optional clothed photo, drag each layer and adjust its width and height. The background stays in memory until you close the panel. The avatar uses simplified shapes and solid colors. Neither preview predicts physical fit.
+- **Map** lets you choose a country, region and city from the offline directory. Outside Baku, open an external Google Maps search or request partner offers. A directory entry does not imply store coverage. Baku has five mapped storefronts. Start from a look or place a pin, choose a category and filter for published quantities. Check availability with the store before traveling.
 
 ## Try a morning routine
 
@@ -44,7 +47,7 @@ The build machine uses `delivery` for separate artifacts such as `DRESSCODE-andr
 | Daily choice | Combine one or two occasions, walking time, return time, dress code, fit, color and fabric restrictions with manual or hourly weather. Compare up to three explained options. |
 | Styling | Pin, swap, undo, skip for today or complete an outfit by hand. Record warmth separately for shoes and upper layers. Export a personal PNG. |
 | Fit | Compare optional measurements with an individual product chart or try experimental two-view estimation. |
-| Shopping | Check a purchase by photo without adding it. Search separately by city, district, budget, branch, size and inventory freshness. Paid placements are labeled. |
+| Shopping | Check a purchase by photo without adding it. Filter by country, region, currency, city, district, budget and size. Paid placements are labeled. |
 | Editorial | Try optional styling exercises with version, date, region and disable controls. There is no external popularity feed. |
 | Data | Use guest mode, export and restore JSON, sync accounts, reconcile offline changes, delete profiles or opt into a separate pilot report. |
 | Platforms | React, TypeScript, Vite, PWA and Capacitor. Fastify with SQLite or PostgreSQL. ONNX Runtime in a browser worker and native Android module. |

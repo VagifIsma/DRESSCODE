@@ -156,6 +156,34 @@ function DraftEditor({
         {!row.checked && (
           <PhotoOptions row={row} choose={(key) => set(chooseType(item, key))} number={number} />
         )}
+        {row.palette && row.palette.length > 1 && (
+          <div className="field">
+            Colors detected in this photo
+            <div className="chips">
+              {row.palette.map((c) => (
+                <button
+                  key={c}
+                  aria-pressed={item.color === c}
+                  onClick={() => set({ ...item, color: c })}
+                >
+                  <span
+                    aria-hidden
+                    style={{
+                      background: colors[c][1],
+                      width: 16,
+                      height: 16,
+                      borderRadius: '50%',
+                      display: 'inline-block',
+                      marginRight: 5,
+                      border: '1px solid #aaa',
+                    }}
+                  />
+                  {colors[c][0]}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <GarmentForm item={item} setItem={set} />
       </div>
       <div className="drawer-footer">
@@ -271,6 +299,7 @@ export default function Photos({
           options: result.options,
           ambiguous: result.ambiguous && !duplicate && result.candidates.length < 2,
           candidates: result.candidates,
+          palette: result.palette,
           cutout: result.masked ? result.item.photo : undefined,
           warning: duplicate
             ? 'A similar photo already exists. Check before adding this one.'
@@ -341,7 +370,7 @@ export default function Photos({
         warn('Couldn’t open the camera or photo library. Check permissions and choose a file manually.')
     }
   }
-  async function commit() {
+  async function commit(style = false) {
     const items = taken.map((r) => groupedItem(r, rows))
     const committed = rows.filter(
       (x) => taken.includes(x) || (!!x.parent && items.some((i) => i.id === x.parent)),
@@ -358,7 +387,10 @@ export default function Photos({
             {
               ...s,
               items: [...items, ...s.items],
-              day: matchWanted(resetSelection(s.day), [...items, ...s.items]),
+              day: matchWanted(
+                { ...resetSelection(s.day), ...(style ? { pinned: [items[0].id] } : {}) },
+                [...items, ...s.items],
+              ),
             },
             'photo_reviewed',
             {
@@ -378,7 +410,7 @@ export default function Photos({
       if (keep) void writeDrafts(owner, []).catch(() => {})
       if (returnToPicker) close()
       else {
-        go('closet')
+        go(style ? 'today' : 'closet')
         notify('Added to wardrobe · ' + itemCount(items.length))
       }
     } else {
@@ -691,7 +723,7 @@ export default function Photos({
             <button
               className="primary"
               disabled={running || !taken.length || session.saving}
-              onClick={commit}
+              onClick={() => commit()}
             >
               {onCheck
                 ? 'Compare with wardrobe'
@@ -700,6 +732,19 @@ export default function Photos({
                   : 'Choose items'}{' '}
               <Check size={20} />
             </button>
+            {!onCheck &&
+              !returnToPicker &&
+              taken.length === 1 &&
+              rows.every((x) => x === taken[0] || x.parent === taken[0].draft?.id) &&
+              !v.day.pinned.length && (
+                <button
+                  className="outline"
+                  disabled={running || session.saving}
+                  onClick={() => commit(true)}
+                >
+                  Save and style this item
+                </button>
+              )}
           </div>
         )}
       </SheetFrame>

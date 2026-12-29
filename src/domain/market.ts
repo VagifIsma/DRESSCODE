@@ -10,6 +10,20 @@ const code = z
   .regex(/^[\w-]{1,60}$/)
 const name = z.string().trim().min(1).max(80)
 const time = z.iso.datetime({ offset: true })
+export const marketSchema = z.object({
+  country: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{2}$/),
+  region: name.optional(),
+  currency: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{3}$/),
+})
+export type Market = z.infer<typeof marketSchema>
 export const stockSchema = z
   .object({
     partner: code,
@@ -19,12 +33,14 @@ export const stockSchema = z
     address: name,
     district: name,
     city: name,
+    country: marketSchema.shape.country.optional(),
+    region: name.optional(),
     asset: code.refine((s) => Object.prototype.hasOwnProperty.call(byAsset, s), 'Unknown template'),
     title: name,
     size: z.string().trim().min(1).max(16),
     sizeSystem: z.enum(['EU', 'UK', 'US', 'RU']).optional(),
     price: z.coerce.number().positive().max(100000),
-    currency: z.literal('AZN'),
+    currency: marketSchema.shape.currency,
     quantity: z.coerce.number().int().min(0).max(50000),
     observed: time,
     expires: time,
@@ -40,6 +56,9 @@ export const stockSchema = z
   )
 export type Stock = z.infer<typeof stockSchema>
 export type ShoppingFilters = {
+  country?: string
+  region?: string
+  currency?: string
   budget: number
   size: string
   city: string
@@ -56,6 +75,9 @@ export function eligible(r: Stock, f: ShoppingFilters, now: number) {
   const eq = (a: string, b: string) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase()
   return (
     visible(r, now) &&
+    (r.country ?? 'AZ') === (f.country ?? 'AZ') &&
+    r.currency === (f.currency ?? 'AZN') &&
+    (!f.region || eq(f.region, r.region ?? '')) &&
     (!f.category || f.category === 'all' || byAsset[r.asset].slot === f.category) &&
     r.price <= f.budget &&
     (!f.size ||
