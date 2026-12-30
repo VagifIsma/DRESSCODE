@@ -135,6 +135,8 @@ export const daySchema = z.object({
 })
 export type Day = z.infer<typeof daySchema>
 export const profileSchema = z.object({
+  avatar: photo.max(160000).optional(),
+  intro: z.string().trim().max(150).optional(),
   name: z.string().trim().max(48),
   fit: enumOf(fits),
   warmth: z.int().min(-1).max(1),

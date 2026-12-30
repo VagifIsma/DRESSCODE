@@ -45,11 +45,11 @@ function useCircle<T>(route: string, owner: string) {
   return { data, error, busy, send }
 }
 type Props = { owner: string; refresh: () => void }
-export function Preferences({ owner, refresh }: Props) {
+export function Preferences({ owner, refresh, expanded }: Props & { expanded?: boolean }) {
   const { data, error, send, busy } = useCircle<Circle>('circle', owner)
   const { notify } = useApp()
   return (
-    <details className="dc-panel">
+    <details open={expanded} className="dc-panel">
       <summary>
         Community profile, activity & safety{' '}
         {data?.inbox.length ? ' · ' + data.inbox.length + ' recent' : ''}

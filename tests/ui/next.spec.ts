@@ -10,6 +10,10 @@ async function login(p: Page, a: ReturnType<typeof account>, create = true) {
   if (create) await click(p, 'Register')
   await p.getByLabel('Username', { exact: true }).fill(a.login)
   await p.getByLabel('Password', { exact: true }).fill(a.password)
+  if (create)
+    await p
+      .getByLabel('Confirm password', { exact: true })
+      .fill(await p.getByLabel('Password', { exact: true }).inputValue())
   await btn(p, create ? 'Create account' : 'Sign in')
     .last()
     .click()
@@ -119,7 +123,7 @@ test('Followers request access and open a private conversation', async ({
     for (const page of [p, other]) {
       await login(page, account())
       await click(page, 'Ideas')
-      await click(page, 'Community')
+      await click(page, 'Explore')
       await page.getByText(/Friends, private sharing/).click()
     }
     const code = await p.locator('.dc-panel code').innerText()

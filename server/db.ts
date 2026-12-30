@@ -8,6 +8,7 @@ const schema = [
     id TEXT PRIMARY KEY, login TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL,
     vault TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 1, updated BIGINT NOT NULL
  )`,
+  'CREATE TABLE IF NOT EXISTS verified_email(owner TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,address_hash TEXT NOT NULL UNIQUE,subject TEXT NOT NULL UNIQUE)',
   'CREATE TABLE IF NOT EXISTS google_accounts(owner TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,subject TEXT NOT NULL UNIQUE)',
   'CREATE TABLE IF NOT EXISTS google_nonces(nonce TEXT PRIMARY KEY,expires BIGINT NOT NULL)',
   `CREATE TABLE IF NOT EXISTS sessions (
@@ -30,7 +31,23 @@ export type DB = {
 export async function openDb(target: string): Promise<DB> {
   let db: DB
   if (/^postgres(ql)?:\/\//.test(target)) {
-    const pool = new Pool({ connectionString: target, max: 8, connectionTimeoutMillis: 9000 })
+    const managed = process.env.DRESSCODE_MANAGED === '1'
+    const pool = new Pool({
+      connectionString: target,
+      max: 8,
+      connectionTimeoutMillis: 9000,
+      ...(managed ? { options: '-c search_path=dresscode' } : {}),
+    })
+    if (managed) {
+      try {
+        await pool.query('CREATE SCHEMA IF NOT EXISTS dresscode')
+        const { rows } = await pool.query('SELECT current_schema() AS schema')
+        if (rows[0].schema !== 'dresscode') throw Error('A private dresscode schema is required.')
+      } catch (e) {
+        await pool.end()
+        throw e
+      }
+    }
     const sql = (query: string) => {
       let i = 0
       return query.replace(/\?/g, () => '$' + ++i)

@@ -61,7 +61,8 @@ export async function createServer({
       .header('Content-Security-Policy', FRAME)
     if (!req.url.startsWith('/api/')) return
     reply.header('Cache-Control', 'private, no-store')
-    if (req.method === 'GET' && req.url.startsWith('/api/weather?')) return
+    if (req.method === 'GET' && (req.url === '/api/health' || req.url.startsWith('/api/weather?')))
+      return
     const source = req.headers.origin
     if (
       source &&

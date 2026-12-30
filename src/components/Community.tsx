@@ -17,7 +17,7 @@ import {
   type Page,
 } from '../domain/community'
 import { Chips, Collage, Empty, getError } from './common'
-import { useApp } from './controller'
+import { useApp, type SocialSection } from './controller'
 import '../styles/community.css'
 
 const empty = {
@@ -29,23 +29,38 @@ const empty = {
   saved: 'Bookmark a shared outfit to keep it here.',
   mine: 'Share a favorite to see it here. You can remove it at any time.',
 }
-export default function Community({ owner }: { owner: string }) {
+export default function Community({ owner, section }: { owner: string; section: SocialSection }) {
   if (import.meta.env.VITE_STATIC_PREVIEW === '1')
     return (
       <p className="dc-panel">
         Community sharing needs a shared Dress Code server. Your wardrobe stays in this browser.
       </p>
     )
-  return <Gallery owner={owner} />
+  return <Gallery owner={owner} section={section} />
 }
-function Gallery({ owner }: { owner: string }) {
+function Gallery({ owner, section }: { owner: string; section: SocialSection }) {
   const { v, open } = useApp()
-  const [query, set] = useState<{ feed: Feed; page: number }>({ feed: 'latest', page: 0 })
+  const start: Record<SocialSection, Feed> = {
+    community: 'latest',
+    following: 'following',
+    posts: 'mine',
+    bookmarks: 'saved',
+    collections: 'inspiration',
+    share: 'latest',
+  }
+  const [search, find] = useState('')
+  const [season, climate] = useState(''),
+    [occasion, event] = useState(''),
+    [style, fit] = useState('')
+  const [term, apply] = useState('')
+  const [query, set] = useState<{ feed: Feed; page: number }>({ feed: start[section], page: 0 })
   const [data, show] = useState<Page>()
   const [busy, wait] = useState(false)
   const [error, warn] = useState('')
   const [notice, say] = useState('')
-  const [draft, choose] = useState<string>()
+  const [draft, choose] = useState<string | undefined>(
+    section === 'share' ? (v.saved[0]?.id ?? '') : undefined,
+  )
   const [area, region] = useState<string>()
   const [share, consent] = useState(false)
   const place = v.day.weather.place
@@ -78,7 +93,14 @@ function Gallery({ owner }: { owner: string }) {
     if (guest) return
     let active = true
     api<Page>(
-      'community?feed=' + feed + '&page=' + page + '&label=' + encodeURIComponent(label),
+      'community?feed=' +
+        feed +
+        '&page=' +
+        page +
+        '&label=' +
+        encodeURIComponent(label) +
+        '&q=' +
+        encodeURIComponent(term),
       'GET',
       undefined,
       owner,
@@ -94,7 +116,7 @@ function Gallery({ owner }: { owner: string }) {
     return () => {
       active = false
     }
-  }, [query, feed, page, guest, owner, label])
+  }, [query, feed, page, guest, owner, label, term])
   function visit(next: Feed, offset = 0) {
     warn('')
     say('')
@@ -134,6 +156,26 @@ function Gallery({ owner }: { owner: string }) {
       </Empty>
     )
   const shown = data?.posts
+    .filter((post) => {
+      const garments = renderLook(post.pieces)
+      const average = (key: 'warmth' | 'formal') =>
+        garments.reduce((a, b) => a + b[key], 0) / garments.length
+      const w = average('warmth'),
+        f = average('formal')
+      if (
+        (season === 'summer' && w > 1.5) ||
+        (season === 'winter' && w < 2) ||
+        (season === 'mid' && (w < 1 || w > 2.5))
+      )
+        return false
+      if (
+        (occasion === 'work' && f < 2) ||
+        (occasion === 'casual' && f >= 2) ||
+        (occasion === 'formal' && f < 3)
+      )
+        return false
+      return !style || garments.some((g) => g.fit === style)
+    })
     .map((post) => ({
       post,
       match: feed === 'personal' ? recreate(v.items, post.pieces, v.day.date).score : 0,
@@ -145,6 +187,82 @@ function Gallery({ owner }: { owner: string }) {
   }
   return (
     <div className="dc-community">
+      {section !== 'following' && (
+        <form
+          className="member-search"
+          onSubmit={(e) => {
+            e.preventDefault()
+            apply(search.trim())
+            visit('latest')
+          }}
+        >
+          <input
+            type="search"
+            aria-label="Find a creator"
+            placeholder="Member code or public bio"
+            value={search}
+            maxLength={48}
+            onChange={(e) => find(e.target.value)}
+          />
+          <button className="outline">Search</button>
+          {term && (
+            <button
+              type="button"
+              className="text-link"
+              onClick={() => {
+                apply('')
+                find('')
+                visit('latest')
+              }}
+            >
+              Clear
+            </button>
+          )}
+        </form>
+      )}
+      {section === 'community' && (
+        <details className="dc-find">
+          <summary>Filter looks {season || occasion || style ? '· Active' : ''}</summary>
+          <p>Estimates based on the pieces on this page.</p>
+          <label className="field">
+            Season
+            <select value={season} onChange={(e) => climate(e.target.value)}>
+              <option value="">All seasons</option>
+              <option value="summer">Summer</option>
+              <option value="mid">Spring &amp; autumn</option>
+              <option value="winter">Winter</option>
+            </select>
+          </label>
+          <label className="field">
+            Occasion
+            <select value={occasion} onChange={(e) => event(e.target.value)}>
+              <option value="">All occasions</option>
+              <option value="casual">Casual</option>
+              <option value="work">Work</option>
+              <option value="formal">Formal</option>
+            </select>
+          </label>
+          <label className="field">
+            Fit
+            <select value={style} onChange={(e) => fit(e.target.value)}>
+              <option value="">All fits</option>
+              <option value="loose">Relaxed</option>
+              <option value="regular">Regular</option>
+              <option value="slim">Slim</option>
+            </select>
+          </label>
+          <button
+            className="text-link"
+            onClick={() => {
+              climate('')
+              event('')
+              fit('')
+            }}
+          >
+            Reset filters
+          </button>
+        </details>
+      )}
       <Preferences owner={owner} refresh={refresh} />
       <NetworkPanel state={net} owner={owner} />
       {feed === 'inspiration' && (
@@ -177,7 +295,21 @@ function Gallery({ owner }: { owner: string }) {
         </p>
       )}
       <div className="dc-toolbar">
-        <Chips options={feeds} label="Community feed" value={feed} change={(next) => visit(next)} />
+        {section !== 'following' && (
+          <Chips
+            options={{
+              latest: feeds.latest,
+              personal: 'Similar styles',
+              week: feeds.week,
+              saved: feeds.saved,
+              mine: feeds.mine,
+              inspiration: feeds.inspiration,
+            }}
+            label="Community feed"
+            value={feed}
+            change={(next) => visit(next)}
+          />
+        )}
         <button
           className="primary"
           disabled={busy}
@@ -263,7 +395,12 @@ function Gallery({ owner }: { owner: string }) {
       <p role="status" className="muted">
         {notice || (!data && !error ? 'Loading outfits…' : '')}
       </p>
-      {data && !data.posts.length && <p className="intro">{empty[feed]}</p>}
+      {data && data.posts.length > 0 && !shown?.length && (
+        <p>No matches on this page. Adjust your filters or try the next page.</p>
+      )}
+      {data && !data.posts.length && (
+        <p className="intro">{term ? 'No visible outfits match this search.' : empty[feed]}</p>
+      )}
       <div className="dc-feed" aria-busy={busy}>
         {shown?.map(({ post, match }) => {
           const { id, mine, rating, saved, following } = post

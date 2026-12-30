@@ -15,6 +15,10 @@ async function signIn(p: Page, { login, secret }: ReturnType<typeof account>, cr
   if (create) await click(p, 'Register')
   await p.getByLabel('Username', { exact: true }).fill(login)
   await p.getByLabel('Password', { exact: true }).fill(secret)
+  if (create)
+    await p
+      .getByLabel('Confirm password', { exact: true })
+      .fill(await p.getByLabel('Password', { exact: true }).inputValue())
   await button(p, create ? 'Create account' : 'Sign in')
     .last()
     .click()

@@ -13,7 +13,7 @@ test('forecast, private collection and theme persist across navigation', async (
   await button('Wardrobe').click()
   for (const item of ['Outfits', 'Diary', 'Studio', 'Items']) await button(item).click()
   await button('Ideas').click()
-  await button('Community').click()
+  await button('Explore').click()
   await expect(page).toHaveURL(/#community$/)
   await page.goBack()
   await expect(button('For you')).toHaveAttribute('aria-pressed', 'true')

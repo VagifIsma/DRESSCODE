@@ -1,3 +1,5 @@
+import { QuickActions } from './components/SocialHub'
+import type { SocialSection } from './components/controller'
 import { LoginAlert } from './components/LoginAlert'
 import { DeviceLock } from './components/Security'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
@@ -8,7 +10,6 @@ import {
   Sparkles,
   CalendarDays,
   CircleUserRound,
-  Plus,
   Shirt,
   UserRound,
   X,
@@ -44,10 +45,12 @@ const pages = {
   map: { title: 'Map', icon: MapPin },
   profile: { title: 'Profile', icon: UserRound },
 }
-type Section = 'saved' | 'diary' | 'studio' | 'community'
+type Section = 'saved' | 'diary' | 'studio' | SocialSection
+const isSocial = (k?: string): k is SocialSection =>
+  !!k && ['community', 'following', 'posts', 'bookmarks', 'collections', 'share'].includes(k)
 function sectionFromHash(): Section | undefined {
   const key = location.hash.slice(1)
-  return key === 'diary' || key === 'studio' || key === 'community'
+  return key === 'diary' || key === 'studio' || isSocial(key)
     ? key
     : key === 'looks'
       ? 'saved'
@@ -56,11 +59,11 @@ function sectionFromHash(): Section | undefined {
 function urlTab(): Tab {
   const key = location.hash.slice(1)
   if (key === 'studio' || key === 'diary') return 'looks'
-  if (key === 'community') return 'ideas'
+  if (isSocial(key)) return 'ideas'
   return Object.prototype.hasOwnProperty.call(pages, key) ? (key as Tab) : 'today'
 }
 function Header() {
-  const { go, tab, open } = useApp()
+  const { go, tab } = useApp()
   return (
     <header className="masthead">
       <button className="wordmark" aria-label="DRESSCODE — Today" onClick={() => go('today')}>
@@ -85,20 +88,7 @@ function Header() {
           })}
       </nav>
       <div className="head-tools">
-        {tab !== 'closet' && (
-          <>
-            <button
-              type="button"
-              className="head-add"
-              aria-label="Add item to wardrobe"
-              onClick={() => open({ kind: 'pick' })}
-            >
-              <Plus size={19} />
-              <span>Add item</span>
-            </button>
-            <span className="separator" />
-          </>
-        )}
+        <QuickActions />
         <IconButton label="Profile" className="profile-link" onClick={() => go('profile')}>
           <CircleUserRound size={27} />
         </IconButton>
@@ -395,21 +385,31 @@ export function App() {
                 <div className="page explore-top">
                   <h1>Ideas</h1>
                   <div className="dc-tabs">
-                    <button aria-pressed={looksTab !== 'community'} onClick={() => go('ideas')}>
+                    <button aria-pressed={!isSocial(looksTab)} onClick={() => go('ideas')}>
                       For you
                     </button>
                     <button
-                      aria-pressed={looksTab === 'community'}
+                      aria-pressed={looksTab === 'following'}
+                      onClick={() => go('ideas', 'following')}
+                    >
+                      Following
+                    </button>
+                    <button
+                      aria-pressed={isSocial(looksTab) && looksTab !== 'following'}
                       onClick={() => go('ideas', 'community')}
                     >
-                      Community
+                      Explore
                     </button>
                   </div>
                 </div>
-                {looksTab === 'community' ? (
+                {isSocial(looksTab) ? (
                   <section className="page">
                     <Suspense fallback={<p>Opening community…</p>}>
-                      <Community owner={session.cache.key} key={session.cache.key} />
+                      <Community
+                        owner={session.cache.key}
+                        section={looksTab}
+                        key={session.cache.key + looksTab}
+                      />
                     </Suspense>
                   </section>
                 ) : (
@@ -425,7 +425,7 @@ export function App() {
             {tab === 'today' && <Today />}
             {(tab === 'closet' || tab === 'looks') && (
               <Looks
-                initial={tab === 'closet' ? 'items' : looksTab === 'community' ? undefined : looksTab}
+                initial={tab === 'closet' ? 'items' : isSocial(looksTab) ? undefined : looksTab}
                 key={tab + looksTab}
               />
             )}

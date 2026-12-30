@@ -1,3 +1,4 @@
+import { emailIdentity } from './emailIdentity'
 import { googleIdentity } from './google'
 import { protections, seal, unseal, storageKey } from './protection'
 import { randomBytes, scrypt, timingSafeEqual, createHash, randomUUID } from 'node:crypto'
@@ -69,10 +70,12 @@ function checkPhotos(v: Vault) {
 export function accounts(app: FastifyInstance, db: DB, origin?: string, erasureLog?: string) {
   const secure = !!origin?.startsWith('https://')
   const key = storageKey()
-  const guard = protections(app, db, origin, identify, matches, async (pw) => {
+  const hashPassword = async (pw: string) => {
     const salt = randomBytes(16).toString('hex')
     return salt + ':' + (await derive(pw, salt)).toString('hex')
-  })
+  }
+  const bindEmail = emailIdentity(app, db, hashPassword)
+  const guard = protections(app, db, origin, identify, matches, hashPassword)
   const opts = { path: '/', httpOnly: true, secure, sameSite: 'strict' as const }
   const limit = { config: { rateLimit: { max: 12, timeWindow: '1 minute' } } }
   async function issue(req: FastifyRequest, reply: FastifyReply, id: string) {
@@ -116,18 +119,22 @@ export function accounts(app: FastifyInstance, db: DB, origin?: string, erasureL
     { config: { rateLimit: { max: 6, timeWindow: '1 minute' } } },
     async (req, reply) => {
       const { login, password } = authBody.parse(req.body)
-      await registerGate(db, req)
       const salt = randomBytes(16).toString('hex')
       const hash = salt + ':' + (await derive(password, salt)).toString('hex')
       const id = randomUUID(),
         vault = fresh()
-      const ok = await db.write(
-        'INSERT INTO accounts(id,login,password_hash,vault,updated) VALUES(?,?,?,?,?) ON CONFLICT(login) DO NOTHING',
-        id,
-        login,
-        hash,
-        seal(id, JSON.stringify(vault), key),
-        Date.now(),
+      const binding = await bindEmail(req.body, id)
+      await registerGate(db, req)
+      const ok = await db.conditional(
+        [
+          'INSERT INTO accounts(id,login,password_hash,vault,updated) VALUES(?,?,?,?,?) ON CONFLICT(login) DO NOTHING',
+          id,
+          login,
+          hash,
+          seal(id, JSON.stringify(vault), key),
+          Date.now(),
+        ],
+        ...(binding ? [binding] : []),
       )
       if (!ok) throw new RequestError(409, 'That username is taken. Choose another or sign in.')
       await issue(req, reply, id)

@@ -20,6 +20,7 @@ const query = z.object({
   feed: z
     .enum(['inspiration', 'latest', 'personal', 'week', 'following', 'saved', 'mine'])
     .default('latest'),
+  q: z.string().trim().max(48).default(''),
   label: z.string().max(38).default(''),
   page: z.coerce.number().int().min(0).max(100000).default(0),
 })
@@ -59,7 +60,8 @@ export async function community(
   const limit = { config: { rateLimit: { max: 90, timeWindow: '1 minute' } } }
   app.get('/api/community', limit, async (req): Promise<Page> => {
     const { id } = await identify(req)
-    const { feed, page, label } = query.parse(req.query)
+    const { feed, page, label, q } = query.parse(req.query)
+    const pattern = '%' + q.toLowerCase().replace(/[!_%]/g, '!$&') + '%'
     const list = await db.read<Row>(
       `
  SELECT p.id,p.author,a.alias,verified.owner AS verified,ins.label AS collection,CASE WHEN profile.listed=1 THEN profile.bio ELSE NULL END AS bio,p.pieces,p.created,
@@ -74,12 +76,14 @@ export async function community(
  LEFT JOIN style_votes mine ON mine.post=p.id AND mine.voter=me.id
  LEFT JOIN style_bookmarks b ON b.post=p.id AND b.owner=me.id
  LEFT JOIN style_follows f ON f.target=p.author AND f.owner=me.id
- WHERE ${views[feed]} AND ${audience('me.id', 'p.author')} AND ${visible('me.id', 'p.author')} ORDER BY ${feed === 'week' ? 'votes DESC,average DESC,' : ''} p.created DESC,p.id DESC LIMIT ? OFFSET ?`,
+ WHERE ${views[feed]} AND ${audience('me.id', 'p.author')} AND ${visible('me.id', 'p.author')} AND (LOWER(a.alias) LIKE ? ESCAPE '!' OR (profile.listed=1 AND LOWER(profile.bio) LIKE ? ESCAPE '!')) ORDER BY ${feed === 'week' ? 'votes DESC,average DESC,' : ''} p.created DESC,p.id DESC LIMIT ? OFFSET ?`,
       id,
       ...(feed === 'inspiration' ? [label] : []),
       ...(feed === 'week'
         ? [Math.floor((Date.now() + 3 * 86400000) / 604800000) * 604800000 - 3 * 86400000]
         : []),
+      pattern,
+      pattern,
       size + 1,
       page * size,
     )

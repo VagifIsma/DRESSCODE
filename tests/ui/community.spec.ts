@@ -11,6 +11,9 @@ async function register(p: Page) {
   const name = 'style-' + randomUUID().slice(0, 8)
   await p.getByLabel('Username', { exact: true }).fill(name)
   await p.getByLabel('Password', { exact: true }).fill(randomUUID())
+  await p
+    .getByLabel('Confirm password', { exact: true })
+    .fill(await p.getByLabel('Password', { exact: true }).inputValue())
   await button(p, 'Create account').last().click()
   await expect(p.getByRole('heading', { name })).toBeVisible()
   return name
@@ -29,7 +32,7 @@ test('Community preview, ratings, following, bookmarks and withdrawal across acc
     await click(p, 'Build an outfit')
     await click(p, 'Save outfit')
     await click(p, 'Ideas')
-    await click(p, 'Community')
+    await click(p, 'Explore')
     await click(p, 'Share a favorite')
     await expect(p.getByText('Private preview')).toBeVisible()
     await expect(p.locator('.dc-post')).toHaveCount(0)
@@ -38,7 +41,7 @@ test('Community preview, ratings, following, bookmarks and withdrawal across acc
     await expect(button(p, 'Rate 5 out of 5')).toHaveCount(0)
     await register(other)
     await click(other, 'Ideas')
-    await click(other, 'Community')
+    await click(other, 'Explore')
     await expect(other.locator('.dc-post')).toHaveCount(1)
     await expect(other.locator('.dc-post')).not.toContainText(creator)
     await click(other, 'Try this look')

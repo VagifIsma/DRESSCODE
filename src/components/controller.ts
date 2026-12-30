@@ -4,6 +4,7 @@ import type { Garment, Look, Vault, Wear, Day } from '../domain/model'
 import type { BodyScanProps } from './BodyScan'
 import type { SizeChartProps } from './SizeChart'
 import type { Patch, Session } from '../storage/session'
+export type SocialSection = 'community' | 'following' | 'posts' | 'bookmarks' | 'collections' | 'share'
 export type Tab = 'ideas' | 'map' | 'today' | 'closet' | 'looks' | 'profile'
 export type Sheet =
   | { kind: 'fitting'; pieces: Garment[] }
@@ -58,7 +59,7 @@ export type Controller = {
   session: Session
   tab: Tab
   nearby: (asset?: string) => void
-  go: (t: Tab, filter?: 'saved' | 'diary' | 'studio' | 'community') => void
+  go: (t: Tab, filter?: 'saved' | 'diary' | 'studio' | SocialSection) => void
   open: (s: Sheet) => void
   close: () => void
   dismiss: () => void

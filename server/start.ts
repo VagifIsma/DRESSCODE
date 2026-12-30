@@ -7,6 +7,15 @@ if (
 ) {
   throw Error('Set PUBLIC_ORIGIN to the HTTPS origin before binding to a public interface.')
 }
+if (process.env.DRESSCODE_MANAGED === '1') {
+  if (
+    !process.env.SUPABASE_URL ||
+    !process.env.SUPABASE_PUBLISHABLE_KEY ||
+    !process.env.DRESSCODE_VAULT_KEY ||
+    !/^postgres(ql)?:\/\//.test(process.env.DATABASE_URL ?? '')
+  )
+    throw Error('Configure PostgreSQL, the vault key and Supabase Auth before starting this deployment.')
+}
 process.umask(0o077)
 const server = await createServer({
   noncommercial:

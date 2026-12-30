@@ -90,7 +90,16 @@ export async function network(
       'SELECT DISTINCT label FROM inspiration WHERE owner=? ORDER BY label',
       id,
     )
+    const [counts] = await db.read<{ posts: number; following: number; followers: number }>(
+      'SELECT (SELECT COUNT(*) FROM style_posts WHERE author=?) AS posts,(SELECT COUNT(*) FROM style_follows WHERE owner=?) AS following,(SELECT COUNT(*) FROM style_follows WHERE target=?) AS followers',
+      id,
+      id,
+      id,
+    )
     return {
+      posts: Number(counts.posts),
+      following: Number(counts.following),
+      followers: Number(counts.followers),
       alias: self.alias,
       private: !!self.locked,
       contacts: contacts.map((c) => ({

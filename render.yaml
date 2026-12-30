@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: dresscode-api
+    runtime: docker
+    branch: wardrobe-studio
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: PUBLIC_ORIGIN
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: DRESSCODE_VAULT_KEY
+        generateValue: true
+      - key: NONCOMMERCIAL_PREVIEW
+        value: "1"
+      - key: DRESSCODE_MANAGED
+        value: "1"

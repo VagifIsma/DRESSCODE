@@ -9,6 +9,9 @@ test('Enabling private sync preserves an unconfirmed draft on this device only',
   await click('Register')
   await p.getByLabel('Username', { exact: true }).fill(randomUUID())
   await p.getByLabel('Password', { exact: true }).fill(randomUUID())
+  await p
+    .getByLabel('Confirm password', { exact: true })
+    .fill(await p.getByLabel('Password', { exact: true }).inputValue())
   await p.getByRole('button', { name: 'Create account', exact: true }).last().click()
   await click('Today')
   await click('Add from photo')

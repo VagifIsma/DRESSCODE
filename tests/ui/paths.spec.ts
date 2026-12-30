@@ -77,6 +77,9 @@ test('account registration, two sessions, deletion and guest isolation', async (
   await click(p, 'Register')
   await p.getByLabel('Username', { exact: true }).fill(username)
   await p.getByLabel('Password', { exact: true }).fill(password)
+  await p
+    .getByLabel('Confirm password', { exact: true })
+    .fill(await p.getByLabel('Password', { exact: true }).inputValue())
   await p.getByRole('switch', { name: /Transfer guest/ }).click()
   const saved = p.waitForResponse(
     (res) => res.url().endsWith('/api/vault') && res.request().method() === 'PUT',

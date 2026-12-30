@@ -63,6 +63,10 @@ test('Platform passkey verifies registration, returning login and device lock', 
     if (register) await click(p, 'Register')
     await p.getByLabel('Username', { exact: true }).fill(name)
     await p.getByLabel('Password', { exact: true }).fill(password)
+    if (register)
+      await p
+        .getByLabel('Confirm password', { exact: true })
+        .fill(await p.getByLabel('Password', { exact: true }).inputValue())
     await button(p, register ? 'Create account' : 'Sign in')
       .last()
       .click()

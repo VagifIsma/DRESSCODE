@@ -40,7 +40,15 @@ export function useNetwork(owner: string, refresh: () => void) {
   }
   return { data, send, error, reload: () => reload((n) => n + 1) }
 }
-export function NetworkPanel({ state, owner }: { state: ReturnType<typeof useNetwork>; owner: string }) {
+export function NetworkPanel({
+  state,
+  owner,
+  expanded,
+}: {
+  expanded?: boolean
+  state: ReturnType<typeof useNetwork>
+  owner: string
+}) {
   const { v } = useApp()
   const [tab, select] = useState<keyof typeof tabs>('people')
   const [alias, code] = useState(''),
@@ -60,7 +68,7 @@ export function NetworkPanel({ state, owner }: { state: ReturnType<typeof useNet
     two = pieces(right)
   return (
     <>
-      <details className="dc-panel">
+      <details open={expanded} className="dc-panel">
         <summary>
           Friends, private sharing & polls · {data.contacts.filter((c) => c.incoming).length} requests
         </summary>
@@ -267,13 +275,19 @@ export function NetworkPanel({ state, owner }: { state: ReturnType<typeof useNet
     </>
   )
 }
-function Duo({ owner, alias, send }: { owner: string; alias: string; send: Send }) {
+export function Duo({ owner, alias, send }: { owner: string; alias: string; send: Send }) {
   const { v, open } = useApp()
   const [chat, show] = useState<Chat>(),
     [text, type] = useState(''),
     [error, warn] = useState('')
   const [version, refresh] = useState(0),
     [ids, toggle] = useState<string[]>([])
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (!document.hidden) refresh((x) => x + 1)
+    }, 15000)
+    return () => clearInterval(timer)
+  }, [])
   const load = () => refresh((n) => n + 1)
   useEffect(() => {
     let ok = true

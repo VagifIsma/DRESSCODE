@@ -46,6 +46,8 @@ import { useApp } from './controller'
 import { Offline } from './Offline'
 import { installPrompt } from '../storage/install'
 
+import { IdentityEditor } from './IdentityEditor'
+import { openPanel, SocialStats } from './SocialHub'
 export function Profile() {
   const { v, session, go, open, edition, patch, notify } = useApp()
   const logged = session.cache?.key !== 'guest'
@@ -113,6 +115,39 @@ export function Profile() {
       {settings ? (
         <div className="personal-settings">
           <h1>Settings</h1>
+          <label className="field">
+            Appearance
+            <select
+              value={localStorage.getItem('dc-appearance') || 'system'}
+              onChange={(e) => {
+                const value = e.target.value
+                if (value === 'system') localStorage.removeItem('dc-appearance')
+                else localStorage.setItem('dc-appearance', value)
+                const night =
+                  value === 'system'
+                    ? matchMedia('(prefers-color-scheme: dark)').matches
+                    : value === 'dark'
+                theme(night)
+                document.documentElement.dataset.theme = night ? 'dark' : 'light'
+                document
+                  .querySelector('meta[name=theme-color]')
+                  ?.setAttribute('content', night ? '#181819' : '#f8f6f0')
+                e.currentTarget.blur()
+              }}
+            >
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </label>
+          {logged && (
+            <div className="action-list">
+              <button onClick={() => openPanel(open, 'privacy')}>
+                Notifications, bio & blocked users
+              </button>
+              <button onClick={() => openPanel(open, 'friends')}>Connections & visibility</button>
+            </div>
+          )}
           <div className="row-list">
             <Row
               title="My style"
@@ -151,10 +186,18 @@ export function Profile() {
         <>
           <div className="personal-id">
             <div className="monogram" aria-hidden>
-              {logged || v.profile.name ? name[0].toUpperCase() : <UserRound size={38} />}
+              {v.profile.avatar ? (
+                <img style={{ width: '100%', borderRadius: '50%' }} src={v.profile.avatar} alt="" />
+              ) : logged || v.profile.name ? (
+                name[0].toUpperCase()
+              ) : (
+                <UserRound size={38} />
+              )}
             </div>
             <div>
               <h1>{name}</h1>
+              {logged && name !== session.cache?.login && <p>@{session.cache?.login}</p>}
+              {v.profile.intro && <p style={{ overflowWrap: 'anywhere' }}>{v.profile.intro}</p>}
               <p>
                 {logged
                   ? session.message || (session.cache?.dirty ? 'Sync pending' : 'Synced wardrobe')
@@ -162,6 +205,8 @@ export function Profile() {
               </p>
             </div>
           </div>
+          {logged && <SocialStats owner={session.cache!.key} />}
+          {logged && <h2>Private wardrobe</h2>}
           <div className="personal-counts">
             {stats.map(([id, title, count]) => (
               <button key={id} aria-pressed={section === id} onClick={() => view(id)}>
@@ -171,7 +216,10 @@ export function Profile() {
             ))}
           </div>
           <div className="personal-actions">
-            <button className="outline" onClick={() => open({ kind: 'preferences' })}>
+            <button
+              className="outline"
+              onClick={() => open({ kind: 'custom', title: 'Edit profile', body: <IdentityEditor /> })}
+            >
               Edit profile
             </button>
             {!preview && (

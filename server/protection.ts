@@ -14,6 +14,11 @@ import { RequestError } from './auth'
 
 export function storageKey(value = process.env.DRESSCODE_VAULT_KEY) {
   if (!value) return
+  if (/^[A-Za-z0-9+/_-]{43}=?$/.test(value)) {
+    const bytes = Buffer.from(value, 'base64')
+    if (bytes.length === 32 && [bytes.toString('base64'), bytes.toString('base64url')].includes(value))
+      return bytes
+  }
   if (!/^[0-9a-f]{64}$/i.test(value)) throw Error('Set DRESSCODE_VAULT_KEY to 32 random bytes in hex.')
   return Buffer.from(value, 'hex')
 }

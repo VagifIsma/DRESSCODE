@@ -364,6 +364,7 @@ export function useSession() {
     password: string,
     move: boolean,
     invite?: string,
+    proof?: { email: string; token: string },
   ) {
     if (busy.current) throw Error('Sync is still in progress.')
     const previous = current.current!
@@ -383,6 +384,7 @@ export function useSession() {
             login,
             password,
             invite: kind === 'register' ? invite : undefined,
+            ...(kind === 'register' ? proof : undefined),
           }
     const first = await api<Remote | import('./verify').Challenge>(kind, 'POST', payload)
     const authenticated =

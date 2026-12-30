@@ -30,6 +30,9 @@ export type Contact = {
   private: boolean
 }
 export type Network = {
+  posts: number
+  following: number
+  followers: number
   alias: string
   private: boolean
   contacts: Contact[]

@@ -25,3 +25,4 @@ delivery/
 *.erased.jsonl
 *.local.properties
 
+/dist-web/

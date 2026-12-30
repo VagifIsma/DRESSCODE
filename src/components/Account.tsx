@@ -1,6 +1,6 @@
 import { supportsGoogle, linkGoogle } from '../storage/google'
 import { Security, RecoverAccount } from './Security'
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { useEffect, lazy, Suspense, useMemo, useState } from 'react'
 import {
   ArrowRight,
   Check,
@@ -15,7 +15,7 @@ import {
 import { vaultBytes, MiB } from '../domain/capacity'
 import { itemCount } from '../domain/model'
 import { useApp } from './controller'
-import { configureServer, native, server } from '../storage/api'
+import { api, configureServer, native, server } from '../storage/api'
 import { exportVault } from '../storage/backup'
 import { Chips, ErrorText, getError, Row, SheetFrame, Switch, useNetwork } from './common'
 
@@ -56,6 +56,24 @@ export function Account() {
   }, [hasData, signed, v])
   const [googlePassword, enterGooglePassword] = useState('')
   const [invite, enterInvite] = useState('')
+  const [email, address] = useState(''),
+    [repeat, confirmPassword] = useState(''),
+    [token, code] = useState(''),
+    [sent, sentTo] = useState(''),
+    [reset, recover] = useState(false)
+  const [emailCodes, available] = useState(false)
+  useEffect(() => {
+    if (!ready || signed || import.meta.env.VITE_STATIC_PREVIEW === '1') return
+    let active = true
+    api<{ emailCodes: boolean }>('identity')
+      .then((info) => {
+        if (active) available(info.emailCodes)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [ready, signed])
   const registering = mode === 'register'
   async function googleAction(action: 'login' | 'link' | 'remove') {
     set(true)
@@ -79,9 +97,34 @@ export function Account() {
     set(true)
     warn('')
     try {
+      if ((registering || reset) && repeat !== password) throw Error('Passwords do not match.')
+      if (emailCodes && (registering || reset)) {
+        if (sent !== email) {
+          await api('identity/send', 'POST', { email, purpose: reset ? 'reset' : 'signup' })
+          sentTo(email)
+          return
+        }
+        if (reset) {
+          await api('identity/reset', 'POST', { email, password, token })
+          recover(false)
+          secret('')
+          confirmPassword('')
+          code('')
+          sentTo('')
+          notify('Password updated. Sign in again.')
+          return
+        }
+      }
       if (!/^[a-z0-9_.-]{3,36}$/i.test(login.trim()))
         throw Error('Use 3–36 letters (A–Z), numbers, periods, underscores or hyphens.')
-      await session.authenticate(mode, login.trim().toLowerCase(), password, move, invite)
+      await session.authenticate(
+        mode,
+        login.trim().toLowerCase(),
+        password,
+        move,
+        invite,
+        registering && emailCodes ? { email, token } : undefined,
+      )
       go('profile')
       notify(registering ? 'Account created' : 'Signed in')
     } catch (e) {
@@ -311,6 +354,11 @@ export function Account() {
                 label="Account access"
                 value={mode}
                 change={(m) => {
+                  recover(false)
+                  code('')
+                  sentTo('')
+                  secret('')
+                  confirmPassword('')
                   choose(m)
                   warn('')
                 }}
@@ -335,27 +383,46 @@ export function Account() {
                   </label>
                 </details>
               )}
-              <label className="field">
-                Username
-                <input
-                  required
-                  autoComplete="username"
-                  autoCapitalize="none"
-                  spellCheck="false"
-                  value={login}
-                  minLength={3}
-                  maxLength={36}
-                  disabled={signed || busy}
-                  onChange={(e) => name(e.target.value)}
-                  placeholder="Letters (A–Z) and numbers"
-                />
-              </label>
+              {!reset && (
+                <label className="field">
+                  Username
+                  <input
+                    required
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    spellCheck="false"
+                    value={login}
+                    minLength={3}
+                    maxLength={36}
+                    disabled={signed || busy}
+                    onChange={(e) => name(e.target.value)}
+                    placeholder="Letters (A–Z) and numbers"
+                  />
+                </label>
+              )}
+              {(registering || reset) && emailCodes && (
+                <label className="field">
+                  Email
+                  <input
+                    required
+                    type="email"
+                    maxLength={254}
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => {
+                      address(e.target.value.trim())
+                      sentTo('')
+                      code('')
+                    }}
+                  />
+                </label>
+              )}
               <label className="field">
                 Password
                 <input
                   required
                   type="password"
-                  autoComplete={registering ? 'new-password' : 'current-password'}
+                  autoComplete={registering || reset ? 'new-password' : 'current-password'}
                   value={password}
                   minLength={10}
                   maxLength={160}
@@ -363,13 +430,55 @@ export function Account() {
                   placeholder="At least 10 characters"
                 />
               </label>
-              {registering && (
+              {(registering || reset) && (
+                <label className="field">
+                  Confirm password
+                  <input
+                    required
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={10}
+                    maxLength={160}
+                    value={repeat}
+                    onChange={(e) => confirmPassword(e.target.value)}
+                  />
+                </label>
+              )}
+              {sent && (
+                <>
+                  <label className="field">
+                    Email code
+                    <input
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      required
+                      pattern="[0-9]{6,10}"
+                      value={token}
+                      onChange={(e) => code(e.target.value)}
+                    />
+                  </label>
+                  <small>
+                    Check {sent} for a one-time code. For password resets, only registered addresses
+                    receive a code.
+                  </small>
+                  <button
+                    type="button"
+                    className="text-link"
+                    onClick={() => {
+                      sentTo('')
+                      code('')
+                    }}
+                  >
+                    Request another code
+                  </button>
+                </>
+              )}
+              {registering && !emailCodes && (
                 <small>
-                  Save your username and password in a password manager. Email recovery isn’t available
-                  yet.
+                  This server uses username and password only. Save a recovery code after signing up.
                 </small>
               )}
-              {!signed && hasData && (
+              {!reset && !signed && hasData && (
                 <Switch
                   title="Transfer guest wardrobe"
                   subtitle={
@@ -382,12 +491,38 @@ export function Account() {
                   change={carry}
                 />
               )}
-              <button className="primary mt full" disabled={busy || !login.trim() || !password}>
-                {busy ? 'Please wait…' : registering ? 'Create account' : 'Sign in'}{' '}
+              <button
+                className="primary mt full"
+                disabled={busy || (!reset && !login.trim()) || !password}
+              >
+                {busy
+                  ? 'Please wait…'
+                  : emailCodes && (registering || reset) && !sent
+                    ? 'Send verification code'
+                    : reset
+                      ? 'Reset password'
+                      : registering
+                        ? 'Create account'
+                        : 'Sign in'}{' '}
                 <ArrowRight size={19} />
               </button>
             </form>
-            {!registering && supportsGoogle() && (
+            {emailCodes && !registering && (
+              <button
+                className="text-link"
+                onClick={() => {
+                  recover(!reset)
+                  sentTo('')
+                  code('')
+                  secret('')
+                  confirmPassword('')
+                  warn('')
+                }}
+              >
+                {reset ? 'Back to sign in' : 'Forgot password?'}
+              </button>
+            )}
+            {!registering && !reset && supportsGoogle() && (
               <>
                 <button className="outline" disabled={busy} onClick={() => void googleAction('login')}>
                   Sign in with Google
