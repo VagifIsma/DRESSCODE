@@ -16,7 +16,7 @@ The [merchant dashboard](docs/PARTNERS.md#merchant-dashboard) appears under **Pr
 
 ## Wardrobe studio
 
-Open **Outfits → Studio**. The week planner uses the clothes you own, an occasion for each day and the conditions you enter. Save open days to the diary and use the next-week arrow to review them. **Travel capsule** favors reuse and builds a packing checklist. **Laundry** excludes scheduled pieces from that day forward until you mark them clean. **Style DNA** summarizes style votes, favorite colors, actual wears, cost per wear and possible duplicates. Add a purchase price and currency under **Fit, size and other details**.
+Open **Wardrobe → Studio**. The week planner uses the clothes you own, an occasion for each day and the conditions you enter. Save open days to the diary and use the next-week arrow to review them. **Travel capsule** favors reuse and builds a packing checklist. **Laundry** excludes scheduled pieces from that day forward until you mark them clean. **Style DNA** summarizes style votes, favorite colors, actual wears, cost per wear and possible duplicates. Add a purchase price and currency under **Fit, size and other details**.
 
 **Local fashion** opens a separate edition for the saved weather city. Use a one-time location lookup or search for another city. Archived runway reporting, dated editorial tips, optional community color counts and personal suggestions have separate labels. The on-device language model can expand the report in supported browsers with an installed model. The written stylist works without it. Read [how the local edition works](docs/OPERATION.md#regional-editions).
 
@@ -28,16 +28,16 @@ Open **Outfits → Studio**. The week planner uses the clothes you own, an occas
 - In **Friends, private sharing & polls**, share your member code, approve followers and hold a seven-day vote between two illustrated looks. Mutual followers can message and exchange a small selection of illustrated clothes. The server can read messages. Members can organize inspiration into private collections and see verified stylist badges.
 - Under a requested offer, open **Compare prices & watch offers**. Review sizing evidence, possible duplicates and combinations before buying. Price drops appear when you revisit the relevant market. Inventory comes from participating stores.
 
-- Save an outfit with the heart in **Today**. Open **Outfits → Community → Share a favorite** and check the illustration. Only **Publish to community** shares it with other accounts on this server. Other members see template illustrations, colors and a generated alias. Photos, login, measurements, personal titles and notes stay out of the feed.
+- Save an outfit with the heart in **Today**. Open **Ideas → Community → Share a favorite** and check the illustration. Only **Publish to community** shares it with other accounts on this server. Other members see template illustrations, colors and a generated alias. Photos, login, measurements, personal titles and notes stay out of the feed.
 - **Try this look** opens the member’s illustrations in your own fitting room. Your wardrobe is unchanged.
 - Rate another member’s outfit from one to five stars. Change your rating or use **Clear rating**. **Follow** adds a creator to **Following**. Bookmarks are private to the signed-in account. **My posts → Remove** withdraws a shared copy and removes its ratings and bookmarks. Editing or deleting the original favorite does not withdraw a shared copy.
 - **Community profile, activity & safety** controls bio visibility, discovery, activity notifications and unblocking. Listed profiles can appear in **For you**. Published looks enter a weekly ranking. Open **Discuss, remix & report** to comment, react, propose a variation, find similar pieces in your own wardrobe, report a problem or block a member.
 - Enter a test purchase’s price and currency to request a lower-priced item in the same category and currency. Partner availability depends on the inventory feed.
-- Open **Outfits → What’s missing? → Nearby stores** to check partner inventory. **Find in stores** requests one labeled recommendation with compatible looks from your own wardrobe. Hide an unwanted offer or turn off **Show offers**. Partner inventory and community ratings never enter the daily stylist.
+- Open **Wardrobe → Outfits → What’s missing? → Nearby stores** to check partner inventory. **Find in stores** requests one labeled recommendation with compatible looks from your own wardrobe. Hide an unwanted offer or turn off **Show offers**. Partner inventory and community ratings never enter the daily stylist.
 
 ## Protect an account
 
-Open **Profile → Account and sign out → Security and devices**. Save the one-time recovery code before enabling the platform passkey. Login then requires the password and a device check. A device may use biometrics or a PIN. Use **Profile → Data and privacy → Encrypted backup** for a password-protected export. Plain JSON exports remain available. Server-side vault encryption needs a separately managed key. See [operator settings](docs/OPERATION.md#account-protection).
+Open **Profile → Account and sign out → Security and devices**. Save the one-time recovery code before enabling the platform passkey. Login then requires the password and a device check. A device may use biometrics or a PIN. Use **Profile → Settings → Data and privacy → Encrypted backup** for a password-protected export. Plain JSON exports remain available. Server-side vault encryption needs a separately managed key. See [operator settings](docs/OPERATION.md#account-protection).
 
 **Enable end-to-end encryption** protects a signed-in wardrobe with a separate passphrase. Keep it safe. Resetting the account password cannot recover it. The server still handles social data. Optional login emails and paid, consent-based photo rendering require operator configuration. See [security and deployment checks](docs/SECURITY-READINESS.md).
 
@@ -55,7 +55,7 @@ The build machine uses `delivery` for separate artifacts such as `DRESSCODE-andr
 
 ## Start with an empty wardrobe
 
-- In **Profile → Sizes and measurements**, enter height in centimeters, weight in kilograms and gender if you wish. The two-photo tool uses your stated height to estimate chest, waist and hips. It cannot determine height, weight or gender from a photo. Signed-in profiles sync with the account. Community members never receive these fields.
+- In **Profile → Settings → Sizes and measurements**, enter height in centimeters, weight in kilograms and gender if you wish. The two-photo tool uses your stated height to estimate chest, waist and hips. It cannot determine height, weight or gender from a photo. Signed-in profiles sync with the account. Community members never receive these fields.
 - In **Ideas**, browse 152 combinations made from 32 illustrations. Swipe, use the buttons or press arrow keys with the collage focused. Ratings influence future suggestions without adding clothes to your wardrobe.
 - In **Wardrobe**, import up to 12 photos. Shoot each item's angles consecutively and review groups before confirming. Later, add a view, change a cover or merge saved cards.
 - **Add to wardrobe** saves the selected items for future suggestions. To store them without using them in new suggestions, turn on **Save to archive only** before confirming. Use **Wardrobe → View archive → Restore from archive** to enable suggestions later. Both options store the edited photos locally for guests and sync them for signed-in accounts. **Save drafts** is optional and local. Drafts never enter suggestions.
@@ -68,7 +68,7 @@ The build machine uses `delivery` for separate artifacts such as `DRESSCODE-andr
 1. On **Today**, tap **Choose my items**. Try a sweater, shirt, jeans, trousers, bomber jacket, white sneakers and Chelsea boots. Tap **Build an outfit**.
 2. Choose a city from the weather bar. Offline, enter conditions manually in **Plans and weather**.
 3. Describe your plans. Try “Office this morning, dinner tonight. I want jeans. Walking 40 minutes, back by 9 pm.” Tap **Suggest an outfit**.
-4. Tap the shoes and try a swap or pin the pair. Select **I'll wear this**. Later, confirm wear in **Outfits → Diary**. You can also favorite a look and download a PNG.
+4. Tap the shoes and try a swap or pin the pair. Select **I'll wear this**. Later, confirm wear in **Wardrobe → Diary**. You can also favorite a look and download a PNG.
 5. Add a shirt photo in **Wardrobe**. Check the name, color, fit and weather suitability. New photos appear in your wardrobe after confirmation.
 
 <p>

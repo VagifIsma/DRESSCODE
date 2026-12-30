@@ -80,5 +80,11 @@ export async function weatherFor(place: Place, hour: number) {
     pending.set(key, request)
     h = await request
   }
-  return readForecast(h, place, hour)
+  try {
+    return readForecast(h, place, hour)
+  } catch (e) {
+    memo.delete(key)
+    if (!entry || h !== entry.h) throw e
+    return weatherFor(place, hour)
+  }
 }

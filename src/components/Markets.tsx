@@ -42,6 +42,7 @@ export default function Markets({ target, children }: { target?: string; childre
   const [country, choose] = useState('AZ')
   const [region, area] = useState('')
   const [id, setId] = useState<number>()
+  const [onlineMap, toggleMap] = useState(false)
   const [query, search] = useState(
     target && byAsset[target] ? slots[byAsset[target].slot] : 'Clothing stores',
   )
@@ -149,6 +150,46 @@ export default function Markets({ target, children }: { target?: string; childre
             </label>
           </div>
         )}
+        {selected && (
+          <div className="map-open">
+            <button
+              className="text-link"
+              aria-expanded={onlineMap}
+              onClick={() => toggleMap(!onlineMap)}
+            >
+              {onlineMap ? 'Close street map' : 'Open street map'} · {selected.city}
+            </button>
+            {onlineMap && (
+              <>
+                <iframe
+                  key={selected.id}
+                  className="city-embed"
+                  title={'Street map of ' + selected.city}
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  src={
+                    'https://www.openstreetmap.org/export/embed.html?layer=mapnik&bbox=' +
+                    encodeURIComponent(
+                      [
+                        selected.lng - 0.054,
+                        selected.lat - 0.035,
+                        selected.lng + 0.054,
+                        selected.lat + 0.035,
+                      ].join(','),
+                    )
+                  }
+                />
+                <a
+                  className="text-link"
+                  target="_blank"
+                  rel="noreferrer"
+                  href={'https://www.openstreetmap.org/#map=14/' + selected.lat + '/' + selected.lng}
+                >
+                  © OpenStreetMap contributors ↗
+                </a>
+              </>
+            )}
+          </div>
+        )}
         {!baku && (
           <section className="dc-local">
             <h1>Stores in {selected.city}</h1>
@@ -199,7 +240,7 @@ export default function Markets({ target, children }: { target?: string; childre
           </section>
         )}
       </section>
-      {baku && children}
+      {baku && !onlineMap && children}
     </>
   )
 }

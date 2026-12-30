@@ -26,7 +26,7 @@ import { Chips, Collage, Empty, IconButton, Mini, SheetFrame, ItemImage } from '
 import { useApp } from './controller'
 
 const Planner = lazy(() => import('./Planner'))
-const Community = lazy(() => import('./Community'))
+import { Closet } from './Closet'
 const wearLabels = {
   planned: 'Planned',
   worn: 'Worn',
@@ -69,11 +69,9 @@ function Calendar({ date, setDate }: { date: string; setDate: (s: string) => voi
     </div>
   )
 }
-export function Looks({ initial }: { initial?: 'saved' | 'diary' }) {
-  const { v, open, go, session } = useApp()
-  const [filter, set] = useState<'saved' | 'diary' | 'community' | 'studio'>(
-    initial ?? (v.diary.length ? 'diary' : 'saved'),
-  )
+export function Looks({ initial }: { initial?: 'items' | 'saved' | 'diary' | 'studio' }) {
+  const { v, open, go } = useApp()
+  const filter = initial ?? 'saved'
   const [date, setDate] = useState(v.day.date)
   const diary = filter === 'diary'
   const all: (Look | Wear)[] = diary
@@ -84,44 +82,33 @@ export function Looks({ initial }: { initial?: 'saved' | 'diary' }) {
   const days = v.diary.filter((w) => w.status === 'worn' || w.status === 'changed')
   return (
     <section className="page subpage">
-      <div className="section-title">
-        <div>
-          <div className="eyebrow">
-            {filter === 'community' ? 'Member gallery' : 'Personal collection'}
-          </div>
-          <h1>Outfits</h1>
-        </div>
-        {filter !== 'community' && (
+      <div className="collection-head">
+        <h1>Wardrobe</h1>
+        {filter === 'saved' && (
           <div className="title-actions">
             <button className="outline" onClick={() => open({ kind: 'shop' })}>
-              <ShoppingBag size={19} /> What’s missing?
+              <ShoppingBag size={17} /> What’s missing?
             </button>
-            {v.items.length ? (
+            {!!v.items.length && (
               <button className="primary" onClick={() => open({ kind: 'compose' })}>
                 <Plus size={18} /> Build an outfit
-              </button>
-            ) : (
-              <button className="primary" onClick={() => go('today')}>
-                Today’s outfit <ArrowRight size={21} />
               </button>
             )}
           </div>
         )}
       </div>
-      <div className="look-tabs">
-        <Chips
-          options={{
-            saved: 'Favorites · ' + v.saved.length,
-            diary: 'Diary',
-            studio: 'Studio',
-            community: 'Community',
-          }}
-          value={filter}
-          change={set}
-          label="Collection"
-        />
-        {diary && <span className="muted">Days worn — {days.length}</span>}
+      <div className="dc-tabs">
+        {(['items', 'saved', 'diary', 'studio'] as const).map((k, i) => (
+          <button
+            key={k}
+            aria-pressed={filter === k}
+            onClick={() => (k === 'items' ? go('closet') : go('looks', k))}
+          >
+            {['Items', 'Outfits', 'Diary', 'Studio'][i]}
+          </button>
+        ))}
       </div>
+      {diary && <p className="muted">Days worn · {days.length}</p>}
       {diary && (
         <div className="calendar-block">
           <div className="calendar-caption">
@@ -136,13 +123,11 @@ export function Looks({ initial }: { initial?: 'saved' | 'diary' }) {
           <Calendar date={date} setDate={setDate} />
         </div>
       )}
-      {filter === 'studio' ? (
+      {filter === 'items' ? (
+        <Closet />
+      ) : filter === 'studio' ? (
         <Suspense fallback={<p>Opening studio…</p>}>
           <Planner />
-        </Suspense>
-      ) : filter === 'community' ? (
-        <Suspense fallback={<p>Opening community…</p>}>
-          <Community owner={session.cache!.key} key={session.cache!.key} />
         </Suspense>
       ) : !all.length ? (
         <Empty

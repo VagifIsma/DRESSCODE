@@ -4,7 +4,9 @@ import {
   ScanLine,
   CalendarDays,
   Check,
-  Cloud,
+  Settings2,
+  Moon,
+  Sun,
   Download,
   FileDown,
   FileUp,
@@ -13,7 +15,6 @@ import {
   Ruler,
   ShieldCheck,
   Shirt,
-  ShoppingBag,
   SlidersHorizontal,
   Smartphone,
   Trash2,
@@ -32,11 +33,14 @@ import {
   localDate,
   rollDay,
   type Profile as Settings,
+  type Wear,
+  type Look,
   type Vault,
 } from '../domain/model'
 import { exportVault, download, readBackup } from '../storage/backup'
 import { combine, native } from '../storage/api'
-import { Chips, ErrorText, getError, Row, SheetFrame, Switch } from './common'
+import { named } from '../domain/catalog'
+import { Collage, ItemImage, Chips, ErrorText, getError, Row, SheetFrame, Switch } from './common'
 import { ColorPicker } from './Closet'
 import { useApp } from './controller'
 import { Offline } from './Offline'
@@ -61,121 +65,184 @@ export function Profile() {
       'Undo',
     )
   }
-  const counts = [
-    {
-      n: v.items.filter((i) => i.status !== 'archive').length,
-      title: 'In wardrobe',
-      icon: Shirt,
-      tab: 'closet' as const,
-    },
-    { n: v.saved.length, title: 'In favorites', icon: Heart, tab: 'looks' as const },
-    {
-      n: v.diary.filter((i) => ['worn', 'changed'].includes(i.status)).length,
-      title: 'Days worn',
-      icon: CalendarDays,
-      tab: 'looks' as const,
-    },
-  ]
+  const [settings, manage] = useState(false)
+  const [section, view] = useState<'saved' | 'pieces' | 'worn'>('saved')
+  const [dark, theme] = useState(document.documentElement.dataset.theme === 'dark')
+  const items = v.items.filter((i) => i.status !== 'archive')
+  const worn = v.diary
+    .filter((i) => ['worn', 'changed'].includes(i.status))
+    .sort((a, b) => b.date.localeCompare(a.date))
+  const collection: (Wear | Look)[] = section === 'worn' ? worn : v.saved
+  const name = v.profile.name || session.cache?.login || 'My profile'
+  const stats = [
+    ['pieces', 'Items', items.length],
+    ['saved', 'Outfits', v.saved.length],
+    ['worn', 'Days worn', worn.length],
+  ] as const
+  const preview = import.meta.env.VITE_STATIC_PREVIEW === '1'
   return (
-    <section className="page subpage">
-      <div className="section-title">
-        <div>
-          <div className="eyebrow">{logged ? 'My account' : 'Guest mode'}</div>
-          <h1>{v.profile.name || session.cache?.login || 'Profile'}</h1>
+    <section className="page subpage personal">
+      <div className="collection-head">
+        <span className="eyebrow">{logged ? 'My account' : 'Guest mode'}</span>
+        <div className="personal-actions">
+          <button
+            className="outline"
+            aria-label={dark ? 'Light mode' : 'Dark mode'}
+            onClick={() => {
+              const value = dark ? 'light' : 'dark'
+              document.documentElement.dataset.theme = value
+              theme(!dark)
+              try {
+                localStorage.setItem('dc-appearance', value)
+              } catch {
+                /* The theme still works in this tab. */
+              }
+              document
+                .querySelector('meta[name=theme-color]')
+                ?.setAttribute('content', dark ? '#f8f6f0' : '#181819')
+            }}
+          >
+            {dark ? <Sun size={19} /> : <Moon size={19} />}
+          </button>
+          <button className="outline" aria-expanded={settings} onClick={() => manage(!settings)}>
+            <Settings2 size={18} />
+            {settings ? 'Close settings' : 'Settings'}
+          </button>
         </div>
-        <button className="outline" onClick={() => open({ kind: 'account' })}>
-          <UserRound size={19} />
-          {logged ? 'Account and sign out' : 'Sign in or create account'}
-        </button>
       </div>
-      <div className="profile-grid">
-        <div>
-          <div className="counters">
-            {counts.map(({ n, title, icon: Icon, tab }) => (
-              <button
-                key={title}
-                onClick={() =>
-                  go(tab, tab === 'looks' ? (Icon === Heart ? 'saved' : 'diary') : undefined)
-                }
-              >
-                <Icon size={21} />
-                <b>{n}</b>
+      {settings ? (
+        <div className="personal-settings">
+          <h1>Settings</h1>
+          <div className="row-list">
+            <Row
+              title="My style"
+              icon={SlidersHorizontal}
+              subtitle="Name, fit, colors and fabrics"
+              action={() => open({ kind: 'preferences' })}
+            />
+            <Row title="Sizes and measurements" icon={Ruler} action={() => open({ kind: 'fit' })} />
+            <Row
+              title="Data and privacy"
+              icon={ShieldCheck}
+              subtitle="Backup, restore and permissions"
+              action={() => open({ kind: 'data' })}
+            />
+            {!native && (
+              <Row title="Install app" icon={Smartphone} action={() => open({ kind: 'install' })} />
+            )}
+          </div>
+          {v.profile.trends && trend && (
+            <details className="dc-find">
+              <summary>Style tip · {trend.title}</summary>
+              <p>{trend.explanation}</p>
+              <small>
+                {trend.source} · {displayDate(trend.end)}
+              </small>
+              <button className="text-link" onClick={() => open({ kind: 'context', mode: 'bold' })}>
+                Try “Bolder” <ArrowRight size={18} />
+              </button>
+              <button className="text-link" onClick={() => hideTrend(trend.id)}>
+                Hide tip
+              </button>
+            </details>
+          )}
+        </div>
+      ) : (
+        <>
+          <div className="personal-id">
+            <div className="monogram" aria-hidden>
+              {logged || v.profile.name ? name[0].toUpperCase() : <UserRound size={38} />}
+            </div>
+            <div>
+              <h1>{name}</h1>
+              <p>
+                {logged
+                  ? session.message || (session.cache?.dirty ? 'Sync pending' : 'Synced wardrobe')
+                  : 'Private on this device'}
+              </p>
+            </div>
+          </div>
+          <div className="personal-counts">
+            {stats.map(([id, title, count]) => (
+              <button key={id} aria-pressed={section === id} onClick={() => view(id)}>
+                <strong>{count}</strong>
                 {title}
               </button>
             ))}
           </div>
-          <p className="profile-note">
-            {logged
-              ? session.message ||
-                (session.cache?.dirty
-                  ? 'Changes saved on this device and waiting to sync.'
-                  : 'Your wardrobe syncs with your account.')
-              : 'Your wardrobe is stored only on this device. Save a backup or transfer items to an account before clearing your data.'}
-          </p>
-          {v.profile.trends && trend && (
-            <div className="trend">
-              <div className="eyebrow">
-                <span className="red-rule" />
-                Style tip
-              </div>
-              <h2>{trend.title}</h2>
-              <p>{trend.explanation}</p>
-              <small className="trend-source">
-                {trend.source} · {trend.author} · Until {displayDate(trend.end)}
-              </small>
-              <div className="trend-actions">
-                <button className="text-link" onClick={() => open({ kind: 'context', mode: 'bold' })}>
-                  Try “Bolder” <ArrowRight size={18} />
-                </button>
-                <button className="text-link" onClick={() => hideTrend(trend.id)}>
-                  Hide tip
-                </button>
-              </div>
+          <div className="personal-actions">
+            <button className="outline" onClick={() => open({ kind: 'preferences' })}>
+              Edit profile
+            </button>
+            {!preview && (
+              <button className="primary" onClick={() => open({ kind: 'account' })}>
+                {logged ? 'Account and sign out' : 'Sign in or create account'}
+              </button>
+            )}
+          </div>
+          <div className="collection-head">
+            <h2>
+              {section === 'pieces'
+                ? 'My pieces'
+                : section === 'saved'
+                  ? 'Saved outfits'
+                  : 'Recently worn'}
+            </h2>
+            <button
+              className="text-link"
+              onClick={() =>
+                section === 'pieces'
+                  ? go('closet')
+                  : go('looks', section === 'saved' ? 'saved' : 'diary')
+              }
+            >
+              View all <ArrowRight size={16} />
+            </button>
+          </div>
+          <div className="personal-gallery">
+            {section === 'pieces'
+              ? items.slice(0, 12).map((i) => (
+                  <button
+                    key={i.id}
+                    aria-label={i.name}
+                    onClick={() => open({ kind: 'wardrobeItem', id: i.id })}
+                  >
+                    <ItemImage item={i} />
+                  </button>
+                ))
+              : collection.slice(0, 12).map((l) => (
+                  <button
+                    key={l.id}
+                    aria-label={l.title}
+                    onClick={() => open({ kind: 'look', look: l })}
+                  >
+                    <Collage
+                      small
+                      items={named('status' in l ? (l.actual ?? l.items) : l.items, v.items)}
+                    />
+                  </button>
+                ))}
+          </div>
+          {!(section === 'pieces' ? items : collection).length && (
+            <div className="personal-empty">
+              {section === 'saved' ? <Heart /> : section === 'pieces' ? <Shirt /> : <CalendarDays />}
+              <p>
+                {section === 'saved'
+                  ? 'Save a look with the heart on Today.'
+                  : section === 'pieces'
+                    ? 'Start with pieces you wear most.'
+                    : 'Log a look in your diary to see it here.'}
+              </p>
+              <button
+                className="text-link"
+                onClick={() => (section === 'pieces' ? open({ kind: 'pick' }) : go('today'))}
+              >
+                {section === 'pieces' ? 'Add item' : 'Go to Today'} <ArrowRight size={17} />
+              </button>
             </div>
           )}
-        </div>
-        <div className="row-list">
-          <Row
-            title="My style"
-            icon={SlidersHorizontal}
-            subtitle="Name, fit, warmth, colors and trends"
-            action={() => open({ kind: 'preferences' })}
-          />
-          <Row
-            title="Sizes and measurements"
-            icon={Ruler}
-            subtitle="Save your measurements for shopping"
-            action={() => open({ kind: 'fit' })}
-          />
-          <Row
-            title="Plans and weather"
-            icon={Cloud}
-            subtitle={v.day.weather.place?.city || 'Manual settings'}
-            action={() => open({ kind: 'context' })}
-          />
-          <Row
-            title="What’s missing?"
-            icon={ShoppingBag}
-            subtitle="See how a purchase fits your wardrobe"
-            action={() => open({ kind: 'shop' })}
-          />
-          <Row
-            title="Data and privacy"
-            icon={ShieldCheck}
-            subtitle="Download, restore or delete data"
-            action={() => open({ kind: 'data' })}
-          />
-          {!native && (
-            <Row
-              title="Install app"
-              icon={Smartphone}
-              subtitle="Quick access and offline use"
-              action={() => open({ kind: 'install' })}
-            />
-          )}
-          <small className="mt">DRESSCODE · 1.0</small>
-        </div>
-      </div>
+        </>
+      )}
     </section>
   )
 }

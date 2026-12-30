@@ -58,7 +58,7 @@ export type Controller = {
   session: Session
   tab: Tab
   nearby: (asset?: string) => void
-  go: (t: Tab, filter?: 'saved' | 'diary') => void
+  go: (t: Tab, filter?: 'saved' | 'diary' | 'studio' | 'community') => void
   open: (s: Sheet) => void
   close: () => void
   dismiss: () => void

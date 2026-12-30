@@ -42,7 +42,7 @@ export function Context({
     [results, list] = useState<(Place & { country: string })[]>([])
   const [error, warn] = useState(''),
     [busy, wait] = useState(false)
-  const [manual, setManual] = useState(day.weather.manual)
+  const [manual, setManual] = useState(weatherFirst && !day.weather.place ? false : day.weather.manual)
   const [explicitLater, manualLater] = useState(false)
   const [touched, touch] = useState(day.weather.confirmed ?? !!day.custom)
   const [options, suggest] = useState<Garment[][]>([])

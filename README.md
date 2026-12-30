@@ -8,6 +8,16 @@
 
 **Try it in your browser.** Change the weather, select a garment to find similar pieces, then pause a sample campaign in the store dashboard. The [interactive preview](https://vagifisma.github.io/DRESSCODE/) uses 32 illustrations and fictional inventory. Photo input and signed-in tools are available in the [full app](#quick-start).
 
+## Find your way around
+
+- **Today** shows one outfit at a time. Tap **Choose city** to get the forecast, then **Suggest an outfit** to apply it.
+- **Wardrobe** groups Items, Outfits, Diary and Studio. Pick a tool in Studio to plan a week, explore local fashion or ask the stylist.
+- **Ideas** separates personal inspiration from Community posts.
+- **Map** lets you pick a country, region and city. Opening the street map sends the selected area and your IP address to OpenStreetMap. The Baku store map also works offline after setup.
+- **Profile** shows your collection. Use the moon or sun for appearance and Settings for measurements, preferences and backups.
+
+For a guest-only web preview, build with `VITE_STATIC_PREVIEW=1` and serve `dist/` over HTTPS. Data stays in this browser. Export a backup before switching domains. The preview uses Open-Meteo's non-commercial endpoint and has no shared accounts, synchronization or live community.
+
 ## Wardrobe Studio
 
 This is [Vagif Ismayilov’s](https://github.com/VagifIsma) development fork of [Dress Code by SnopShot](https://github.com/snopshot26/DRESSCODE). The original project provides the wardrobe, local recognition, outfit engine and mobile clients. [Upstream pull request #1](https://github.com/snopshot26/DRESSCODE/pull/1) covers the first set of contributions. Visual search, the merchant dashboard and the interactive demo are developed in this fork.
@@ -46,8 +56,8 @@ Open [localhost on port 4173](http://localhost:4173/). Use `npm run dev` for liv
 
 1. On **Today**, select **Choose my items**. Add jeans, trousers, a shirt, a sweater, a jacket and two pairs of shoes. Choose **Build an outfit**.
 2. Enter the weather manually. Try “Office this morning, dinner tonight. I want jeans. Walking 40 minutes, back by 9 pm.”
-3. Pin a piece, swap the shoes and save a look. Open **Outfits → Studio → Ask stylist** to try a different occasion.
-4. Record what you wore in **Outfits → Diary**. Visit **Fashion atlas** to see the weekly recap.
+3. Pin a piece, swap the shoes and save a look. Open **Wardrobe → Studio → Ask stylist** to try a different occasion.
+4. Record what you wore in **Wardrobe → Diary**. Visit **Fashion atlas** to see the weekly recap.
 
 <p align="center">
   <img src="docs/screens/mobile.png" alt="Suggested look on a phone" width="30%">

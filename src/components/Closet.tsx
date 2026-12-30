@@ -84,14 +84,8 @@ export function Closet() {
     )
   }
   return (
-    <section className="page subpage">
-      <div className="section-title">
-        <div>
-          <div className="eyebrow">
-            In wardrobe · {itemCount(v.items.filter((i) => i.status !== 'archive').length)}
-          </div>
-          <h1>Wardrobe</h1>
-        </div>
+    <section className="items-pane">
+      <div className="collection-head">
         <div className="title-actions">
           <button className="outline" onClick={() => open({ kind: 'photo' })}>
             <Camera size={20} />

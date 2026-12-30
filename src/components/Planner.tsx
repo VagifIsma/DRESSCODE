@@ -12,7 +12,7 @@ import {
 import { updateItem } from '../domain/decisions'
 import { insights, plan, addPlan } from '../domain/studio'
 import { useApp } from './controller'
-import { Chips, Collage } from './common'
+import { Collage } from './common'
 import LocalFashion from './LocalFashion'
 import '../styles/studio.css'
 
@@ -31,7 +31,16 @@ export default function Planner() {
   const [tab, set] = useState<keyof typeof modes>('week')
   return (
     <div className="studio">
-      <Chips label="Wardrobe studio" options={modes} value={tab} change={set} />
+      <label className="studio-choice">
+        Studio tool
+        <select value={tab} onChange={(e) => set(e.target.value as keyof typeof modes)}>
+          {Object.entries(modes).map(([key, name]) => (
+            <option key={key} value={key}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </label>
       {tab === 'stylist' ? (
         <Suspense fallback={<p>Opening stylist…</p>}>
           <Adviser />

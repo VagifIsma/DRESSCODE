@@ -5,7 +5,7 @@ import { Discover } from './components/Discover'
 import {
   MapPin,
   Layers,
-  Bookmark,
+  Sparkles,
   CalendarDays,
   CircleUserRound,
   Plus,
@@ -25,9 +25,10 @@ import { Profile, Preferences, DataSettings, Install } from './components/Profil
 import { Account } from './components/Account'
 import { Today } from './components/Today'
 import { Pick, Swap } from './components/Pick'
-import { Closet, Details, Manual } from './components/Closet'
+import { Details, Manual } from './components/Closet'
 
 import './styles/fitting.css'
+const Community = lazy(() => import('./components/Community'))
 const Fitting = lazy(() => import('./components/Fitting'))
 const Compose = lazy(() => import('./components/Compose'))
 const Shop = lazy(() => import('./components/Shop').then((m) => ({ default: m.Shop })))
@@ -37,14 +38,25 @@ const Photos = lazy(() => import('./components/Photos'))
 const Nearby = lazy(() => import('./components/Nearby'))
 const pages = {
   today: { title: 'Today', icon: CalendarDays },
-  ideas: { title: 'Ideas', icon: Layers },
   closet: { title: 'Wardrobe', icon: Shirt },
-  looks: { title: 'Outfits', icon: Bookmark },
+  ideas: { title: 'Ideas', icon: Sparkles },
+  looks: { title: 'Wardrobe', icon: Layers },
   map: { title: 'Map', icon: MapPin },
   profile: { title: 'Profile', icon: UserRound },
 }
+type Section = 'saved' | 'diary' | 'studio' | 'community'
+function sectionFromHash(): Section | undefined {
+  const key = location.hash.slice(1)
+  return key === 'diary' || key === 'studio' || key === 'community'
+    ? key
+    : key === 'looks'
+      ? 'saved'
+      : undefined
+}
 function urlTab(): Tab {
   const key = location.hash.slice(1)
+  if (key === 'studio' || key === 'diary') return 'looks'
+  if (key === 'community') return 'ideas'
   return Object.prototype.hasOwnProperty.call(pages, key) ? (key as Tab) : 'today'
 }
 function Header() {
@@ -55,32 +67,38 @@ function Header() {
         DRESSCODE
       </button>
       <nav aria-label="Main navigation">
-        {(Object.keys(pages) as Tab[]).map((k) => {
-          const { title, icon: Icon } = pages[k]
-          return (
-            <button
-              key={k}
-              className={'nav-item nav-' + k}
-              aria-current={tab === k ? 'page' : undefined}
-              onClick={() => go(k)}
-            >
-              <Icon size={22} />
-              <span>{title}</span>
-            </button>
-          )
-        })}
+        {(Object.keys(pages) as Tab[])
+          .filter((k) => k !== 'looks')
+          .map((k) => {
+            const { title, icon: Icon } = pages[k]
+            return (
+              <button
+                key={k}
+                className={'nav-item nav-' + k}
+                aria-current={(tab === 'looks' ? 'closet' : tab) === k ? 'page' : undefined}
+                onClick={() => go(k)}
+              >
+                <Icon size={22} />
+                <span>{title}</span>
+              </button>
+            )
+          })}
       </nav>
       <div className="head-tools">
-        <button
-          type="button"
-          className="head-add"
-          aria-label="Add item to wardrobe"
-          onClick={() => open({ kind: 'pick' })}
-        >
-          <Plus size={19} />
-          <span>Add item</span>
-        </button>
-        <span className="separator" />
+        {tab !== 'closet' && (
+          <>
+            <button
+              type="button"
+              className="head-add"
+              aria-label="Add item to wardrobe"
+              onClick={() => open({ kind: 'pick' })}
+            >
+              <Plus size={19} />
+              <span>Add item</span>
+            </button>
+            <span className="separator" />
+          </>
+        )}
         <IconButton label="Profile" className="profile-link" onClick={() => go('profile')}>
           <CircleUserRound size={27} />
         </IconButton>
@@ -213,7 +231,7 @@ export function App() {
   const [startTime, setTime] = useState(() => performance.now())
   const [target, shopFor] = useState<string>()
   const [tab, setTab] = useState<Tab>(urlTab)
-  const [looksTab, setLooksTab] = useState<'saved' | 'diary'>()
+  const [looksTab, setLooksTab] = useState<Section | undefined>(sectionFromHash)
   const [stack, setStack] = useState<Sheet[]>([])
   const [notice, setNotice] = useState<Notice>()
   const online = useNetwork()
@@ -228,10 +246,11 @@ export function App() {
     setStack((current) => [...current, s])
   }, [])
   const go = useCallback(
-    (t: Tab, filter?: 'saved' | 'diary') => {
+    (t: Tab, filter?: Section) => {
       shopFor(undefined)
       setLooksTab(filter)
-      if (urlTab() !== t) history.pushState({}, '', t === 'today' ? location.pathname : '#' + t)
+      const hash = t === 'today' ? '' : '#' + (filter && filter !== 'saved' ? filter : t)
+      if (location.hash !== hash) history.pushState({}, '', location.pathname + location.search + hash)
       setTab(t)
       if (t === 'today') setTime(performance.now())
       dismiss()
@@ -248,7 +267,7 @@ export function App() {
   useEffect(() => {
     const pop = () => {
       dismiss()
-      setLooksTab(undefined)
+      setLooksTab(sectionFromHash())
       setTab(urlTab())
     }
     window.addEventListener('popstate', pop)
@@ -371,15 +390,45 @@ export function App() {
           {!online && <div className="offline">Offline · Your wardrobe is available on this device</div>}
           <main tabIndex={-1} ref={main}>
             <LoginAlert owner={session.cache.key} />
-            {(tab === 'ideas' || (tab === 'today' && !v.items.length)) && <Discover />}
+            {tab === 'ideas' && (
+              <>
+                <div className="page explore-top">
+                  <h1>Ideas</h1>
+                  <div className="dc-tabs">
+                    <button aria-pressed={looksTab !== 'community'} onClick={() => go('ideas')}>
+                      For you
+                    </button>
+                    <button
+                      aria-pressed={looksTab === 'community'}
+                      onClick={() => go('ideas', 'community')}
+                    >
+                      Community
+                    </button>
+                  </div>
+                </div>
+                {looksTab === 'community' ? (
+                  <section className="page">
+                    <Suspense fallback={<p>Opening community…</p>}>
+                      <Community owner={session.cache.key} key={session.cache.key} />
+                    </Suspense>
+                  </section>
+                ) : (
+                  <Discover />
+                )}
+              </>
+            )}
             {tab === 'map' && (
               <Suspense fallback={<p>Opening store finder…</p>}>
                 <Nearby key={target} target={target} />
               </Suspense>
             )}
-            {tab === 'today' && !!v.items.length && <Today />}
-            {tab === 'closet' && <Closet />}
-            {tab === 'looks' && <Looks initial={looksTab} key={looksTab} />}
+            {tab === 'today' && <Today />}
+            {(tab === 'closet' || tab === 'looks') && (
+              <Looks
+                initial={tab === 'closet' ? 'items' : looksTab === 'community' ? undefined : looksTab}
+                key={tab + looksTab}
+              />
+            )}
             {tab === 'profile' && <Profile />}
           </main>
         </div>

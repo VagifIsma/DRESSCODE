@@ -1,24 +1,14 @@
 import { useRef, useState } from 'react'
-import {
-  Heart,
-  X,
-  Undo2,
-  Camera,
-  ScanLine,
-  ArrowUpRight,
-  CloudSun,
-  MapPin,
-  SlidersHorizontal,
-} from 'lucide-react'
+import { Heart, X, Undo2, ArrowUpRight, CloudSun, SlidersHorizontal } from 'lucide-react'
 import { useApp } from './controller'
 import { Collage } from './common'
 import { collection } from '../domain/taste'
 import { discoveries, titleOf } from '../domain/stylist'
-import { fits } from '../domain/model'
+
 import { resetSelection } from '../domain/decisions'
 
 export function Discover() {
-  const { v, open, patch, edition, nearby, go, tab } = useApp()
+  const { v, open, patch, edition, nearby } = useApp()
   const { profile: p, day } = v
   const votes = p.taste || []
   const [saved, view] = useState(false)
@@ -48,16 +38,6 @@ export function Discover() {
     }
     save([...votes, { like, at: Date.now(), key: outfit.key }])
   }
-  const settings = () => open({ kind: 'fit' })
-  const body = [
-    p.height && 'height ' + p.height,
-    p.chest && 'chest ' + p.chest,
-    p.waist && 'waist ' + p.waist,
-    p.hips && 'hips ' + p.hips,
-  ]
-    .filter(Boolean)
-    .join(', ')
-  const onboarding = tab === 'today' && !v.items.length
   const title = !outfit ? (saved ? 'No favorites yet' : 'You’ve seen all the ideas') : outfit.title
   const controls = (
     <div className="rate">
@@ -119,22 +99,6 @@ export function Discover() {
           {saved ? 'Back to ideas' : 'Likes · ' + liked.length}
         </button>
       </div>
-      {onboarding && (
-        <div className="start-path">
-          <button onClick={settings}>
-            <ScanLine size={19} />
-            {body || p.size ? 'My sizes' : 'Find my size'}
-          </button>
-          <button onClick={() => open({ kind: 'photo' })}>
-            <Camera size={19} />
-            Add photos
-          </button>
-          <button onClick={() => go('ideas')}>
-            <Heart size={18} />
-            Browse ideas
-          </button>
-        </div>
-      )}
       <div className="idea-grid">
         <div
           className="idea-art"
@@ -227,16 +191,9 @@ export function Discover() {
             </>
           )}
           <div className="idea-actions">
-            {onboarding ? (
-              <button className="text-link" onClick={() => open({ kind: 'context', story: true })}>
-                What should I wear today? <ArrowUpRight size={17} />
-              </button>
-            ) : (
-              <button className="text-link" onClick={settings}>
-                <ScanLine size={18} />
-                My profile · photos and measurements
-              </button>
-            )}
+            <button className="text-link" onClick={() => open({ kind: 'context', story: true })}>
+              Adjust plans <ArrowUpRight size={16} />
+            </button>
             <button
               className="text-link"
               aria-label="My style"
@@ -245,53 +202,24 @@ export function Discover() {
               <SlidersHorizontal size={19} />
             </button>
           </div>
-          {(body || p.size || p.fit !== 'any') && (
-            <p className="idea-note">
-              {p.fit !== 'any' && fits[p.fit] + ' fit. '}
-              {body && 'Compare with the brand’s size chart — ' + body + ' cm. '}
-              {p.size && 'Clothing ' + p.size + '.'}
-            </p>
-          )}
         </div>
       </div>
-      <div className="idea-next">
-        <div>
-          <h3>{v.items.length ? 'My wardrobe' : 'What’s in your wardrobe?'}</h3>
-          <div className="actions">
-            <button className="primary" onClick={() => open({ kind: 'photo' })}>
-              <Camera size={18} />
-              Add from photo
+      <details className="dc-find">
+        <summary>Find similar items in Baku</summary>
+        <div className="actions">
+          {outfit?.pieces.map((i) => (
+            <button
+              className="text-link"
+              key={i.id}
+              aria-label={'Search Baku · ' + i.name}
+              onClick={() => nearby(i.asset)}
+            >
+              {i.name}
+              <ArrowUpRight size={14} />
             </button>
-            {v.items.length ? (
-              <button className="text-link" onClick={() => go('today')}>
-                What should I wear?
-              </button>
-            ) : (
-              <button className="text-link" onClick={() => open({ kind: 'pick' })}>
-                Choose my items
-              </button>
-            )}
-          </div>
+          ))}
         </div>
-        <div>
-          <h3>
-            <MapPin size={18} /> Find similar items in Baku
-          </h3>
-          <div className="actions">
-            {outfit?.pieces.map((i) => (
-              <button
-                className="text-link"
-                key={i.id}
-                aria-label={'Search Baku · ' + i.name}
-                onClick={() => nearby(i.asset)}
-              >
-                {i.name}
-                <ArrowUpRight size={14} />
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+      </details>
       {!!votes.length && (
         <button
           className="text-link"

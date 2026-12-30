@@ -26,7 +26,7 @@ type Settings = {
   editorialDir?: string
 }
 const FRAME =
-  "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: blob: https://imageproxy.wolt.com; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self';"
+  "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; frame-src https://www.openstreetmap.org; form-action 'self'; img-src 'self' data: blob: https://imageproxy.wolt.com; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self';"
 export async function createServer({
   target = process.env.DATABASE_URL || '.local/data/dresscode.sqlite',
   serve = true,

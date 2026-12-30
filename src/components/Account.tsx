@@ -112,6 +112,20 @@ export function Account() {
     go('profile')
     notify(remove ? 'Account deleted' : 'Signed out')
   }
+  if (import.meta.env.VITE_STATIC_PREVIEW === '1')
+    return (
+      <SheetFrame title="On this device">
+        <div className="drawer-body">
+          <p>
+            This preview keeps your wardrobe in this browser. Account sync and community require a shared
+            Dress Code server.
+          </p>
+          <button className="outline" onClick={() => open({ kind: 'data' })}>
+            Data and privacy
+          </button>
+        </div>
+      </SheetFrame>
+    )
   return (
     <SheetFrame title={signed ? 'Account' : 'Sign in or register'}>
       <div className="drawer-body">

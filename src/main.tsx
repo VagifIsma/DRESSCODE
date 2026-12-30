@@ -11,6 +11,16 @@ import { setupInstall } from './storage/install'
 import { App } from './App'
 import { Recover } from './components/Recover'
 
+import './styles/refresh.css'
+let appearance = ''
+try {
+  appearance = localStorage.getItem('dc-appearance') || ''
+} catch {
+  /* private browsing */
+}
+const dark = appearance ? appearance === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+if (dark) document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#181819')
 setupInstall()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

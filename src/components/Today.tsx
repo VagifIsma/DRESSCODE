@@ -77,7 +77,7 @@ export function Today() {
   const why = edited
     ? 'See how a new piece works with your wardrobe. Choose items like the ones you own.'
     : curated
-      ? sample.reason
+      ? 'Start with pieces you own or add a photo to get a personal outfit.'
       : choice?.reason
   const stale = staleWeather(w)
   const unset = !curated && w.manual && (!day.custom || w.confirmed === false)
@@ -285,8 +285,8 @@ export function Today() {
               title="Weather and plans"
             >
               {stale ? <CloudOff /> : <WeatherIcon weather={w} />}
-              <span>{curated ? 'Baku' : unset ? 'Weather' : (w.place?.city ?? 'Manual')}</span>
-              {unset ? null : !stale ? (
+              <span>{curated ? 'Choose city' : unset ? 'Weather' : (w.place?.city ?? 'Manual')}</span>
+              {unset || curated ? null : !stale ? (
                 <>
                   <b>{w.temp}°</b>
                   <span className="dot" /> <span>{condition[w.sky]}</span>

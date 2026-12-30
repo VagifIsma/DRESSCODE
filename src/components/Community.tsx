@@ -30,6 +30,15 @@ const empty = {
   mine: 'Share a favorite to see it here. You can remove it at any time.',
 }
 export default function Community({ owner }: { owner: string }) {
+  if (import.meta.env.VITE_STATIC_PREVIEW === '1')
+    return (
+      <p className="dc-panel">
+        Community sharing needs a shared Dress Code server. Your wardrobe stays in this browser.
+      </p>
+    )
+  return <Gallery owner={owner} />
+}
+function Gallery({ owner }: { owner: string }) {
   const { v, open } = useApp()
   const [query, set] = useState<{ feed: Feed; page: number }>({ feed: 'latest', page: 0 })
   const [data, show] = useState<Page>()
