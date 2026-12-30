@@ -112,7 +112,7 @@ test('no sideways scrolling, readable headlines on different viewport widths', a
     await expect(button(p, 'Choose my items')).toBeVisible()
     expect(await p.evaluate(() => document.body.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
     expect(
-      await p.locator('.idea-heading h1').evaluate((n) => n.scrollWidth - n.clientWidth),
+      await p.locator('.headline h1').evaluate((n) => n.scrollWidth - n.clientWidth),
     ).toBeLessThanOrEqual(1)
   }
 })
