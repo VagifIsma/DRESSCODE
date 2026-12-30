@@ -4,6 +4,12 @@
 
 ![Today in a desktop browser](docs/screens/web.png)
 
+## Accounts and shortcuts
+
+On a connected server, choose **Profile → Sign in or create account → Register**. Enter your username, password and confirmation. Servers configured for Supabase email verification also ask for your email and a one-time code. Guest wardrobe transfer is opt-in. The guest web preview stores data in your current browser.
+
+Tap **+** to add an item, build or suggest a look, share a favorite or organize collections. Use the bell for reactions, comments and requests. Use the conversation bubble for private messages between mutual followers. Open **Profile → Edit profile** to add a private picture and introduction. Change your public bio separately in community settings.
+
 ## Finding a similar item
 
 Open **Wardrobe → Visual search**. Choose a saved piece or load a JPEG, PNG or WebP photo showing a single garment. Choose **My wardrobe** or **Catalog**, then **Compare images**. A photo takes precedence over the selected item. Remove the reference photo to return to a saved piece. With a saved reference you can restrict results to the same category.
@@ -28,7 +34,7 @@ Open **Wardrobe → Studio**. The week planner uses the clothes you own, an occa
 - In **Friends, private sharing & polls**, share your member code, approve followers and hold a seven-day vote between two illustrated looks. Mutual followers can message and exchange a small selection of illustrated clothes. The server can read messages. Members can organize inspiration into private collections and see verified stylist badges.
 - Under a requested offer, open **Compare prices & watch offers**. Review sizing evidence, possible duplicates and combinations before buying. Price drops appear when you revisit the relevant market. Inventory comes from participating stores.
 
-- Save an outfit with the heart in **Today**. Open **Ideas → Community → Share a favorite** and check the illustration. Only **Publish to community** shares it with other accounts on this server. Other members see template illustrations, colors and a generated alias. Photos, login, measurements, personal titles and notes stay out of the feed.
+- Save an outfit with the heart in **Today**. Open **Ideas → Explore → Share a favorite** and check the illustration. Only **Publish to community** shares it with other accounts on this server. Other members see template illustrations, colors and a generated alias. Photos, login, measurements, personal titles and notes stay out of the feed.
 - **Try this look** opens the member’s illustrations in your own fitting room. Your wardrobe is unchanged.
 - Rate another member’s outfit from one to five stars. Change your rating or use **Clear rating**. **Follow** adds a creator to **Following**. Bookmarks are private to the signed-in account. **My posts → Remove** withdraws a shared copy and removes its ratings and bookmarks. Editing or deleting the original favorite does not withdraw a shared copy.
 - **Community profile, activity & safety** controls bio visibility, discovery, activity notifications and unblocking. Listed profiles can appear in **For you**. Published looks enter a weekly ranking. Open **Discuss, remix & report** to comment, react, propose a variation, find similar pieces in your own wardrobe, report a problem or block a member.

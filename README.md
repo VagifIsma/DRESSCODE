@@ -8,11 +8,15 @@
 
 **Try it in your browser.** Change the weather, select a garment to find similar pieces, then pause a sample campaign in the store dashboard. The [interactive preview](https://vagifisma.github.io/DRESSCODE/) uses 32 illustrations and fictional inventory. Photo input and signed-in tools are available in the [full app](#quick-start).
 
+[Open DressCode on Vercel](https://dresscode-nine-kappa.vercel.app) · [Cloud deployment and account setup](docs/CLOUD.md)
+
+The public web build currently runs in guest mode. Run the full stack locally to test accounts and private messaging. The connected build requires a configured API.
+
 ## Find your way around
 
 - **Today** shows one outfit at a time. Tap **Choose city** to get the forecast, then **Suggest an outfit** to apply it.
 - **Wardrobe** groups Items, Outfits, Diary and Studio. Pick a tool in Studio to plan a week, explore local fashion or ask the stylist.
-- **Ideas** separates personal inspiration from Community posts.
+- **Ideas** groups For you, Following and Explore. Search by public bio or member code. The plus button opens Create. The other shortcuts open Notifications and Messages.
 - **Map** lets you pick a country, region and city. Opening the street map sends the selected area and your IP address to OpenStreetMap. The Baku store map also works offline after setup.
 - **Profile** shows your collection. Use the moon or sun for appearance and Settings for measurements, preferences and backups.
 
