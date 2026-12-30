@@ -7,7 +7,7 @@ android {
         applicationId "studio.dresscode.wardrobe"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        versionCode 1000 + (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
