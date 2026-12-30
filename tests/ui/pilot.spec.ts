@@ -6,6 +6,7 @@ const button = (p: Page, name: string | RegExp) =>
 const click = (p: Page, name: string | RegExp) => button(p, name).click()
 test('pilot export is voluntary, redacted and cleared on withdrawal', async ({ page: p }) => {
   await p.goto('/#profile')
+  await p.getByRole('button', { name: 'Settings', exact: true }).click()
   await click(p, /Data and privacy/)
   const participate = p.getByRole('switch', { name: /Join the pilot/ })
   await expect(participate).toHaveAttribute('aria-checked', 'false')
@@ -22,6 +23,7 @@ test('pilot export is voluntary, redacted and cleared on withdrawal', async ({ p
   await click(p, 'Build an outfit')
   await click(p, "I'll wear this")
   await click(p, 'Profile')
+  await p.getByRole('button', { name: 'Settings', exact: true }).click()
   await click(p, /Data and privacy/)
   const [download] = await Promise.all([p.waitForEvent('download'), click(p, 'Download pilot report')])
   const text = await readFile(await download.path(), 'utf8')
@@ -36,6 +38,7 @@ test('pilot export is voluntary, redacted and cleared on withdrawal', async ({ p
   await participate.click()
   await expect(button(p, 'Download pilot report')).toHaveCount(0)
   await p.reload()
+  await p.getByRole('button', { name: 'Settings', exact: true }).click()
   await click(p, /Data and privacy/)
   await expect(participate).toHaveAttribute('aria-checked', 'false')
 })

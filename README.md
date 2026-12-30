@@ -61,8 +61,8 @@ Open [localhost on port 4173](http://localhost:4173/). Use `npm run dev` for liv
 
 <p align="center">
   <img src="docs/screens/mobile.png" alt="Suggested look on a phone" width="30%">
-  <img src="docs/screens/closet.png" alt="Wardrobe search and filters" width="30%">
-  <img src="docs/screens/baku.png" alt="Store map in Baku" width="30%">
+  <img src="docs/screens/closet.png" alt="Wardrobe tabs and item import" width="30%">
+  <img src="docs/screens/profile-dark.png" alt="Private profile in dark mode" width="30%">
 </p>
 
 ## Architecture

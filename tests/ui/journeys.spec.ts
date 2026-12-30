@@ -109,6 +109,7 @@ test('T16 guest backup, explicit clear and restore, an invalid backup is rejecte
 }) => {
   await start(p)
   await click(p, 'Profile')
+  await p.getByRole('button', { name: 'Settings', exact: true }).click()
   await click(p, /Data and privacy/)
   const [download] = await Promise.all([p.waitForEvent('download'), click(p, /Download backup/)])
   const original = await readFile(await download.path())
@@ -116,6 +117,7 @@ test('T16 guest backup, explicit clear and restore, an invalid backup is rejecte
   await click(p, 'Delete everything')
   await expect(button(p, 'Choose my items')).toBeVisible()
   await click(p, 'Profile')
+  await p.getByRole('button', { name: 'Settings', exact: true }).click()
   await click(p, /Data and privacy/)
   const input = p.getByLabel('Wardrobe backup')
   await input.setInputFiles({

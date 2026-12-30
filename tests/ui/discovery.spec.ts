@@ -7,11 +7,13 @@ test('empty wardrobe accepts a swipe and remembers style and measurements after 
   page: p,
 }) => {
   await p.goto('/')
-  await click(p, 'Find my size')
+  await click(p, 'Profile')
+  await click(p, 'Settings')
+  await p.getByRole('button', { name: /Sizes and measurements/ }).click()
   await p.getByLabel('Height', { exact: true }).fill('180')
   await click(p, 'Relaxed')
   await click(p, 'Save')
-  await expect(p.locator('.idea-copy')).toContainText('height 180')
+  await click(p, 'Ideas')
   const current = p.locator('.idea-pieces')
   const first = await current.innerText()
   const box = (await p.locator('.idea-art').boundingBox())!
@@ -25,7 +27,11 @@ test('empty wardrobe accepts a swipe and remembers style and measurements after 
   await p.reload()
   await p.getByRole('button', { name: /Liked ideas/ }).click()
   await expect(current).toHaveText(first)
-  await expect(p.locator('.idea-copy')).toContainText('height 180')
+  await click(p, 'Profile')
+  await click(p, 'Settings')
+  await p.getByRole('button', { name: /Sizes and measurements/ }).click()
+  await expect(p.getByLabel('Height', { exact: true })).toHaveValue('180')
+  await click(p, 'Save')
   await click(p, 'Wardrobe')
   await expect(p.locator('.closet-grid .mini')).toHaveCount(0)
 })
@@ -34,7 +40,7 @@ test('two consecutive views of a hoodie become one garment, reversible, editable
 }) => {
   test.setTimeout(130000)
   await p.goto('/')
-  await click(p, 'Add photos')
+  await click(p, 'Add from photo')
   const src = 'public/wardrobe/hoodie.webp'
   // Controlled print variation, not a photograph of the back.
   const print = Buffer.from(
@@ -105,6 +111,7 @@ test('can combine existing cards from a backup and reload all views', async ({ p
     { ...byAsset.hoodie, id: 'back', name: 'Back', photo, source: 'photo', views: [photo] },
   ]
   await p.goto('/#profile')
+  await p.getByRole('button', { name: 'Settings', exact: true }).click()
   await p.getByRole('button', { name: /Data and privacy/ }).click()
   await p.getByLabel('Wardrobe backup').setInputFiles({
     name: 'closet.json',

@@ -23,6 +23,7 @@ test('manual builder keeps the selected garment, completes a look and saves a na
   page: p,
 }) => {
   await prime(p)
+  await click(p, 'Wardrobe')
   await click(p, 'Outfits')
   await click(p, 'Build an outfit')
   await click(p, 'Straight-leg jeans')

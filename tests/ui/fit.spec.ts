@@ -6,6 +6,7 @@ const button = (p: Page, name: string | RegExp) =>
 const click = (p: Page, name: string | RegExp) => button(p, name).click()
 async function openFit(p: Page) {
   await p.goto('/#profile')
+  await click(p, 'Settings')
   await click(p, /Sizes and measurements/)
 }
 
@@ -30,6 +31,7 @@ test('size guide accepts retailer ranges, flags split sizes and persists only on
   await click(p, 'Save')
   await expect(p.getByRole('dialog')).toHaveCount(0)
   await p.reload()
+  await click(p, 'Settings')
   await click(p, /Sizes and measurements/)
   await expect(p.getByLabel('Clothing', { exact: true })).toHaveValue('M')
 })
@@ -73,6 +75,7 @@ test('private two-view scan requires consent, processes only locally, discards o
   await expect(p.getByLabel('Height', { exact: true })).toHaveValue('174')
   await click(p, 'Close')
   await p.reload()
+  await click(p, 'Settings')
   await click(p, /Sizes and measurements/)
   await expect(p.getByLabel('Chest', { exact: true })).toHaveValue('')
   expect(requests).toEqual([])

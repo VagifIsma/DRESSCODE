@@ -40,15 +40,18 @@ test('T04 change dress to separates, undo, preserve a pin through laundry undo',
 fixtureTest('T14 live edition, opt-out and a reversible bold look', async ({ page: p }) => {
   await choose(p)
   await click(p, 'Profile')
-  await expect(p.getByRole('heading', { name: 'Test style tip' })).toBeVisible()
+  await click(p, 'Settings')
+  await p.getByText(/Style tip · Test style tip/).click()
   await click(p, /Try “Bolder”/)
   await click(p, 'Suggest an outfit')
   await expect(p.locator('.trend-feedback')).toBeVisible()
   await click(p, 'As usual')
   await expect(p.locator('.trend-feedback')).toHaveCount(0)
   await click(p, 'Profile')
+  await click(p, 'Settings')
+  await p.getByText(/Style tip · Test style tip/).click()
   await click(p, 'Hide tip')
-  await expect(p.locator('.trend')).toHaveCount(0)
+  await expect(p.locator('.personal-settings details')).toHaveCount(0)
   // Reuse the last valid edition with the service worker in control.
   await p.evaluate(async () => {
     await navigator.serviceWorker.ready
@@ -56,12 +59,13 @@ fixtureTest('T14 live edition, opt-out and a reversible bold look', async ({ pag
   await p.waitForFunction(() => !!navigator.serviceWorker.controller)
   await p.context().setOffline(true)
   await p.reload()
+  await click(p, 'Settings')
   await expect(button(p, /My style/)).toBeVisible()
-  await expect(p.locator('.trend')).toHaveCount(0)
+  await expect(p.locator('.personal-settings details')).toHaveCount(0)
   await click(p, /My style/)
   await click(p, 'Restore hidden tips')
   await click(p, 'Save')
-  await expect(p.locator('.trend')).toContainText('Test style tip')
+  await expect(p.locator('.personal-settings details')).toContainText('Test style tip')
   await p.context().setOffline(false)
 })
 fixtureTest(
@@ -152,6 +156,7 @@ test('PWA downloads vision once, recognizes a shirt offline then deletes only it
 }) => {
   test.setTimeout(125000)
   await p.goto('/#profile')
+  await p.getByRole('button', { name: 'Settings', exact: true }).click()
   await click(p, /Install app/)
   await p.waitForFunction(() => !!navigator.serviceWorker.controller)
   await click(p, 'Download photo recognition')
@@ -167,6 +172,7 @@ test('PWA downloads vision once, recognizes a shirt offline then deletes only it
   await click(p, 'Add to wardrobe · 1 item')
   await expect(p.locator('.closet-grid .mini')).toHaveCount(1)
   await click(p, 'Profile')
+  await p.getByRole('button', { name: 'Settings', exact: true }).click()
   await click(p, /Install app/)
   await click(p, /Free up space/)
   await click(p, 'Delete models')
@@ -180,6 +186,7 @@ test('PWA downloads vision once, recognizes a shirt offline then deletes only it
 test('look PNG is a fully rendered 4:5 download', async ({ page: p }) => {
   await choose(p)
   await click(p, 'Save outfit')
+  await click(p, 'Wardrobe')
   await click(p, 'Outfits')
   await p.locator('.look-open').click()
   await click(p, 'Save as image')

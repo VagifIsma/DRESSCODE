@@ -174,6 +174,7 @@ test('T09 a missing local picture is repaired from the account without uploading
   test.setTimeout(95000)
   const a = account()
   await signIn(p, a, true)
+  await p.getByRole('button', { name: 'Settings', exact: true }).click()
   await click(p, /Data and privacy/)
   const v = fresh(localDate(new Date(), 'Asia/Baku'))
   const picture =

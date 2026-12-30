@@ -233,7 +233,7 @@ export function LookDetails({ look }: { look: Look | Wear }) {
             ? { ...s, diary: s.diary.filter((d) => d.id !== entry.id) }
             : { ...s, saved: s.saved.filter((d) => d.id !== look.id) },
         )
-        go('looks')
+        go('looks', entry ? 'diary' : 'saved')
       },
     })
   return (
@@ -371,7 +371,7 @@ export function Worn({ id }: { id: string }) {
         ),
       }
     })
-    go('looks')
+    go('looks', 'diary')
     notify('Diary updated')
   }
   return (

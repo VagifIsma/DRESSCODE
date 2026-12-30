@@ -93,16 +93,16 @@ test('Style consultation, saved preference and city comparison work in a guest s
 }) => {
   await p.goto('/')
   await clothes(p)
-  await click(p, 'Outfits')
+  await click(p, 'Wardrobe')
   await click(p, 'Studio')
-  await click(p, 'Ask stylist')
+  await p.getByLabel('Studio tool').selectOption({ label: 'Ask stylist' })
   await p.getByLabel('Ask your stylist').fill('Dinner at 19 °C')
   await click(p, 'Ask')
   await expect(p.locator('.dc-messages')).toContainText('Dinner')
   await click(p, 'Make it warmer')
   await expect(p.locator('.dc-messages article').last()).toContainText('Dinner')
   await click(p, 'Remember palette and mode · warm')
-  await click(p, 'Fashion atlas')
+  await p.getByLabel('Studio tool').selectOption({ label: 'Fashion atlas' })
   await expect(p.getByRole('heading', { name: /Baku ·/ })).toBeVisible()
   await click(p, 'Paris')
   await expect(p.getByRole('heading', { name: /Travel briefing · Paris/ })).toBeVisible()
@@ -118,7 +118,7 @@ test('Followers request access and open a private conversation', async ({
   try {
     for (const page of [p, other]) {
       await login(page, account())
-      await click(page, 'Outfits')
+      await click(page, 'Ideas')
       await click(page, 'Community')
       await page.getByText(/Friends, private sharing/).click()
     }
