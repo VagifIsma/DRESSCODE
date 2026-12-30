@@ -62,12 +62,18 @@ export function Account() {
     [sent, sentTo] = useState(''),
     [reset, recover] = useState(false)
   const [emailCodes, available] = useState(false)
+  const [allowUsername, allow] = useState(false),
+    [usernameOnly, standalone] = useState(false)
   useEffect(() => {
     if (!ready || signed || import.meta.env.VITE_STATIC_PREVIEW === '1') return
     let active = true
-    api<{ emailCodes: boolean }>('identity')
+    api<{ emailCodes: boolean; usernameSignup?: boolean }>('identity')
       .then((info) => {
-        if (active) available(info.emailCodes)
+        if (active) {
+          available(info.emailCodes)
+          allow(!!info.usernameSignup)
+          standalone(false)
+        }
       })
       .catch(() => {})
     return () => {
@@ -75,6 +81,7 @@ export function Account() {
     }
   }, [ready, signed])
   const registering = mode === 'register'
+  const needsCode = emailCodes && (reset || (registering && !(allowUsername && usernameOnly)))
   async function googleAction(action: 'login' | 'link' | 'remove') {
     set(true)
     warn('')
@@ -98,7 +105,7 @@ export function Account() {
     warn('')
     try {
       if ((registering || reset) && repeat !== password) throw Error('Passwords do not match.')
-      if (emailCodes && (registering || reset)) {
+      if (needsCode) {
         if (sent !== email) {
           await api('identity/send', 'POST', { email, purpose: reset ? 'reset' : 'signup' })
           sentTo(email)
@@ -123,7 +130,7 @@ export function Account() {
         password,
         move,
         invite,
-        registering && emailCodes ? { email, token } : undefined,
+        registering && emailCodes ? (needsCode ? { email, token } : { usernameOnly: true }) : undefined,
       )
       go('profile')
       notify(registering ? 'Account created' : 'Signed in')
@@ -400,7 +407,27 @@ export function Account() {
                   />
                 </label>
               )}
-              {(registering || reset) && emailCodes && (
+              {registering && emailCodes && allowUsername && (
+                <label className="dc-username">
+                  <input
+                    type="checkbox"
+                    checked={usernameOnly}
+                    onChange={(e) => {
+                      standalone(e.target.checked)
+                      sentTo('')
+                      code('')
+                      warn('')
+                    }}
+                  />{' '}
+                  Create without email recovery
+                </label>
+              )}
+              {registering && emailCodes && usernameOnly && (
+                <small>
+                  Save a recovery code in Security and devices. No email will be linked to this account.
+                </small>
+              )}
+              {needsCode && (
                 <label className="field">
                   Email
                   <input
@@ -497,7 +524,7 @@ export function Account() {
               >
                 {busy
                   ? 'Please wait…'
-                  : emailCodes && (registering || reset) && !sent
+                  : needsCode && !sent
                     ? 'Send verification code'
                     : reset
                       ? 'Reset password'

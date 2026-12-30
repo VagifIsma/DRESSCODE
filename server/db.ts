@@ -32,17 +32,22 @@ export async function openDb(target: string): Promise<DB> {
   let db: DB
   if (/^postgres(ql)?:\/\//.test(target)) {
     const managed = process.env.DRESSCODE_MANAGED === '1'
+    const ca = process.env.DRESSCODE_PG_CA
+    const connection = new URL(target)
+    if (ca) {
+      for (const option of ['sslmode', 'ssl', 'sslcert', 'sslkey', 'sslrootcert'])
+        connection.searchParams.delete(option)
+    }
     const pool = new Pool({
-      connectionString: target,
-      max: 8,
+      connectionString: ca ? connection.href : target,
+      ...(ca ? { ssl: { ca: ca.trim(), rejectUnauthorized: true } } : {}),
+      max: managed ? 3 : 8,
       connectionTimeoutMillis: 9000,
-      ...(managed ? { options: '-c search_path=dresscode' } : {}),
     })
     if (managed) {
       try {
         await pool.query('CREATE SCHEMA IF NOT EXISTS dresscode')
-        const { rows } = await pool.query('SELECT current_schema() AS schema')
-        if (rows[0].schema !== 'dresscode') throw Error('A private dresscode schema is required.')
+        await pool.query('REVOKE ALL ON SCHEMA dresscode FROM PUBLIC')
       } catch (e) {
         await pool.end()
         throw e
@@ -52,17 +57,35 @@ export async function openDb(target: string): Promise<DB> {
       let i = 0
       return query.replace(/\?/g, () => '$' + ++i)
     }
+    // Pin the private schema for each transaction, including pooled connections.
+    const query = async (q: string, values: Value[]) => {
+      if (!managed) return pool.query(sql(q), values)
+      const client = await pool.connect()
+      try {
+        await client.query('BEGIN')
+        await client.query('SET LOCAL search_path TO dresscode')
+        const result = await client.query(sql(q), values)
+        await client.query('COMMIT')
+        return result
+      } catch (e) {
+        await client.query('ROLLBACK')
+        throw e
+      } finally {
+        client.release()
+      }
+    }
     db = {
       async read<T>(q: string, ...values: Value[]) {
-        return (await pool.query(sql(q), values)).rows as T[]
+        return (await query(q, values)).rows as T[]
       },
       async write(q, ...values) {
-        return (await pool.query(sql(q), values)).rowCount ?? 0
+        return (await query(q, values)).rowCount ?? 0
       },
       async conditional([q, ...params], ...rest) {
         const client = await pool.connect()
         try {
           await client.query('BEGIN')
+          if (managed) await client.query('SET LOCAL search_path TO dresscode')
           const ok = !!(await client.query(sql(q), params)).rowCount
           if (ok) for (const [next, ...args] of rest) await client.query(sql(next), args)
           await client.query(ok ? 'COMMIT' : 'ROLLBACK')

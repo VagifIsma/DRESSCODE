@@ -10,7 +10,7 @@
 
 [Open DressCode on Vercel](https://dresscode-nine-kappa.vercel.app) · [Cloud deployment and account setup](docs/CLOUD.md)
 
-The public web build currently runs in guest mode. Run the full stack locally to test accounts and private messaging. The connected build requires a configured API.
+The web app and the latest Android preview use the same Fastify API and Supabase PostgreSQL database. Guest mode stays local. Select **Create without email recovery** to register with a username and password without linking an inbox. Save a recovery code under Security and devices.
 
 ## Find your way around
 

@@ -51,7 +51,7 @@ Open **Profile → Account and sign out → Security and devices**. Save the one
 
 - **Windows x64.** Extract the entire portable ZIP into your user folder, run `start-dresscode.cmd` and open [Dress Code](http://localhost:4173/) for passkeys. Existing users should back up guest data before switching from 127.0.0.1 because browser storage is separate. The ZIP includes Node.js and both vision models.
 - **Linux.** Open [the local app](http://127.0.0.1:4173/). If the server is off, run `./start-dresscode.sh` from the prepared project root. Extract the full portable Linux x86-64 archive first. It includes Node.js. For a fresh checkout, follow the development instructions below.
-- **Android.** Install the preview APK if supplied. Camera tools, wardrobe and recognition work offline. Signing in on another device requires a shared server.
+- **Android.** Install the preview APK if supplied. Camera tools, wardrobe and recognition work offline. The connected preview uses the same server as the [web app](https://dresscode-nine-kappa.vercel.app). Choose **Create without email recovery** for username-only registration. Save a recovery code. Export a backup before replacing a build with a different signing key.
 - **iPhone and iPad.** Open the [Xcode project on a Mac](docs/IOS.md). The separate Xcode archive includes the built interface, resources and local plugins.
 - **Mobile browser.** Add your HTTPS site to the home screen. The address `127.0.0.1` always points to the current device. Starting the server locally keeps it private to your computer.
 

@@ -19,6 +19,7 @@ export function emailIdentity(app: FastifyInstance, db: DB, hash: (p: string) =>
   if ((base || key) && (!base?.startsWith('https://') || !key))
     throw Error('Configure both SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.')
   const enabled = !!base && !!key
+  const usernameSignup = process.env.DRESSCODE_USERNAME_SIGNUP === '1'
   const limit = { config: { rateLimit: { max: 5, timeWindow: '5 minutes' } } }
   async function request(path: string, body: object) {
     if (!base || !key) throw new RequestError(503, 'Email verification is unavailable on this server.')
@@ -33,7 +34,7 @@ export function emailIdentity(app: FastifyInstance, db: DB, hash: (p: string) =>
       throw new RequestError(429, 'Please wait before requesting another code.')
     return response
   }
-  app.get('/api/identity', async () => ({ emailCodes: enabled }))
+  app.get('/api/identity', async () => ({ emailCodes: enabled, usernameSignup }))
   app.post('/api/identity/send', limit, async (req) => {
     const { email, purpose } = z
       .object({ email: address, purpose: z.enum(['signup', 'reset']) })
@@ -83,6 +84,13 @@ export function emailIdentity(app: FastifyInstance, db: DB, hash: (p: string) =>
   return async (body: unknown, id: string): Promise<[string, string, string, string] | undefined> => {
     const data = z.object({ email: address.optional(), token: code.optional() }).parse(body)
     if (!enabled) return
+    if (
+      usernameSignup &&
+      !data.email &&
+      !data.token &&
+      z.object({ usernameOnly: z.literal(true) }).safeParse(body).success
+    )
+      return
     if (!data.email || !data.token)
       throw new RequestError(400, 'Verify your email to create an account.')
     const subject = await verify(data.email, data.token)

@@ -6,7 +6,6 @@ import path from 'node:path'
 import { z } from 'zod'
 import Fastify from 'fastify'
 import cookie from '@fastify/cookie'
-import files from '@fastify/static'
 import rateLimit from '@fastify/rate-limit'
 import { openDb } from './db'
 import { currentEdition } from './edition'
@@ -61,7 +60,10 @@ export async function createServer({
       .header('Content-Security-Policy', FRAME)
     if (!req.url.startsWith('/api/')) return
     reply.header('Cache-Control', 'private, no-store')
-    if (req.method === 'GET' && (req.url === '/api/health' || req.url.startsWith('/api/weather?')))
+    if (
+      req.method === 'GET' &&
+      (req.url.split('?')[0] === '/api/health' || req.url.startsWith('/api/weather?'))
+    )
       return
     const source = req.headers.origin
     if (
@@ -144,6 +146,7 @@ export async function createServer({
     },
   )
   if (serve) {
+    const { default: files } = await import('@fastify/static')
     await app.register(files, {
       root: path.resolve(process.env.DRESSCODE_STATIC_DIR || 'dist'),
       maxAge: 0,

@@ -364,7 +364,7 @@ export function useSession() {
     password: string,
     move: boolean,
     invite?: string,
-    proof?: { email: string; token: string },
+    proof?: { email: string; token: string } | { usernameOnly: true },
   ) {
     if (busy.current) throw Error('Sync is still in progress.')
     const previous = current.current!
