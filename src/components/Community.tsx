@@ -1,9 +1,11 @@
+import { t } from './Language'
+import { Moments, Stylist } from './Moments'
 import { NetworkPanel, useNetwork, Collect } from './Network'
 import { Preferences, Discussion } from './Circle'
 import { recreate } from '../domain/circle'
 import { nearest, tag } from '../domain/fashion'
 import { directory } from './Markets'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { Bookmark, RefreshCw, Star, UserPlus, Check, Trash2, ArrowRight } from 'lucide-react'
 import { api } from '../storage/api'
 import { named } from '../domain/catalog'
@@ -54,6 +56,8 @@ function Gallery({ owner, section }: { owner: string; section: SocialSection }) 
     [style, fit] = useState('')
   const [term, apply] = useState('')
   const [query, set] = useState<{ feed: Feed; page: number }>({ feed: start[section], page: 0 })
+  const marker = useRef<HTMLButtonElement>(null)
+  const [loading, loadingMore] = useState(false)
   const [data, show] = useState<Page>()
   const [busy, wait] = useState(false)
   const [error, warn] = useState('')
@@ -87,11 +91,12 @@ function Gallery({ owner, section }: { owner: string; section: SocialSection }) 
     sharedLook.safeParse(preview).success
   const { feed, page } = query
   const [label, folder] = useState('')
-  const net = useNetwork(owner, () => visit(feed, page))
+  const net = useNetwork(owner, () => visit(feed))
   const guest = owner === 'guest'
   useEffect(() => {
     if (guest) return
     let active = true
+    loadingMore(true)
     api<Page>(
       'community?feed=' +
         feed +
@@ -107,16 +112,43 @@ function Gallery({ owner, section }: { owner: string; section: SocialSection }) 
     )
       .then((result) => {
         if (!active) return
-        if (!result.posts.length && page > 0) set({ feed, page: page - 1 })
-        else show(result)
+        show((old) =>
+          page && old && feed === 'personal'
+            ? {
+                more: result.more && result.posts.length > 0,
+                posts: [
+                  ...old.posts,
+                  ...result.posts.filter((p) => !old.posts.some((x) => x.id === p.id)),
+                ],
+              }
+            : result,
+        )
+        loadingMore(false)
       })
       .catch((e) => {
-        if (active) warn(getError(e))
+        if (active) {
+          warn(getError(e))
+          loadingMore(false)
+        }
       })
     return () => {
       active = false
     }
   }, [query, feed, page, guest, owner, label, term])
+  useEffect(() => {
+    if (!marker.current || loading || error || !data?.more || feed !== 'personal') return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((x) => x.isIntersecting)) {
+          observer.disconnect()
+          set({ feed, page: page + 1 })
+        }
+      },
+      { rootMargin: '240px' },
+    )
+    observer.observe(marker.current)
+    return () => observer.disconnect()
+  }, [feed, page, loading, error, data])
   function visit(next: Feed, offset = 0) {
     warn('')
     say('')
@@ -135,7 +167,7 @@ function Gallery({ owner, section }: { owner: string; section: SocialSection }) 
         visit('mine')
         say('Shared with your selected audience.')
       } else {
-        visit(feed, page)
+        visit(feed)
         if (action.kind === 'remove') say('Post removed. Your personal favorite is unchanged.')
       }
     } catch (e) {
@@ -182,7 +214,7 @@ function Gallery({ owner, section }: { owner: string; section: SocialSection }) 
     }))
     .sort((a, b) => b.match - a.match)
   const refresh = () => {
-    visit(feed, page)
+    visit(feed)
     net.reload()
   }
   return (
@@ -199,12 +231,12 @@ function Gallery({ owner, section }: { owner: string; section: SocialSection }) 
           <input
             type="search"
             aria-label="Find a creator"
-            placeholder="Member code or public bio"
+            placeholder="Style, brand, country, city or member"
             value={search}
             maxLength={48}
             onChange={(e) => find(e.target.value)}
           />
-          <button className="outline">Search</button>
+          <button className="outline">{t('Search')}</button>
           {term && (
             <button
               type="button"
@@ -215,11 +247,12 @@ function Gallery({ owner, section }: { owner: string; section: SocialSection }) 
                 visit('latest')
               }}
             >
-              Clear
+              {t('Clear')}
             </button>
           )}
         </form>
       )}
+      {section === 'community' && <Moments owner={owner} term={term} />}
       {section === 'community' && (
         <details className="dc-find">
           <summary>Filter looks {season || occasion || style ? '· Active' : ''}</summary>
@@ -284,7 +317,7 @@ function Gallery({ owner, section }: { owner: string; section: SocialSection }) 
       )}
       {feed === 'personal' && (
         <p>
-          Discover members with similar styles. Each page is ranked on your device by matches with your
+          Discover members with similar styles. Looks are ranked on your device by matches with your
           ready pieces.
         </p>
       )}
@@ -321,8 +354,8 @@ function Gallery({ owner, section }: { owner: string; section: SocialSection }) 
         >
           {draft === undefined ? 'Share a favorite' : 'Cancel sharing'}
         </button>
-        <button className="text-link" disabled={busy} onClick={() => visit(feed, page)}>
-          <RefreshCw size={16} /> Refresh
+        <button className="text-link" disabled={busy} onClick={() => visit(feed)}>
+          <RefreshCw size={16} /> {t('Refresh')}
         </button>
       </div>
       {draft !== undefined && (
@@ -407,7 +440,7 @@ function Gallery({ owner, section }: { owner: string; section: SocialSection }) 
           return (
             <article className="dc-post" key={id}>
               <div className="dc-byline">
-                <strong>{mine ? 'Your look' : 'Stylist ' + post.alias.slice(0, 8).toUpperCase()}</strong>
+                {mine ? <strong>Your look</strong> : <Stylist owner={owner} alias={post.alias} />}
                 {!mine && (
                   <button
                     disabled={busy}
@@ -503,13 +536,18 @@ function Gallery({ owner, section }: { owner: string; section: SocialSection }) 
         })}
       </div>
       <div className="dc-toolbar">
-        {page > 0 && (
+        {page > 0 && feed !== 'personal' && (
           <button className="outline" onClick={() => visit(feed, page - 1)}>
             Previous page
           </button>
         )}
         {data?.more && (
-          <button className="outline" onClick={() => visit(feed, page + 1)}>
+          <button
+            className="outline"
+            ref={marker}
+            disabled={loading}
+            onClick={() => set({ feed, page: page + 1 })}
+          >
             Next page
           </button>
         )}

@@ -1,3 +1,5 @@
+import { sensitive as verifyEmail } from '../storage/verify'
+import { t } from './Language'
 import { supportsGoogle, linkGoogle } from '../storage/google'
 import { Security, RecoverAccount } from './Security'
 import { useEffect, lazy, Suspense, useMemo, useState } from 'react'
@@ -244,6 +246,7 @@ export function Account() {
               <details className="more-fields">
                 <summary>Security and devices</summary>
                 <Security owner={cache.key} />
+                <RecoveryEmail owner={cache.key} />
                 {supportsGoogle() && (
                   <details>
                     <summary>Google sign-in</summary>
@@ -392,7 +395,7 @@ export function Account() {
               )}
               {!reset && (
                 <label className="field">
-                  Username
+                  {t('Username')}
                   <input
                     required
                     autoComplete="username"
@@ -445,7 +448,7 @@ export function Account() {
                 </label>
               )}
               <label className="field">
-                Password
+                {t('Password')}
                 <input
                   required
                   type="password"
@@ -686,5 +689,102 @@ export function Account() {
         <ErrorText message={error} />
       </div>
     </SheetFrame>
+  )
+}
+
+function RecoveryEmail({ owner }: { owner: string }) {
+  const [state, set] = useState<{ verified: boolean; available: boolean }>()
+  const [email, address] = useState(''),
+    [token, code] = useState(''),
+    [password, secret] = useState(''),
+    [sent, mark] = useState(false),
+    [busy, wait] = useState(false),
+    [error, warn] = useState('')
+  useEffect(() => {
+    api<NonNullable<typeof state>>('identity/link', 'GET', undefined, owner)
+      .then(set)
+      .catch(() => {})
+  }, [owner])
+  if (!state?.available) return null
+  if (state.verified) return <p>Recovery email verified</p>
+  async function submit() {
+    wait(true)
+    warn('')
+    try {
+      if (!sent) {
+        await api('identity/send', 'POST', { email, purpose: 'signup' }, owner)
+        mark(true)
+      } else {
+        await verifyEmail('identity/link', 'POST', { email, token, password }, owner)
+        secret('')
+        code('')
+        set({ available: true, verified: true })
+      }
+    } catch (e) {
+      warn(getError(e))
+    } finally {
+      wait(false)
+    }
+  }
+  return (
+    <details>
+      <summary>Add a recovery email</summary>
+      <label className="field">
+        Email
+        <input
+          type="email"
+          autoComplete="email"
+          disabled={busy}
+          value={email}
+          onChange={(e) => {
+            address(e.target.value.trim())
+            mark(false)
+            code('')
+          }}
+        />
+      </label>
+      {sent && (
+        <>
+          <label className="field">
+            Verification code
+            <input
+              autoComplete="one-time-code"
+              inputMode="numeric"
+              value={token}
+              onChange={(e) => code(e.target.value.trim())}
+            />
+          </label>
+          <label className="field">
+            Current password
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => secret(e.target.value)}
+            />
+          </label>
+          <button
+            type="button"
+            className="text-link"
+            disabled={busy}
+            onClick={() => {
+              mark(false)
+              code('')
+            }}
+          >
+            Request another code
+          </button>
+        </>
+      )}
+      <button
+        type="button"
+        className="outline"
+        onClick={() => void submit()}
+        disabled={busy || !email || (sent && (!token || !password))}
+      >
+        {sent ? 'Verify recovery email' : 'Send verification code'}
+      </button>
+      {error && <p role="alert">{error}</p>}
+    </details>
   )
 }

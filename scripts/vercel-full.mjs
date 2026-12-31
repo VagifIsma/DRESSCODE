@@ -25,6 +25,7 @@ const deps = [
   'jose',
   'papaparse',
   'pg',
+  'web-push',
   'zod',
 ]
 await writeFile(

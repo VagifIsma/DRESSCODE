@@ -1,3 +1,4 @@
+import { t } from './Language'
 import { lazy, Suspense, useState } from 'react'
 import {
   ArrowRight,
@@ -89,11 +90,11 @@ export function Closet() {
         <div className="title-actions">
           <button className="outline" onClick={() => open({ kind: 'photo' })}>
             <Camera size={20} />
-            From photo
+            {t('From photo')}
           </button>
           <button className="primary" onClick={add}>
             <Plus size={20} />
-            Add item
+            {t('Add item')}
           </button>
         </div>
       </div>
@@ -216,7 +217,7 @@ export function Closet() {
           ) : (
             <Empty title="Nothing here yet" copy="Try changing your search or filters.">
               <button className="text-link" onClick={reset}>
-                Clear filters
+                {t('Clear filters')}
               </button>
             </Empty>
           )}
@@ -558,7 +559,7 @@ export function GarmentForm({ item, setItem }: { item: Garment; setItem: (i: Gar
         </small>
       )}
       <label className="field">
-        Name
+        {t('Name')}
         <input
           value={item.name}
           required
@@ -568,7 +569,7 @@ export function GarmentForm({ item, setItem }: { item: Garment; setItem: (i: Gar
         />
       </label>
       <div className="field">
-        Category
+        {t('Category')}
         <Chips
           options={slots}
           value={item.slot}
@@ -644,7 +645,7 @@ export function GarmentForm({ item, setItem }: { item: Garment; setItem: (i: Gar
         />
       </div>
       <div className="field">
-        Style
+        {t('Style')}
         <Chips
           options={{
             '0': 'Sporty',
@@ -689,7 +690,7 @@ export function GarmentForm({ item, setItem }: { item: Garment; setItem: (i: Gar
         </label>
         <div className="pair">
           <label className="field">
-            Brand
+            {t('Brand')}
             <input
               maxLength={48}
               value={item.brand}
@@ -697,12 +698,12 @@ export function GarmentForm({ item, setItem }: { item: Garment; setItem: (i: Gar
             />
           </label>
           <label className="field">
-            Size
+            {t('Size')}
             <input maxLength={24} value={item.size} onChange={(e) => change({ size: e.target.value })} />
           </label>
         </div>
         <label className="field">
-          Material
+          {t('Material')}
           <input
             maxLength={80}
             value={item.material ?? ''}

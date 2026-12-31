@@ -1,3 +1,4 @@
+import { t, Language } from './Language'
 import { useRef, useState } from 'react'
 import {
   ArrowRight,
@@ -85,7 +86,7 @@ export function Profile() {
   return (
     <section className="page subpage personal">
       <div className="collection-head">
-        <span className="eyebrow">{logged ? 'My account' : 'Guest mode'}</span>
+        <span className="eyebrow">{t(logged ? 'My account' : 'Guest mode')}</span>
         <div className="personal-actions">
           <button
             className="outline"
@@ -108,15 +109,16 @@ export function Profile() {
           </button>
           <button className="outline" aria-expanded={settings} onClick={() => manage(!settings)}>
             <Settings2 size={18} />
-            {settings ? 'Close settings' : 'Settings'}
+            {t(settings ? 'Close settings' : 'Settings')}
           </button>
         </div>
       </div>
       {settings ? (
         <div className="personal-settings">
-          <h1>Settings</h1>
+          <h1>{t('Settings')}</h1>
+          <Language />
           <label className="field">
-            Appearance
+            {t('Appearance')}
             <select
               value={localStorage.getItem('dc-appearance') || 'system'}
               onChange={(e) => {
@@ -206,12 +208,12 @@ export function Profile() {
             </div>
           </div>
           {logged && <SocialStats owner={session.cache!.key} />}
-          {logged && <h2>Private wardrobe</h2>}
+          {logged && <h2>{t('Private wardrobe')}</h2>}
           <div className="personal-counts">
             {stats.map(([id, title, count]) => (
               <button key={id} aria-pressed={section === id} onClick={() => view(id)}>
                 <strong>{count}</strong>
-                {title}
+                {t(title)}
               </button>
             ))}
           </div>
@@ -220,7 +222,7 @@ export function Profile() {
               className="outline"
               onClick={() => open({ kind: 'custom', title: 'Edit profile', body: <IdentityEditor /> })}
             >
-              Edit profile
+              {t('Edit profile')}
             </button>
             {!preview && (
               <button className="primary" onClick={() => open({ kind: 'account' })}>
@@ -606,7 +608,7 @@ export function Preferences({ fit = false }: { fit?: boolean }) {
       <div className="drawer-footer stack">
         <ErrorText message={error} />
         <button className="primary" disabled={session.saving} onClick={save}>
-          Save <Check size={18} />
+          {t('Save')} <Check size={18} />
         </button>
       </div>
     </SheetFrame>

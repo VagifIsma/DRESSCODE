@@ -104,6 +104,34 @@ export async function api<T>(path: string, method = 'GET', body?: object, owner?
     }
     if (status < 200 || status >= 300)
       throw new ApiError(status, data?.message ?? 'The server is unavailable.')
+    if (
+      ['login', 'google/login', 'vault'].includes(path) &&
+      data?.vault?.cloud &&
+      typeof data.id === 'string'
+    ) {
+      const { cloud, parts } = data.vault
+      if (!/^[0-9a-f-]{36}$/.test(cloud) || !Number.isInteger(parts) || parts < 1 || parts > 60)
+        throw new ApiError(502, 'Invalid backup reference.')
+      const chunks: string[] = []
+      for (let i = 0; i < parts; i += 4)
+        chunks.push(
+          ...(await Promise.all(
+            Array.from(
+              { length: Math.min(4, parts - i) },
+              async (_, j) =>
+                (
+                  await api<{ value: string }>(
+                    'parts/' + cloud + '/' + (i + j),
+                    'GET',
+                    undefined,
+                    data.id,
+                  )
+                ).value,
+            ),
+          )),
+        )
+      data.vault = JSON.parse(chunks.join(''))
+    }
     return data as T
   } catch (e) {
     if (e instanceof ApiError) throw e
@@ -126,15 +154,24 @@ export async function send(c: Cache) {
   if (c.missingPhotos?.length) throw new ApiError(409, 'Some photos are missing from this backup.')
   const value = forDisk(c.vault)
   try {
-    return await api<{ revision: number }>(
-      'vault',
-      'PUT',
-      {
-        revision: c.revision,
-        vault: c.encrypted ? await wrap(c.key, 'sync', value) : value,
-      },
-      c.key,
-    )
+    const vault = c.encrypted ? await wrap(c.key, 'sync', value) : value
+    const raw = JSON.stringify(vault)
+    const revision = c.revision
+    if (raw.length > 1000000) {
+      if (raw.length > (c.encrypted ? 50 : 35) * 1024 ** 2)
+        throw new ApiError(413, 'This backup is too large to sync.')
+      const transfer = uid(),
+        parts = Math.ceil(raw.length / 1000000)
+      for (let idx = 0; idx < parts; idx++)
+        await api(
+          'parts',
+          'POST',
+          { revision, transfer, idx, value: raw.slice(idx * 1000000, (idx + 1) * 1000000) },
+          c.key,
+        )
+      return await api<{ revision: number }>('vault', 'PUT', { revision, transfer, parts }, c.key)
+    }
+    return await api<{ revision: number }>('vault', 'PUT', { revision, vault }, c.key)
   } catch (error) {
     if (!c.encrypted || !(error instanceof ApiError) || error.code !== 409) throw error
     // A retry has a fresh nonce even if only the acknowledgement was lost.

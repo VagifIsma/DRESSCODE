@@ -24,6 +24,7 @@ export default defineConfig(({ mode }) => ({
           ],
         },
         workbox: {
+          importScripts: ['/dc-push.js'],
           maximumFileSizeToCacheInBytes: 4500000,
           globPatterns: [
             'cities.json',

@@ -1,3 +1,5 @@
+import { moments } from './moments'
+import { pushRoutes, notifyDevice } from './push'
 import { randomUUID } from 'node:crypto'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { z } from 'zod'
@@ -43,6 +45,8 @@ export async function network(
     if (!r) throw deny()
     return r.owner
   }
+  await moments(app, db, identify, getPeer)
+  await pushRoutes(app, db, identify)
   app.get('/api/network', limit, async (req): Promise<Network> => {
     const { id } = await identify(req)
     await ensure(id)
@@ -214,6 +218,7 @@ export async function network(
             a.text,
             Date.now(),
           )
+        if (a.kind === 'message') await notifyDevice(db, peer)
         if (a.kind === 'pair')
           await db.write(
             'INSERT INTO pair_cards VALUES(?,?,?) ON CONFLICT(owner,target) DO UPDATE SET cards=excluded.cards',
@@ -256,6 +261,13 @@ export async function network(
 }
 export async function disconnect(db: DB, id: string, target: string) {
   await db.write('DELETE FROM style_follows WHERE owner=? AND target=?', id, target)
+  await db.write(
+    "DELETE FROM moments WHERE kind='direct' AND ((owner=? AND target=?) OR (owner=? AND target=?))",
+    id,
+    target,
+    target,
+    id,
+  )
   await db.write(
     'DELETE FROM pair_cards WHERE (owner=? AND target=?) OR (owner=? AND target=?)',
     id,

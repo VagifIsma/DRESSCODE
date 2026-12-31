@@ -1,3 +1,5 @@
+import { t } from './Language'
+import { Moments } from './Moments'
 import { useEffect, useState } from 'react'
 import { api } from '../storage/api'
 import { useApp } from './controller'
@@ -312,10 +314,11 @@ export function Duo({ owner, alias, send }: { owner: string; alias: string; send
     <>
       <p>
         Only mutual followers can open this thread. Messages are stored on the server without end-to-end
-        encryption. Share only illustrations and colors.
+        encryption. Only share photos you have permission to send.
       </p>
       {chat && (
         <>
+          <Moments owner={owner} direct={alias} version={version} />
           <div className="dc-messages">
             {chat.messages.map((m, i) => (
               <p key={i}>
@@ -324,7 +327,7 @@ export function Duo({ owner, alias, send }: { owner: string; alias: string; send
             ))}
           </div>
           <label className="field">
-            Private message
+            {t('Private message')}
             <input maxLength={600} value={text} onChange={(e) => type(e.target.value)} />
           </label>
           <button
@@ -339,7 +342,7 @@ export function Duo({ owner, alias, send }: { owner: string; alias: string; send
               })
             }
           >
-            Send message
+            {t('Send message')}
           </button>{' '}
           <button className="text-link" onClick={load}>
             Refresh conversation

@@ -1,0 +1,116 @@
+.dc-guide {
+  max-width: 42rem;
+  margin: 1rem auto;
+  padding: 1rem 1.25rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.dc-guide > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dc-guide p {
+  margin: 8px 0 14px;
+  line-height: 1.5;
+}
+.dc-compose {
+  display: grid;
+  gap: 16px;
+}
+.dc-compose img {
+  width: 100%;
+  max-height: 36vh;
+  object-fit: contain;
+  border-radius: 16px;
+}
+.dc-tag-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  text-transform: capitalize;
+}
+.dc-tag-grid input,
+.dc-compose input[type='file'] {
+  max-width: 100%;
+}
+.dc-roll {
+  display: flex;
+  gap: 14px;
+  overflow: auto;
+  scroll-snap-type: x proximity;
+  padding: 4px 0 16px;
+}
+.dc-shot {
+  flex: 0 0 148px;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  scroll-snap-align: start;
+  overflow-wrap: anywhere;
+}
+.dc-shot > button:first-child {
+  width: 100%;
+  padding: 0;
+  aspect-ratio: 4/5;
+  overflow: hidden;
+  border-radius: 17px;
+  background: var(--panel);
+}
+.dc-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dc-shot small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.story .dc-shot:not(.expanded) {
+  flex-basis: 88px;
+}
+.story .dc-shot:not(.expanded) > button:first-child {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--wine);
+  padding: 3px;
+}
+.story .dc-shot:not(.expanded) img {
+  border-radius: 50%;
+}
+.dc-shot.expanded {
+  flex-basis: min(100%, 440px);
+}
+.dc-shot.expanded img {
+  object-fit: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  main > .page,
+  .dc-guide,
+  .dc-shot,
+  .dc-compose,
+  .dc-post {
+    animation: dc-arrive 0.22s ease-out both;
+  }
+  @keyframes dc-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .dc-shot > button,
+  .dc-tabs button {
+    transition:
+      background-color 0.18s,
+      transform 0.18s;
+  }
+  .dc-shot > button:active,
+  .dc-tabs button:active {
+    transform: scale(0.97);
+  }
+}

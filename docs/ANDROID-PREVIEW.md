@@ -2,11 +2,11 @@
 
 ## Try the app on one phone
 
-Open the [Android preview workflow](https://github.com/VagifIsma/DRESSCODE/actions/workflows/android-preview.yml), choose a successful run on `wardrobe-studio` and download the **DressCode-Android** artifact while signed in to GitHub. Extract the ZIP. It contains a debug APK and SHA256SUMS. The workflow verifies the APK signature and the packaged CLIP model before upload. The artifact expires after 14 days. Use **Run workflow** to build a new copy.
+Open the [Android preview workflow](https://github.com/VagifIsma/DRESSCODE/actions/workflows/android-preview.yml), choose a successful run on `wardrobe-studio` and download the **DressCode-Android** artifact while signed in to GitHub. Extract the ZIP. It contains a release-signed APK and SHA256SUMS. The workflow verifies the APK signature and the packaged CLIP model before upload. The artifact expires after 14 days. Use **Run workflow** to build a new copy.
 
 The app targets Android 7.0 or newer. Start with the guest wardrobe, add a shirt, trousers and shoes, then try **Wardrobe → Visual search**. The sample site only demonstrates a subset of the app. It cannot host user accounts.
 
-Use the preview with test data. A fresh CI runner can sign with a different debug key. Export an encrypted backup before switching builds. Removing the app can erase local wardrobes. For long-term use, sign releases with a stable private key and increment the version code. Keep that key outside the repository.
+Export an encrypted backup before replacing an older debug build. Android may require uninstalling it first, which clears local data. The personal workflow now uses one release certificate and an increasing version code. Its SHA-256 fingerprint is `B5:BA:BB:76:F1:00:D4:9A:52:A0:ED:0A:8C:03:8F:F8:3B:59:4F:B8:76:36:50:05:3F:6F:12:04:72:85:5B:29`. Test upgrades on hardware before relying on them.
 
 ## Connect two phones
 
@@ -32,7 +32,7 @@ Both phones must use the same server. Open **Profile → Sign in or create accou
 
 Use the [Android Credential Manager setup](https://developer.android.com/identity/sign-in/credential-manager-siwg) and [Google ID token verification guidance](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token). Configure the consent screen and test users in Google Cloud. In one project create both of these OAuth clients.
 
-- An Android client for `studio.dresscode.wardrobe` using the SHA-1 of the actual APK signing certificate. The build log prints the certificate digest. A new debug signing key needs a matching Android client registration.
+- An Android client for `studio.dresscode.wardrobe` using the SHA-1 of the actual APK signing certificate. Read the SHA-1 fingerprint with `apksigner verify --print-certs DressCode-preview.apk`.
 - A Web application client used as the server audience. Only its public client ID belongs in the configuration. Never put a client secret in the application or repository.
 
 Set `DRESSCODE_GOOGLE_CLIENT_ID` on the server and recreate the app container. Set the repository Actions variables `DRESSCODE_GOOGLE_CLIENT_ID` and `DRESSCODE_API_URL` to the same Web client ID and the public HTTPS origin respectively. Rebuild Android, verify the Android signing certificate registration and install. For a local build, set `VITE_GOOGLE_CLIENT_ID` and `VITE_API_URL` before running `npm run build:android` with JDK 21 and Android SDK 36.

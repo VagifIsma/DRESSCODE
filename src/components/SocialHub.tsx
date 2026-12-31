@@ -1,3 +1,5 @@
+import { t } from './Language'
+import { PushToggle, Stylist } from './Moments'
 import { useEffect, useState } from 'react'
 import {
   ArrowRight,
@@ -75,14 +77,20 @@ function MemberPanel({ owner, panel }: { owner: string; panel: Panel }) {
   useEffect(() => {
     if (panel !== 'alerts') return
     let active = true
-    api<Circle>('circle', 'GET', undefined, owner)
-      .then((d) => {
-        if (active) set(d)
-      })
-      .catch((e) => {
-        if (active) warn(getError(e))
-      })
+    const poll = () =>
+      api<Circle>('circle', 'GET', undefined, owner)
+        .then((d) => {
+          if (active) set(d)
+        })
+        .catch((e) => {
+          if (active) warn(getError(e))
+        })
+    void poll()
+    const timer = setInterval(() => {
+      if (!document.hidden) void poll()
+    }, 12000)
     return () => {
+      clearInterval(timer)
       active = false
     }
   }, [panel, owner])
@@ -126,6 +134,7 @@ function MemberPanel({ owner, panel }: { owner: string; panel: Panel }) {
           <ArrowRight />
         </button>
       ))}
+      <PushToggle owner={owner} />
       {circle?.inbox.map((i, k) => (
         <p key={i.post + k}>
           Stylist {i.alias.slice(0, 8).toUpperCase()} · {i.message}
@@ -141,7 +150,7 @@ function MemberPanel({ owner, panel }: { owner: string; panel: Panel }) {
   )
 }
 export function openPanel(open: ReturnType<typeof useApp>['open'], panel: Panel) {
-  open({ kind: 'custom', title: titles[panel], body: <PanelBody panel={panel} /> })
+  open({ kind: 'custom', title: t(titles[panel]), body: <PanelBody panel={panel} /> })
 }
 export function QuickActions() {
   const { open } = useApp()
@@ -157,8 +166,8 @@ export function QuickActions() {
         <button
           type="button"
           key={key}
-          aria-label={titles[key]}
-          title={titles[key]}
+          aria-label={t(titles[key])}
+          title={t(titles[key])}
           onClick={() => openPanel(open, key)}
         >
           <Icon size={20} />
@@ -173,21 +182,25 @@ export function SocialStats({ owner }: { owner: string }) {
   if (!data) return null
   return (
     <>
+      <Stylist owner={owner} alias={data.alias} />
       <div className="personal-counts">
         <button onClick={() => go('ideas', 'posts')}>
-          <strong>{data.posts}</strong>Posts
+          <strong>{data.posts}</strong>
+          {t('Posts')}
         </button>
         <button onClick={() => openPanel(open, 'friends')}>
-          <strong>{data.followers}</strong>Followers
+          <strong>{data.followers}</strong>
+          {t('Followers')}
         </button>
         <button onClick={() => openPanel(open, 'friends')}>
-          <strong>{data.following}</strong>Following
+          <strong>{data.following}</strong>
+          {t('Following')}
         </button>
       </div>
       <div className="dc-tabs">
-        <button onClick={() => go('ideas', 'posts')}>My posts</button>
-        <button onClick={() => go('ideas', 'bookmarks')}>Bookmarks</button>
-        <button onClick={() => go('ideas', 'collections')}>Collections</button>
+        <button onClick={() => go('ideas', 'posts')}>{t('My posts')}</button>
+        <button onClick={() => go('ideas', 'bookmarks')}>{t('Bookmarks')}</button>
+        <button onClick={() => go('ideas', 'collections')}>{t('Collections')}</button>
       </div>
     </>
   )

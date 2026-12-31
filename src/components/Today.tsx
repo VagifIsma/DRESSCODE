@@ -1,3 +1,4 @@
+import { t } from './Language'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
@@ -183,23 +184,23 @@ export function Today() {
               Add items <Plus />
             </button>
             <button className="outline" onClick={context}>
-              Change plans
+              {t('Change plans')}
             </button>
             <button className="outline" onClick={() => go('ideas')}>
-              Browse outfit ideas
+              {t('Browse outfit ideas')}
             </button>
             <button className="text-link" onClick={() => go('map')}>
-              Nearby stores
+              {t('Nearby stores')}
             </button>
             {v.profile.avoidFits?.length ||
             v.profile.avoidMaterials?.length ||
             v.profile.exclude.length ? (
               <button className="text-link" onClick={() => open({ kind: 'preferences' })}>
-                My style
+                {t('My style')}
               </button>
             ) : null}
             <button className="text-link" onClick={() => go('closet')}>
-              Check wardrobe
+              {t('Check wardrobe')}
             </button>
           </div>
         </Empty>
@@ -378,15 +379,15 @@ export function Today() {
           <div className="story-foot">
             {example ? (
               <button className="text-link" onClick={() => open({ kind: 'photo' })}>
-                Add from photo
+                {t('Add from photo')}
               </button>
             ) : (
               <>
                 <button className="text-link" onClick={context}>
-                  Plans and weather
+                  {t('Plans and weather')}
                 </button>
                 <button className="text-link" onClick={() => go('map')}>
-                  Nearby stores
+                  {t('Nearby stores')}
                 </button>
                 <button
                   className="text-link"

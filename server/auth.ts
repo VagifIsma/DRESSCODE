@@ -1,3 +1,4 @@
+import { cloudRoutes, collect } from './cloud'
 import { emailIdentity } from './emailIdentity'
 import { googleIdentity } from './google'
 import { protections, seal, unseal, storageKey } from './protection'
@@ -74,6 +75,7 @@ export function accounts(app: FastifyInstance, db: DB, origin?: string, erasureL
     const salt = randomBytes(16).toString('hex')
     return salt + ':' + (await derive(pw, salt)).toString('hex')
   }
+  const cloud = cloudRoutes(app, db, identify)
   const bindEmail = emailIdentity(app, db, hashPassword)
   const guard = protections(app, db, origin, identify, matches, hashPassword)
   const opts = { path: '/', httpOnly: true, secure, sameSite: 'strict' as const }
@@ -163,6 +165,34 @@ export function accounts(app: FastifyInstance, db: DB, origin?: string, erasureL
     await alertLogin(db, user.id).catch(() => guard.audit(user.id, 'Login email delivery failed'))
     return { ...user, vault: JSON.parse(unseal(user.id, user.vault, key)) }
   })
+  app.get('/api/identity/link', async (req) => {
+    const { id } = await identify(req)
+    const [row] = await db.read('SELECT owner FROM verified_email WHERE owner=?', id)
+    return { verified: !!row, available: !!process.env.SUPABASE_PUBLISHABLE_KEY }
+  })
+  app.post('/api/identity/link', limit, async (req) => {
+    const { id } = await identify(req)
+    const payload = z
+      .object({ password: authBody.shape.password, email: z.email(), token: z.string() })
+      .parse(req.body)
+    const [user] = await db.read<Credentials>('SELECT password_hash FROM accounts WHERE id=?', id)
+    if (!user || !(await matches(payload.password, user.password_hash)))
+      throw new RequestError(403, 'Check your password.')
+    const challenge = await guard.verify(req, id, 'email-link')
+    if (challenge) return challenge
+    const binding = await bindEmail(payload, id)
+    if (!binding) throw new RequestError(503, 'Email verification unavailable.')
+    const ok = await db.write(
+      'INSERT INTO verified_email(owner,address_hash,subject) SELECT id,?,? FROM accounts WHERE id=? AND password_hash=? ON CONFLICT DO NOTHING',
+      binding[2],
+      binding[3],
+      id,
+      user.password_hash,
+    )
+    if (!ok) throw new RequestError(409, 'Unable to link this address.')
+    await guard.audit(id, 'Recovery email verified')
+    return { ok: true }
+  })
   const google = googleIdentity(db, origin)
   app.post('/api/google/nonce', limit, google.challenge)
   app.post('/api/google/link', limit, async (req) => {
@@ -237,7 +267,7 @@ export function accounts(app: FastifyInstance, db: DB, origin?: string, erasureL
       const user = await identify(req)
       const { revision, vault } = z
         .object({ revision: z.int().positive(), vault: z.union([sealed, vaultSchema]) })
-        .parse(req.body)
+        .parse(await cloud.assemble(user.id, req.body))
       if (!privateBox(vault)) {
         if (Buffer.byteLength(JSON.stringify(vault)) > 36 * 1024 * 1024)
           throw new RequestError(413, 'Sync limit exceeded.')
@@ -249,25 +279,7 @@ export function accounts(app: FastifyInstance, db: DB, origin?: string, erasureL
         if (!prior || privateBox(JSON.parse(unseal(user.id, prior.vault, key))))
           throw new RequestError(409, 'Unlock and sync the encrypted version first.')
       }
-      const encoded = JSON.stringify(vault)
-      const ok = await db.write(
-        'UPDATE accounts SET vault=?,revision=revision+1,updated=? WHERE id=? AND revision=?',
-        seal(user.id, encoded, key),
-        Date.now(),
-        user.id,
-        revision,
-      )
-      if (!ok) {
-        // A successful write can lose its acknowledgement as a device goes
-        // offline. Accept only an exact retry of the very next revision.
-        const [same] = await db.read<{ vault: string }>(
-          'SELECT vault FROM accounts WHERE id=? AND revision=?',
-          user.id,
-          revision + 1,
-        )
-        if (!same || unseal(user.id, same.vault, key) !== encoded)
-          throw new RequestError(409, 'Another device has a newer version.')
-      }
+      await cloud.save(user.id, revision, JSON.stringify(vault), privateBox(vault))
       return { revision: revision + 1 }
     },
   )
@@ -306,6 +318,7 @@ export function accounts(app: FastifyInstance, db: DB, origin?: string, erasureL
     const check = await guard.verify(req, user.id, 'delete')
     if (check) return check
     await erase(db, user.id, erasureLog)
+    await collect(db).catch(() => undefined)
     reply.clearCookie(cookie, opts)
     return { ok: true }
   })

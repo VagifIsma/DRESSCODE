@@ -5,6 +5,12 @@ const google = registerPlugin<{
   select(options: { clientId: string; nonce: string }): Promise<{ token: string }>
 }>('GoogleIdentity')
 export function supportsGoogle() {
+  if (Capacitor.getPlatform() === 'web')
+    return (
+      location.protocol === 'https:' &&
+      !!import.meta.env.VITE_GOOGLE_CLIENT_ID &&
+      location.origin === import.meta.env.VITE_API_URL
+    )
   return (
     Capacitor.getPlatform() === 'android' &&
     !!import.meta.env.VITE_GOOGLE_CLIENT_ID &&
@@ -17,7 +23,10 @@ export async function googleProof() {
   const challenge = await api<{ clientId: string; nonce: string }>('google/nonce', 'POST', {})
   if (challenge.clientId !== import.meta.env.VITE_GOOGLE_CLIENT_ID)
     throw Error('This build uses a different Google client.')
-  const { token } = await google.select(challenge)
+  const { token } =
+    Capacitor.getPlatform() === 'web'
+      ? await (await import('./googleWeb')).selectWeb(challenge)
+      : await google.select(challenge)
   return { nonce: challenge.nonce, token }
 }
 export async function linkGoogle(owner: string, password: string, remove: boolean) {

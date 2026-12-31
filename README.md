@@ -84,11 +84,11 @@ flowchart LR
     UI <-->|"Local saves"| Local
   end
   UI <-->|"Optional account sync"| API["Fastify"]
-  UI -->|"Published illustrations"| API
+  UI -->|"Illustrations and opt-in photos"| API
   API <--> DB[("SQLite or PostgreSQL")]
 ```
 
-Recognition runs locally. The optional paid photo renderer sends two selected images to FASHN with explicit consent. Community posts use illustrations. The service can read direct messages. Keep the separate wardrobe passphrase safe because account recovery cannot restore it.
+Recognition runs locally. The optional paid photo renderer sends two selected images to FASHN with explicit consent. Illustrated posts share colors and garment types. Photo posts and 24-hour stories require a separate selection and consent. Only mutual followers can view their photo thread. The service can read shared media and direct messages. Keep the separate wardrobe passphrase safe because account recovery cannot restore it.
 
 ## Verification
 
@@ -105,3 +105,11 @@ The fork passed 80 Node checks, including [catalog retrieval and merchant access
 Build the standalone demo with `npm run demo:build` and check the output with `node scripts/demo-check.mjs` after installing Chromium. Only the generated files in `.local/pages` belong on the static site. The interactive preview does not load the full model or a backend.
 
 [Deployment and recovery](docs/OPERATION.md) · [Security readiness](docs/SECURITY-READINESS.md) · [Models and data](docs/MODELS.md) · [Partner inventory](docs/PARTNERS.md) · [Studio for teams](docs/STUDIO.md)
+
+## Shared media and sync
+
+The managed server encrypts wardrobe snapshots containing photos or private envelopes before writing them to a private Supabase bucket. It splits large transfers into authenticated parts and checks the complete snapshot before updating its revision. The client retains size limits of 35 MiB for ordinary sync and 50 MiB for encrypted envelopes. Existing snapshots migrate on the next successful save. Back up both the database and the private bucket together.
+
+Social photos are separate encrypted database records in managed deployments. The app resizes selected images and omits the original file metadata. A member can have up to 80 active photos. Stories stop displaying after 24 hours and expired records are removed on the next upload. The browser can opt into generic message alerts with Web Push. Native Android notifications require a separate provider.
+
+Profile settings include English, Russian, Turkish and Azerbaijani for navigation and selected controls. Some screens still use English. Verification codes require a configured email sender and an OTP template. Google requires OAuth clients for the specific origins and signing key.

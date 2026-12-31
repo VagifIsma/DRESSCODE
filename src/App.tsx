@@ -1,3 +1,4 @@
+import { t, Tour } from './components/Language'
 import { QuickActions } from './components/SocialHub'
 import type { SocialSection } from './components/controller'
 import { LoginAlert } from './components/LoginAlert'
@@ -82,7 +83,7 @@ function Header() {
                 onClick={() => go(k)}
               >
                 <Icon size={22} />
-                <span>{title}</span>
+                <span>{t(title)}</span>
               </button>
             )
           })}
@@ -353,6 +354,7 @@ export function App() {
             Skip to content
           </button>
           <Header />
+          {tab === 'today' && <Tour />}
           {!hasModal && session.limit && (
             <button className="limit-error" onClick={() => session.setLimit('')}>
               <span role="alert">{session.limit}</span>
@@ -383,22 +385,22 @@ export function App() {
             {tab === 'ideas' && (
               <>
                 <div className="page explore-top">
-                  <h1>Ideas</h1>
+                  <h1>{t('Ideas')}</h1>
                   <div className="dc-tabs">
                     <button aria-pressed={!isSocial(looksTab)} onClick={() => go('ideas')}>
-                      For you
+                      {t('For you')}
                     </button>
                     <button
                       aria-pressed={looksTab === 'following'}
                       onClick={() => go('ideas', 'following')}
                     >
-                      Following
+                      {t('Following')}
                     </button>
                     <button
                       aria-pressed={isSocial(looksTab) && looksTab !== 'following'}
                       onClick={() => go('ideas', 'community')}
                     >
-                      Explore
+                      {t('Explore')}
                     </button>
                   </div>
                 </div>
