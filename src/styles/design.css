@@ -12,7 +12,8 @@
   --panel: #28272a;
   --line: #474448;
 }
-:root[data-layout] .primary,
+:root[data-layout][data-theme]
+  :is(.primary, .chip[aria-pressed='true'], .switch[aria-checked='true'] .track),
 .pair-rating button[aria-pressed='true'] {
   background: var(--day-accent);
   color: white;
@@ -27,6 +28,22 @@
 }
 :root[data-layout] .red-rule {
   background: var(--wine);
+}
+:root[data-layout][data-theme='dark'] .editorial .collage {
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--accent) 12%, #ded8d3) 36%,
+    transparent 72%
+  );
+}
+.design-picker .hex-value {
+  width: 110px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: 16px monospace;
+  padding: 8px;
+  color: var(--ink);
+  background: var(--paper);
 }
 .design-picker,
 .signals,

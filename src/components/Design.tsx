@@ -37,10 +37,12 @@ export function applyDesign(d = readDesign()) {
 }
 export function DesignPicker() {
   const [value, set] = useState(readDesign)
+  const [draft, edit] = useState(value.accent)
   function choose({ layout, accent }: Design) {
     const d = { layout, accent }
     applyDesign(d)
     set(d)
+    edit(accent)
     try {
       localStorage.setItem('dc-design', JSON.stringify(d))
     } catch {
@@ -73,11 +75,29 @@ export function DesignPicker() {
         ))}
       </div>
       <label>
-        Custom color <code>{value.accent}</code>
+        Custom color
         <input
           type="color"
           value={value.accent}
           onChange={(e) => choose({ ...value, accent: e.target.value })}
+        />
+      </label>
+      <label>
+        Hex code
+        <input
+          className="hex-value"
+          value={draft}
+          maxLength={7}
+          autoComplete="off"
+          spellCheck={false}
+          onFocus={(e) => e.target.select()}
+          onBlur={() => edit(value.accent)}
+          onChange={(e) => {
+            const text = e.target.value
+            edit(text)
+            if (/^#?[a-f0-9]{6}$/i.test(text))
+              choose({ ...value, accent: '#' + text.replace('#', '').toLowerCase() })
+          }}
         />
       </label>
       <small>Saved on this device. Text and buttons adapt for contrast.</small>
