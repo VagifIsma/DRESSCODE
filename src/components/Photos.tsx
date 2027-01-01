@@ -1,3 +1,4 @@
+import { t } from './Language'
 import { useEffect, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import {
@@ -237,6 +238,7 @@ export default function Photos({
   const [restoring, loading] = useState(!onCheck && !restored),
     [keep, remember] = useState(false),
     [recovered, recoveredCount] = useState(0)
+  const [scan, mode] = useState<'auto' | 'outfit' | 'single'>('auto')
   const [ai, enable] = useState(true),
     [error, warn] = useState(''),
     [rows, set] = useState<Draft[]>(() => restored?.map(draftFromFile) ?? [])
@@ -309,9 +311,69 @@ export default function Photos({
     active.current = id
     const model = (instance.current ??= new Vision())
     void decode(row.file)
-      .then((c) => model.analyze(c, row.crop, ai, (progress) => change(id, { progress })))
+      .then(async (c) => {
+        let failed = false
+        if (
+          ai &&
+          !onCheck &&
+          row.crop === initial &&
+          row.scan !== 'single' &&
+          (row.scan === 'outfit' || rows.length === 1)
+        ) {
+          change(id, { progress: 'Looking for clothing on a person…' })
+          const pieces = await model.separateOutfit(c, row.scan === 'outfit').catch(() => {
+            failed = true
+            return []
+          })
+          if (model !== instance.current) return
+          if (pieces.length) {
+            const split = pieces.map((draft) => {
+              const duplicate =
+                v.items.some((i) => i.photo === draft.photo) ||
+                rows.some((r) => r.draft?.photo === draft.photo)
+              return {
+                ...row,
+                id: uid(),
+                draft,
+                raw: draft.photo,
+                cutout: undefined,
+                progress: undefined,
+                selected: !duplicate,
+                separated: true,
+                duplicate,
+                warning: duplicate ? 'Already in wardrobe' : '',
+              }
+            })
+            set((all) =>
+              all.flatMap((x) =>
+                x.id !== id
+                  ? [x]
+                  : all.length + split.length - 1 > MAX
+                    ? [
+                        {
+                          ...x,
+                          progress: undefined,
+                          failure: 'Too many pieces. Remove some photos and retry.',
+                        },
+                      ]
+                    : split,
+              ),
+            )
+            return
+          }
+          if (row.scan === 'outfit')
+            throw Error(
+              failed
+                ? 'Outfit model unavailable. Try Single item or retry online.'
+                : 'No clear clothing found. Try a full-length photo or choose Single item.',
+            )
+        }
+        const result = await model.analyze(c, row.crop, ai, (progress) => change(id, { progress }))
+        if (failed) result.warning = 'Outfit detection unavailable. Review the single item or crop it.'
+        return result
+      })
       .then((result) => {
-        if (model !== instance.current) return
+        if (model !== instance.current || !result) return
         const duplicate =
           v.items.some((i) => i.photo === result.item.photo || i.views?.includes(result.item.photo!)) ||
           rows.some((r) => r.id !== id && r.draft?.photo === result.item.photo)
@@ -340,7 +402,7 @@ export default function Photos({
           set((all) => all.slice())
         }
       })
-  }, [rows, ai, v.items])
+  }, [rows, ai, v.items, onCheck])
   function queue(files: Blob[]) {
     if (!files.length || restoring) return
     const add = files.slice(0, limit - rows.length)
@@ -351,10 +413,17 @@ export default function Photos({
           : 'Select up to 12 photos at a time.'
         : '',
     )
-    set((all) => [...all, ...add.map(draftFromFile)])
+    set((all) => [...all, ...add.map((file) => ({ ...draftFromFile(file), scan }))])
   }
   function retry(row: Draft, crop = row.crop, copy = false) {
-    const next = { file: row.file, id: uid(), selected: false, progress: 'Queued', crop }
+    const next = {
+      file: row.file,
+      scan: crop === initial ? row.scan : ('single' as const),
+      id: uid(),
+      selected: false,
+      progress: 'Queued',
+      crop,
+    }
     if (copy && rows.length >= limit) {
       warn('There are already 12 photos in the queue.')
       return
@@ -474,7 +543,7 @@ export default function Photos({
           <p className="intro">
             {onCheck
               ? 'Photograph one whole item with no price tag or people in the frame. Comparing it won’t add it to your wardrobe.'
-              : 'Photograph one item at a time against a plain background, or select up to 12 photos at once.'}
+              : 'Use a full-length photo of one person. Check each piece before saving. Overlapping layers can merge.'}
           </p>
           {!restoring && (
             <>
@@ -507,6 +576,24 @@ export default function Photos({
           {restoring && <p role="status">Looking for drafts…</p>}
           {!rows.length && !restoring && (
             <>
+              {!onCheck && ai && (
+                <>
+                  <div className="dc-tabs scan-mode">
+                    {(['auto', 'outfit', 'single'] as const).map((key, n) => (
+                      <button key={key} aria-pressed={scan === key} onClick={() => mode(key)}>
+                        {t(['Auto', 'On a person', 'Single item'][n])}
+                      </button>
+                    ))}
+                  </div>
+                  <small>
+                    {scan === 'auto'
+                      ? 'Auto checks one photo for an outfit. Batches use single-item recognition.'
+                      : scan === 'outfit'
+                        ? 'One person per photo. Jackets and shirts can be grouped together.'
+                        : 'For one garment or multiple angles.'}
+                  </small>
+                </>
+              )}
               <button className="upload-zone" onClick={() => void choose()}>
                 <ImagePlus size={35} />
                 <b>Choose photos</b>
@@ -521,7 +608,7 @@ export default function Photos({
                 subtitle={
                   Capacitor.isNativePlatform()
                     ? 'Models run on this device.'
-                    : 'The first time you use this feature, we’ll download about 110 MB of models and processing tools.'
+                    : 'The first time you use this feature, we’ll download about 180 MB of models and processing tools.'
                 }
                 on={ai}
                 change={enable}
@@ -574,9 +661,11 @@ export default function Photos({
               <p className="muted mt" aria-live="polite">
                 {running
                   ? 'Processing on this device…'
-                  : 'Check the results. Tap an item to edit its details.'}
+                  : rows.some((r) => r.separated)
+                    ? 'Review each cutout. Uncheck anything you do not want to save. Tap a piece to correct it.'
+                    : 'Check the results. Tap an item to edit its details.'}
               </p>
-              {!running && rows.filter((x) => x.draft).length > 1 && (
+              {!running && !rows.some((r) => r.separated) && rows.filter((x) => x.draft).length > 1 && (
                 <div className="angle-tools">
                   <button
                     className="outline"
@@ -686,6 +775,7 @@ export default function Photos({
                   {row.draft &&
                     !running &&
                     !row.parent &&
+                    !row.separated &&
                     n > 0 &&
                     !rows.some((x) => x.parent === row.draft!.id) && (
                       <select

@@ -1,3 +1,5 @@
+import { WeatherLink } from './Matches'
+import { weatherAdvice } from '../domain/matches'
 import { t } from './Language'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -158,6 +160,7 @@ export function Today() {
   if (!items.length) {
     return (
       <section className="page gap-page">
+        <WeatherLink />
         <div className="eyebrow">Today · {displayDate(day.date)}</div>
         <Empty
           title="Let’s try another outfit"
@@ -286,7 +289,7 @@ export function Today() {
               title="Weather and plans"
             >
               {stale ? <CloudOff /> : <WeatherIcon weather={w} />}
-              <span>{curated ? 'Choose city' : unset ? 'Weather' : (w.place?.city ?? 'Manual')}</span>
+              <span>{curated || unset ? 'Choose city' : (w.place?.city ?? 'Manual')}</span>
               {unset || curated ? null : !stale ? (
                 <>
                   <b>{w.temp}°</b>
@@ -308,6 +311,7 @@ export function Today() {
             )}
           </div>
           <div className="headline" aria-live="polite" aria-atomic="true">
+            {!curated && !unset && <p className="match-note">{weatherAdvice(day)}</p>}
             <h1
               className={
                 title.length > 18

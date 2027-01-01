@@ -57,10 +57,32 @@ async function classify(data: Uint8ClampedArray, embed: boolean) {
   const vector = out.image_embeds.data as Float32Array
   return embed ? vector : rank(vector)
 }
+async function parseOutfit(data: Uint8ClampedArray) {
+  const net = await session('schp-atr')
+  const input = tensor(data, 512, [0.406, 0.456, 0.485], [0.225, 0.224, 0.229])
+  const output = await net.run({ pixel_values: input }, ['logits'])
+  const logits = output.logits
+  const values = logits.data as Float32Array
+  const size = 512 * 512
+  if (values.length !== 18 * size) throw Error('Invalid label dimensions')
+  const labels = new Uint8ClampedArray(size)
+  for (let c = 1; c < 18; c++)
+    for (let i = 0; i < size; i++) {
+      if (values[c * size + i] > values[labels[i] * size + i]) labels[i] = c
+    }
+  logits.dispose()
+  input.dispose()
+  return labels
+}
 self.onmessage = async (e: MessageEvent<VisionRequest>) => {
   const { id, op, data } = e.data
   try {
-    const result = op === 'mask' ? await mask(data) : await classify(data, op === 'embed')
+    const result =
+      op === 'outfit'
+        ? await parseOutfit(data)
+        : op === 'mask'
+          ? await mask(data)
+          : await classify(data, op === 'embed')
     self.postMessage({ id, result })
   } catch {
     self.postMessage({ id, failed: true })

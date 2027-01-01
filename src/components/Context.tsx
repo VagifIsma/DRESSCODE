@@ -1,3 +1,5 @@
+import { t } from './Language'
+import { api } from '../storage/api'
 import { useEffect, useState } from 'react'
 import { ArrowRight, ChevronRight, LocateFixed, MapPin, Search } from 'lucide-react'
 import {
@@ -90,6 +92,17 @@ export function Context({
       clearTimeout(t)
     }
   }, [q, lookup])
+  async function estimate() {
+    wait(true)
+    warn('')
+    try {
+      const p = await api<Place>('forecast-place')
+      await forecast(p)
+    } catch {
+      warn('No city estimate available. Search by name or use manual weather.')
+      wait(false)
+    }
+  }
   async function forecast(p: Place, hour = day.returnHour) {
     wait(true)
     warn('')
@@ -370,6 +383,14 @@ export function Context({
                   }}
                 />
               </label>
+              {!q && import.meta.env.VITE_STATIC_PREVIEW !== '1' && (
+                <div className="weather-locate">
+                  <button className="outline" disabled={busy} onClick={() => void estimate()}>
+                    <LocateFixed size={16} /> {t('Find city by IP')}
+                  </button>
+                  <small>Approximate location. Check the city before applying.</small>
+                </div>
+              )}
               {!q && (
                 <button
                   className="text-link"
@@ -409,7 +430,8 @@ export function Context({
                 <span>
                   Feels like {day.weather.temp}° · {condition[day.weather.sky]}
                   <small>
-                    Low before you return {day.weather.later}° · wind up to {day.weather.wind} km/h
+                    Low {day.weather.later}° through {String(day.returnHour).padStart(2, '0')}:00 · Wind
+                    up to {day.weather.wind} km/h
                   </small>
                   {day.weather.fetchedAt && (
                     <small>
@@ -618,7 +640,7 @@ export function Context({
       <div className="drawer-footer stack">
         <ErrorText message={error} />
         <button className="primary" onClick={save} disabled={busy}>
-          Suggest an outfit <ArrowRight />
+          {onSave && weatherFirst ? 'Apply weather' : 'Suggest an outfit'} <ArrowRight />
         </button>
       </div>
     </SheetFrame>

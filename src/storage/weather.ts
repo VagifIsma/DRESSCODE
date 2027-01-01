@@ -1,3 +1,4 @@
+import translations from '../domain/translations.json'
 import { timeout } from './timeout'
 import { Capacitor, CapacitorHttp } from '@capacitor/core'
 import { server } from './api'
@@ -12,7 +13,8 @@ const normalize = (s: string) =>
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
 export async function findPlaces(query: string) {
-  const q = normalize(query)
+  const word = normalize(query)
+  const q = translations.phrases.Baku.some((city) => normalize(city) === word) ? 'baku' : word
   if (q.length < 2) return []
   const list = await (cities ??= fetch('/cities.json')
     .then((res) => res.json() as Promise<Row[]>)
@@ -72,6 +74,10 @@ export async function weatherFor(place: Place, hour: number) {
     const request =
       pending.get(key) ??
       requestWeather(url)
+        .catch(async (error) => {
+          if (direct) throw error
+          return requestWeather('https://api.open-meteo.com/v1/forecast?' + q)
+        })
         .then((result) => {
           memo.set(key, { at: Date.now(), h: result })
           return result

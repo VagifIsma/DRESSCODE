@@ -86,7 +86,28 @@
     ],
     "Next": ["Далее", "İleri", "Növbəti"],
     "Done": ["Готово", "Bitti", "Hazırdır"],
-    "Skip": ["Пропустить", "Atla", "Keç"]
+    "Skip": ["Пропустить", "Atla", "Keç"],
+    "Baku": ["Баку", "Bakü", "Bakı"],
+    "Hats": ["Головные уборы", "Şapkalar", "Baş geyimləri"],
+    "Wear it with": ["С чем носить", "Birlikte giy", "Bununla geyin"],
+    "Shoes": ["Обувь", "Ayakkabılar", "Ayaqqabılar"],
+    "Outerwear": ["Верхняя одежда", "Dış giyim", "Üst geyimi"],
+    "Yours": ["Моё", "Senin", "Sənin"],
+    "Style idea": ["Идея", "Stil önerisi", "Stil ideyası"],
+    "On a person": ["На человеке", "Kişi üzerinde", "İnsanın üzərində"],
+    "Single item": ["Одна вещь", "Tek parça", "Bir geyim"],
+    "Auto": ["Авто", "Otomatik", "Avtomatik"],
+    "Bags": ["Сумки", "Çantalar", "Çantalar"],
+    "Accessories": ["Аксессуары", "Aksesuarlar", "Aksesuarlar"],
+    "Layers": ["Второй слой", "Katmanlar", "Qatlar"],
+    "Tops": ["Верх", "Üstler", "Üstlər"],
+    "Bottoms": ["Низ", "Altlar", "Alt geyimləri"],
+    "Dresses": ["Платья", "Elbiseler", "Donlar"],
+    "Find city by IP": ["Найти город по IP", "IP ile şehir bul", "IP ilə şəhəri tap"]
   },
-  "ru": "Русский"
+  "ru": "Русский",
+  "search": {
+    "hats": ["шапк", "шляп", "кепк", "берет"],
+    "bags": ["сумк", "рюкзак"]
+  }
 }

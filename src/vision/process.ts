@@ -1,3 +1,4 @@
+import { outfitParts } from './outfit'
 import { imageSize } from 'image-size'
 import type { Color, Garment } from '../domain/model'
 import { garmentPalette, mainColor } from './palette'
@@ -136,9 +137,55 @@ export class Vision {
   private onCancel?: () => void
   private offline = false
   private android = hasNativeVision()
+  async labels(source: HTMLCanvasElement) {
+    return this.task('outfit', square(source, 512))
+  }
+  async separateOutfit(source: HTMLCanvasElement, force: boolean) {
+    const labels = await this.labels(source)
+    const parts = outfitParts(labels, force)
+    if (parts.length < (force ? 1 : 2)) return []
+    const result: Garment[] = []
+    for (const part of parts) {
+      const mask = canvas(512)
+      const img = mask.createImageData(512, 512)
+      let left = 512,
+        right = 0,
+        top = 512,
+        bottom = 0
+      for (let i = 0; i < labels.length; i++) {
+        if ((labels[i] === 10 ? 9 : labels[i]) !== part.id) continue
+        const x = i % 512,
+          y = i >> 9
+        img.data[4 * i + 3] = 255
+        left = Math.min(left, x)
+        right = Math.max(right, x)
+        top = Math.min(top, y)
+        bottom = Math.max(bottom, y)
+      }
+      mask.putImageData(img, 0, 0)
+      const raw = cut(source, initial),
+        ctx = canvas(raw.width, raw.height)
+      ctx.drawImage(raw, 0, 0)
+      ctx.globalCompositeOperation = 'destination-in'
+      ctx.drawImage(mask.canvas, 0, 0, raw.width, raw.height)
+      const sx = raw.width / 512,
+        sy = raw.height / 512
+      const out = canvas((right - left + 1) * sx + 6, (bottom - top + 1) * sy + 6)
+      out.drawImage(ctx.canvas, 3 - left * sx, 3 - top * sy)
+      result.push({
+        ...photoSuggestion(part.asset ? templateFor(part.asset) : undefined),
+        slot: part.slot,
+        name: part.name,
+        color: detectColor(out.canvas, true),
+        photo: toPhoto(out.canvas),
+      })
+    }
+    return result
+  }
   async embed(image: Blob) {
     return this.task('embed', square(await decode(image), 224, true))
   }
+  private task(op: 'outfit', data: Uint8ClampedArray): Promise<Uint8ClampedArray>
   private task(op: 'embed', data: Uint8ClampedArray): Promise<Float32Array>
   private task(op: 'mask', data: Uint8ClampedArray): Promise<Uint8ClampedArray | null>
   private task(op: 'classify', data: Uint8ClampedArray): Promise<Prediction[]>
@@ -148,7 +195,7 @@ export class Vision {
         reject()
         return
       }
-      if (this.android && op !== 'embed') {
+      if (this.android && op !== 'embed' && op !== 'outfit') {
         const timer = setTimeout(() => this.stop(), 45000)
         const finish = () => {
           clearTimeout(timer)

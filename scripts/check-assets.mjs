@@ -4,6 +4,7 @@ import { readFile, readdir, stat, rename, rm, writeFile } from 'node:fs/promises
 import assert from 'node:assert/strict'
 import { imageSize } from 'image-size'
 const files = {
+  'public/models/schp-atr.onnx': '4420d8db8c1f266967c89485786b01209f6d405f320fc0f87e8ced49392cefb5',
   'public/models/clip-vision.onnx': '583fd1110a514667812fee7d684952aaf82a99b959760c8d7dca7e0ab9839299',
   'public/models/u2netp.onnx': '309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8',
   'public/models/labels.json': 'cea192c142661aacc29450ff3f36818255f80cd757eeaa2ee20dd130e1e0427e',
@@ -55,7 +56,7 @@ assert.equal(
   'Update the offline bundle sizes',
 )
 console.log(
-  'Verified both models, CLIP vectors, city directory, WASM module and ' +
+  'Verified three models, CLIP vectors, city directory, WASM module and ' +
     art.length +
     ' illustrations.',
 )

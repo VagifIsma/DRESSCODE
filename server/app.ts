@@ -25,7 +25,7 @@ type Settings = {
   editorialDir?: string
 }
 const FRAME =
-  "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; frame-src https://www.openstreetmap.org; form-action 'self'; img-src 'self' data: blob: https://imageproxy.wolt.com; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self';"
+  "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; frame-src https://www.openstreetmap.org; form-action 'self'; img-src 'self' data: blob: https://imageproxy.wolt.com; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' https://api.open-meteo.com;"
 export async function createServer({
   target = process.env.DATABASE_URL || '.local/data/dresscode.sqlite',
   serve = true,
@@ -113,6 +113,36 @@ export async function createServer({
     currentEdition(editorialDir),
   )
   const cache = new Map<string, { at: number; response: Promise<Hourly> }>()
+  app.get('/api/forecast-place', async (req) => {
+    const fail = new RequestError(404, 'Could not estimate your city. Search by name instead.')
+    if (!process.env.VERCEL) throw fail
+    const header = (name: string) => req.headers['x-vercel-ip-' + name]
+    const latitude = Number(header('latitude')),
+      longitude = Number(header('longitude')),
+      timezone = header('timezone'),
+      raw = header('city')
+    if (
+      !Number.isFinite(latitude) ||
+      Math.abs(latitude) > 90 ||
+      !Number.isFinite(longitude) ||
+      Math.abs(longitude) > 180 ||
+      typeof timezone !== 'string' ||
+      typeof raw !== 'string' ||
+      !raw
+    )
+      throw fail
+    try {
+      new Intl.DateTimeFormat('en', { timeZone: timezone })
+      return {
+        city: decodeURIComponent(raw.replaceAll('+', ' ')).slice(0, 90),
+        latitude: +latitude.toFixed(2),
+        longitude: +longitude.toFixed(2),
+        timezone,
+      }
+    } catch {
+      throw fail
+    }
+  })
   app.get(
     '/api/weather',
     { config: { rateLimit: { max: 45, timeWindow: '1 minute' } } },

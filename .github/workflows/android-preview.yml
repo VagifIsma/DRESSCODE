@@ -42,6 +42,7 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs DressCode-preview.apk | grep -Fi 'certificate SHA-256 digest: b5babb76f100d49a52a0ed0a8c038ff83b594fb8763650053f6f120472855b29'
           unzip -tq DressCode-preview.apk
           unzip -p DressCode-preview.apk assets/public/models/clip-vision.onnx | cmp - public/models/clip-vision.onnx
+          unzip -p DressCode-preview.apk assets/public/models/schp-atr.onnx | cmp - public/models/schp-atr.onnx
           sha256sum DressCode-preview.apk > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:

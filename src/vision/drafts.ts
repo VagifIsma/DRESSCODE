@@ -6,6 +6,8 @@ export interface Draft {
   id: string
   file: Blob
   crop: Crop
+  scan?: 'auto' | 'outfit' | 'single'
+  separated?: boolean
   progress?: string
   failure?: string
   draft?: Garment

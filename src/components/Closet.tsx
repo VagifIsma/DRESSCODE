@@ -1,5 +1,7 @@
+import { matchGroups } from '../domain/matches'
+import { Matches } from './Matches'
 import { t } from './Language'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useState, useMemo } from 'react'
 import {
   ArrowRight,
   Camera,
@@ -243,10 +245,16 @@ export function Closet() {
 
 export function Details({ id }: { id: string }) {
   const { v, patch, open, close, go, notify } = useApp()
+  const [choices, select] = useState<string[]>([])
   const [angle, showAngle] = useState(0)
   const [busy, loading] = useState(false)
   const [problem, warn] = useState('')
   const i = v.items.find((x) => x.id === id)
+  const groups = useMemo(() => (i && available(i, v.day) ? matchGroups(v, i) : []), [i, v])
+  const selected = groups
+    .flatMap((g) => g.entries)
+    .filter((x) => !x.idea && choices.includes(x.item.id))
+    .map((x) => x.item)
   if (!i) return null
   const shots = i.photo ? [i.photo, ...(i.views || [])] : []
   const mergeable = v.items.filter(
@@ -337,6 +345,9 @@ export function Details({ id }: { id: string }) {
             <Heart size={25} fill={i.favorite ? 'currentColor' : 'none'} />
           </IconButton>
         </div>
+        {available(i, v.day) && (
+          <Matches key={id} item={i} groups={groups} selected={selected} select={select} />
+        )}
         {!!shots.length && (
           <div className="angle-tools">
             {shots.length > 1 && (
@@ -456,7 +467,7 @@ export function Details({ id }: { id: string }) {
           {available(i, v.day) && (
             <Row
               icon={ShoppingBag}
-              title="What goes with this?"
+              title="Browse store suggestions"
               action={() => open({ kind: 'shop', anchor: id })}
             />
           )}
@@ -517,10 +528,19 @@ export function Details({ id }: { id: string }) {
       </div>
       {available(i, v.day) && (
         <div className="drawer-footer">
-          <button className="primary" onClick={pin}>
-            {pinned ? 'Unpin' : 'Build an outfit around this item'}
-            {pinned ? <PinOff size={20} /> : <Pin size={20} />}
-          </button>
+          {selected.length ? (
+            <button
+              className="primary"
+              onClick={() => open({ kind: 'compose', initial: [id, ...selected.map((x) => x.id)] })}
+            >
+              Review outfit · {selected.length + 1} items
+            </button>
+          ) : (
+            <button className="primary" onClick={pin}>
+              {pinned ? 'Unpin' : 'Build an outfit around this item'}
+              {pinned ? <PinOff size={20} /> : <Pin size={20} />}
+            </button>
+          )}
         </div>
       )}
     </SheetFrame>

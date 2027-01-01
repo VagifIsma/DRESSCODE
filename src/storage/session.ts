@@ -343,7 +343,19 @@ export function useSession() {
         weatherFor(w.place, day.returnHour)
           .then((weather) => {
             if (current.current?.key !== value?.key) return
-            patch((v) => (v.day.weather !== w ? v : { ...v, day: { ...v.day, weather } }))
+            patch((v) =>
+              v.day.weather !== w || v.day.returnHour !== day.returnHour
+                ? v
+                : {
+                    ...v,
+                    day: {
+                      ...v.day,
+                      weather,
+                      custom: true,
+                      ...(v.day.selectionOrigin === 'manual' ? {} : { selected: [] }),
+                    },
+                  },
+            )
           })
           .catch(() => {})
       }

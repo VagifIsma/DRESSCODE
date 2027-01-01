@@ -668,3 +668,8 @@ export function withoutPiece(v: Vault, items: Garment[], replace: Garment, editi
       return { remove: false, pieces: alt.pieces }
   }
 }
+
+export function scorePairs(v: Vault, anchor: Garment) {
+  const c = context(v)
+  return (piece: Garment) => itemScore(piece, c) + pairAffinity([anchor, piece], c)
+}
