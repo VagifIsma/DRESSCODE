@@ -31,7 +31,7 @@ export function Language() {
 export function Tour() {
   const { go, v } = useApp()
   const [step, next] = useState(() => (localStorage.getItem('dc-tour') || v.items.length ? -1 : 0))
-  if (step < 0) return null
+  if (step < 0 || v.items.length) return null
   const tabs = ['closet', 'today', 'ideas'] as const
   const finish = () => {
     localStorage.setItem('dc-tour', 'done')
@@ -64,7 +64,7 @@ export function Tour() {
             finish()
           }}
         >
-          {t(['Wardrobe', 'Today', 'Ideas'][step])}
+          {t(['Open wardrobe', 'Open today', 'Explore ideas'][step])}
         </button>
         <button className="primary" onClick={() => (step === 2 ? finish() : next(step + 1))}>
           {t(step === 2 ? 'Done' : 'Next')}

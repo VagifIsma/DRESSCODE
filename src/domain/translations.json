@@ -1,5 +1,8 @@
 {
   "phrases": {
+    "Open wardrobe": ["Открыть гардероб", "Gardırobu aç", "Qarderobu aç"],
+    "Open today": ["Открыть план на сегодня", "Bugünü aç", "Bu günü aç"],
+    "Explore ideas": ["Посмотреть идеи", "Fikirleri keşfet", "İdeyaları kəşf et"],
     "Today": ["Сегодня", "Bugün", "Bu gün"],
     "Wardrobe": ["Гардероб", "Gardırop", "Qarderob"],
     "Ideas": ["Идеи", "Fikirler", "İdeyalar"],
