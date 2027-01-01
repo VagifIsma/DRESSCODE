@@ -1,3 +1,4 @@
+import { DesignPicker } from './Design'
 import { t, Language } from './Language'
 import { useRef, useState } from 'react'
 import {
@@ -117,6 +118,15 @@ export function Profile() {
         <div className="personal-settings">
           <h1>{t('Settings')}</h1>
           <Language />
+          <DesignPicker />
+          {!!v.profile.pairReactions?.length && (
+            <button
+              className="outline"
+              onClick={() => patch((s) => ({ ...s, profile: { ...s.profile, pairReactions: [] } }))}
+            >
+              Clear match feedback ({v.profile.pairReactions.length})
+            </button>
+          )}
           <label className="field">
             {t('Appearance')}
             <select

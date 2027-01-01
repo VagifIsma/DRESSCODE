@@ -1,3 +1,7 @@
+import { lazy, Suspense } from 'react'
+import { Palette, ChartNoAxesCombined } from 'lucide-react'
+import { DesignPicker } from './Design'
+const Atlas = lazy(() => import('./Atlas'))
 import { WeatherLink } from './Matches'
 import { weatherAdvice } from '../domain/matches'
 import { t } from './Language'
@@ -380,6 +384,30 @@ export function Today() {
               Try on this look · 3D &amp; photo
             </button>
           )}
+          <div className="design-links">
+            <button
+              onClick={() =>
+                open({
+                  kind: 'custom',
+                  title: 'Fashion outlook',
+                  body: (
+                    <Suspense fallback={<p>Loading outlook…</p>}>
+                      <Atlas />
+                    </Suspense>
+                  ),
+                })
+              }
+            >
+              <ChartNoAxesCombined size={16} />
+              Fashion outlook
+            </button>
+            <button
+              onClick={() => open({ kind: 'custom', title: 'Appearance', body: <DesignPicker /> })}
+            >
+              <Palette size={16} />
+              Customize
+            </button>
+          </div>
           <div className="story-foot">
             {example ? (
               <button className="text-link" onClick={() => open({ kind: 'photo' })}>

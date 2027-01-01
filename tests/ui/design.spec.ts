@@ -1,0 +1,31 @@
+import { test, expect } from '@playwright/test'
+test('layout and custom accent survive a reload and the public outlook separates examples', async ({
+  page: p,
+}) => {
+  await p.goto('/')
+  await p.getByRole('button', { name: 'Customize', exact: true }).click()
+  await p.locator('.presets button').last().click()
+  await p.locator('.design-picker input').fill('#ffc233')
+  await p.reload()
+  await expect(p.locator('html')).toHaveAttribute('data-layout', 'focus')
+  await expect(p.locator('html')).toHaveCSS('--accent', '#ffc233')
+  await p.getByRole('button', { name: 'Fashion outlook', exact: true }).click()
+  await p.getByText('Show a sample forecast').first().click()
+  await expect(p.getByText(/Illustration only/)).toBeVisible()
+  await expect(p.locator('.signals summary').first()).toContainText('55%')
+})
+test('teach and undo a pair preference', async ({ page: p }) => {
+  await p.goto('/')
+  const click = (name: string) => p.getByRole('button', { name, exact: true }).click()
+  await click('Choose my items')
+  for (const name of ['Wrap dress', 'White sneakers', 'Chelsea boots']) await click(name)
+  await click('Build an outfit')
+  await click('Wardrobe')
+  await click('Wrap dress')
+  await p.locator('.match-strip button').first().click()
+  const vote = p.getByRole('button', { name: 'More like this', exact: true })
+  await vote.click()
+  await expect(vote).toHaveAttribute('aria-pressed', 'true')
+  await vote.click()
+  await expect(vote).toHaveAttribute('aria-pressed', 'false')
+})

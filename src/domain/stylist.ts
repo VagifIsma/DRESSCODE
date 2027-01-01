@@ -1,3 +1,4 @@
+import { trainPairs } from './pairLearning'
 import { conditionsFor, type Trend, type Edition } from './trends'
 import { comfortHistory, excludedByStyle } from './preferences'
 import {
@@ -201,6 +202,7 @@ function context(v: Vault, edition?: Edition) {
   // Keep this a preference so an explicit outfit (or a small closet) still works.
   const layerNeed = target < 2.5 ? 0 : low < 12 ? 0.4 : low < 20 && d.outside === 'long' ? 0.22 : 0
   return {
+    learned: trainPairs(p, d.occasion),
     wear: wearAffinity(v),
     pairWeights,
     taste: tasteScore(p),
@@ -229,11 +231,13 @@ function itemScore(i: Garment, c: Context) {
   )
 }
 function pairAffinity(pieces: Garment[], c: Context) {
-  if (!c.pairWeights.size) return 0
+  if (!c.pairWeights.size && !c.p.pairReactions?.length) return 0
   let sum = 0
   for (let i = 0; i < pieces.length; i++)
     for (let j = i + 1; j < pieces.length; j++)
-      sum += c.pairWeights.get(signature([pieces[i].id, pieces[j].id])) ?? 0
+      sum +=
+        (c.pairWeights.get(signature([pieces[i].id, pieces[j].id])) ?? 0) +
+        c.learned(pieces[i], pieces[j])
   return Math.max(-4, Math.min(4, sum))
 }
 function explain(pieces: Garment[], c: Context, trend?: Trend) {
@@ -329,8 +333,7 @@ function explain(pieces: Garment[], c: Context, trend?: Trend) {
       )
     notes.push('Check the weather before you head out.')
   }
-  if (pairAffinity(pieces, c) > 0)
-    notes.push('You rated pieces worn together in similar conditions positively.')
+  if (pairAffinity(pieces, c) > 0) notes.push('This combination fits your earlier feedback.')
   if (!notes.length) {
     const accents = pieces.filter(accent)
     notes.push(
@@ -671,5 +674,9 @@ export function withoutPiece(v: Vault, items: Garment[], replace: Garment, editi
 
 export function scorePairs(v: Vault, anchor: Garment) {
   const c = context(v)
-  return (piece: Garment) => itemScore(piece, c) + pairAffinity([anchor, piece], c)
+  return (piece: Garment) =>
+    itemScore(piece, c) +
+    pairAffinity([anchor, piece], c) +
+    0.55 * c.wear([piece]) +
+    0.35 * c.taste([piece])
 }

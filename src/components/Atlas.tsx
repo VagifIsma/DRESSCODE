@@ -1,7 +1,7 @@
 import { useRef, useEffect, useState, useMemo } from 'react'
 import { useApp } from './controller'
 import { colors, plusDay, occasions, type Occasion, condition, type Weather } from '../domain/model'
-import { summary, type Pulse } from '../domain/pulse'
+import { outlook, summary, type Pulse } from '../domain/pulse'
 import { brief, tag, nearest, type Area, archive } from '../domain/fashion'
 import { directory, countryName } from './Markets'
 import { api } from '../storage/api'
@@ -71,6 +71,127 @@ function MapView({
         if (p) choose(p)
       }}
     />
+  )
+}
+function PersonalPalette() {
+  const { v } = useApp()
+  const items = new Map(v.items.map((x) => [x.id, x.color]))
+  const start = plusDay(v.day.date, -29)
+  const looks = v.diary
+    .filter((w) => w.date >= start && w.date <= v.day.date && ['changed', 'worn'].includes(w.status))
+    .map((w) => new Set((w.actual ?? w.items).map((id) => items.get(id)).filter((c) => c !== undefined)))
+    .filter((s) => s.size)
+  const shades = [...new Set(looks.flatMap((s) => [...s]))]
+    .map((c) => ({ c, hits: looks.filter((s) => s.has(c)).length }))
+    .sort((a, b) => b.hits - a.hits)
+  const votes = v.profile.pairReactions ?? []
+  return (
+    <section className="signals">
+      <b>Your palette · 30 days</b>
+      {looks.length ? (
+        <>
+          <small>Colors in {looks.length} logged outfits with items still in your wardrobe</small>
+          {shades.slice(0, 3).map(({ c, hits }) => (
+            <div key={c} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span
+                style={{
+                  width: 18,
+                  height: 18,
+                  borderRadius: '50%',
+                  background: colors[c][1],
+                  border: '1px solid var(--line)',
+                }}
+              />
+              {colors[c][0]}
+              <b style={{ marginLeft: 'auto' }}>
+                {hits} / {looks.length}
+              </b>
+            </div>
+          ))}
+        </>
+      ) : (
+        <small>Log what you wear on Today to see which shades recur.</small>
+      )}
+      <small>
+        {votes.length
+          ? votes.length + ' pair ratings · ' + votes.filter((r) => r.like).length + ' liked'
+          : 'Tap a match under Wear it with to teach your stylist.'}
+      </small>
+    </section>
+  )
+}
+function Outlook({ sample }: { sample?: Pulse }) {
+  const [demo, set] = useState(false)
+  const real = sample?.signals ?? []
+  const example = !real.length && demo
+  const rows = example
+    ? outlook(
+        [55, 50, 45, 40].map((n, i) => ({
+          sample: 20,
+          mix: { black: n },
+          pieces: { Blazer: 30 - i * 5 },
+        })),
+      )
+    : real
+  return (
+    <section className="signals">
+      <h3>Now &amp; next · 30 days</h3>
+      {!real.length && (
+        <>
+          <p>
+            No reliable projection here yet. Each of four 30-day periods needs 10 distinct contributors
+            and a recurring color or piece with a stable pattern.
+          </p>
+          <button className="text-link" aria-expanded={demo} onClick={() => set(!demo)}>
+            {demo ? 'Hide example' : 'Show a sample forecast'}
+          </button>
+        </>
+      )}
+      {rows.length > 0 && (
+        <>
+          <p>
+            {example
+              ? 'Illustration only · fictional figures'
+              : 'Regional public looks · latest look per member in each period'}
+          </p>
+          <small>
+            Members per period, oldest first ·{' '}
+            {example
+              ? '20 / 20 / 20 / 20'
+              : sample?.periods
+                  .map((p) => p.sample)
+                  .reverse()
+                  .join(' / ')}
+          </small>
+          {rows.slice(0, 6).map((r) => (
+            <details key={r.kind + r.label}>
+              <summary>
+                {r.label} · {r.history[0]}% → ~{r.projected}%
+              </summary>
+              <small>{r.kind === 'color' ? 'Color' : 'Garment'} · Last four periods</small>
+              <div className="bars">
+                {r.history
+                  .slice()
+                  .reverse()
+                  .map((x, i) => (
+                    <span key={i}>
+                      {x}%<i style={{ height: 4 + x * 0.4 }} />
+                    </span>
+                  ))}
+              </div>
+              <small>
+                Previous prediction missed by {r.error} percentage points in a single historical check.
+              </small>
+            </details>
+          ))}
+          <p>
+            Each share counts looks featuring the piece or color. The estimate extends a four-period
+            trend, reduced for recent errors and capped at a 15-point change. This small sample cannot
+            represent a whole city.
+          </p>
+        </>
+      )}
+    </section>
   )
 }
 export default function Atlas() {
@@ -155,7 +276,15 @@ export default function Atlas() {
             {brief(v, first, edition).tip}
           </p>
         )}
+        <PersonalPalette />
         <h3>Compare fashion cities</h3>
+        <p>
+          City stories are archive references. Style tips are editorial suggestions. Only shared outfits
+          contribute to the regional outlook.
+        </p>
+        {owner === 'guest' && (
+          <p>Sign in to load community observations. You can explore examples below.</p>
+        )}
         <p>
           Click near a city or search below. Pale dots show the city directory. Colored circles show the
           leading shade in eligible regional samples. Orange labels mark your selection.
@@ -233,14 +362,7 @@ export default function Atlas() {
                   )}
                 </div>
               ))}
-              {sample?.forecast ? (
-                <p>
-                  Next 30 days · {colors[sample.forecast.color][0]} around {sample.forecast.share}%.
-                  Experimental linear projection from four periods, not a verified trend.
-                </p>
-              ) : (
-                <p>Outlook requires four periods of at least ten members each and a repeated shade.</p>
-              )}
+              <Outlook sample={sample} />
               {sample?.season ? (
                 <p>
                   Q{sample.season.quarter} seasonal estimate · {colors[sample.season.color][0]} in about{' '}

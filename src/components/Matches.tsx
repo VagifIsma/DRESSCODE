@@ -1,3 +1,4 @@
+import { reactionFor, recordReaction, palette } from '../domain/pairLearning'
 import { t } from './Language'
 import { useState } from 'react'
 import { Check, ChevronRight, CloudSun } from 'lucide-react'
@@ -72,8 +73,23 @@ export function Matches({
   selected: Garment[]
   select: (ids: string[]) => void
 }) {
-  const { v } = useApp()
-  const [preview, show] = useState('')
+  const { v, patch } = useApp()
+  const [preview, show] = useState<{ piece: Garment; idea: boolean; group: string }>()
+  const activePair = preview?.piece
+  const rating = activePair && reactionFor(v.profile, item, activePair, v.day.occasion)
+  function rate(like: boolean) {
+    if (!activePair) return
+    patch((s) => ({
+      ...s,
+      profile: recordReaction(
+        s.profile,
+        item,
+        activePair,
+        s.day.occasion,
+        rating === like ? null : like,
+      ),
+    }))
+  }
   const reason = blockedBy(item, v.day, v.profile)
   return (
     <section className="matches">
@@ -86,15 +102,14 @@ export function Matches({
           <h4>{t(g.title)}</h4>
           <div className="match-strip">
             {g.entries.map(({ item: i, idea, reason: why }) => {
-              const active = idea ? preview === i.id : selected.some((x) => x.id === i.id)
+              const active = idea ? preview?.piece.id === i.id : selected.some((x) => x.id === i.id)
               return (
                 <button
                   key={(idea ? 'idea' : 'own') + i.id}
                   aria-pressed={active}
                   onClick={() => {
-                    if (idea) show(active ? '' : i.id)
-                    else {
-                      show('')
+                    show(active ? undefined : { piece: i, idea, group: g.key })
+                    if (!idea) {
                       select(togglePiece(selected, i).map((x) => x.id))
                     }
                   }}
@@ -110,17 +125,41 @@ export function Matches({
               )
             })}
           </div>
-          {g.entries
-            .filter((x) => x.idea && preview === x.item.id)
-            .map(({ item: i }) => (
-              <div key={i.id} className="match-pair">
+          {preview?.group === g.key && activePair && (
+            <div className="pair-rating">
+              <div className="match-pair">
                 <ItemImage item={item} />
-                <Example item={i} />
+                {preview.idea ? <Example item={activePair} /> : <ItemImage item={activePair} />}
                 <small>
-                  {colors[i.color][0]} · {i.name} · Example only
+                  {colors[activePair.color][0]} · {activePair.name} ·{' '}
+                  {preview.idea ? 'Example only' : 'Your wardrobe'}
                 </small>
               </div>
-            ))}
+              <b>{palette(item, activePair).kind}</b>
+              <p>
+                {item.pattern && activePair.pattern
+                  ? 'Two prints make this a bold combination.'
+                  : item.pattern !== activePair.pattern
+                    ? 'One solid piece balances the print.'
+                    : Math.abs(item.formal - activePair.formal) <= 1
+                      ? 'Similar formality keeps these pieces cohesive.'
+                      : 'Mixes relaxed and polished pieces.'}
+              </p>
+              <div>
+                <button aria-pressed={rating === true} onClick={() => rate(true)}>
+                  More like this
+                </button>
+                <button aria-pressed={rating === false} onClick={() => rate(false)}>
+                  Less like this
+                </button>
+              </div>
+              <small role="status">
+                {rating === undefined
+                  ? 'Your feedback tunes future matches.'
+                  : 'Preference saved. Tap again to undo.'}
+              </small>
+            </div>
+          )}
         </section>
       ))}
       {!groups.length && (

@@ -1,7 +1,8 @@
+import { palette, preferencesFor } from './pairLearning'
 import translations from './translations.json'
 import { library, byAsset } from './catalog'
 import { condition, staleWeather, type Day, type Garment, type Vault } from './model'
-import { accent, blockedBy, raining, scorePairs } from './stylist'
+import { blockedBy, raining, scorePairs } from './stylist'
 
 export function category(i: Garment) {
   if (i.slot !== 'extra') return i.slot
@@ -80,7 +81,8 @@ export function matchGroups(v: Vault, anchor: Garment) {
     base = category(anchor)
   const known = hasForecast(day),
     low = Math.min(day.weather.temp, day.weather.later)
-  const score = scorePairs(v, anchor)
+  const score = scorePairs(v, anchor),
+    feedback = preferencesFor(v.profile, day.occasion)
   const order: (keyof typeof labels)[] = [
     'hat',
     'shoes',
@@ -125,15 +127,16 @@ export function matchGroups(v: Vault, anchor: Garment) {
               item.fit === 'loose')
           )
             return []
-          const same = anchor.color === item.color
-          const neutral = !accent(item)
+          const pairing = palette(anchor, item)
+          const preference = feedback(anchor, item)
           const level = Math.abs(anchor.formal - item.formal)
           const wet = known && raining(day) && ['outer', 'shoes'].includes(group)
           const warm = known && low < 12 && item.warmth >= 2
           const breeze = known && day.weather.wind >= 25 && item.wind === 'yes'
           const points =
             score(item) +
-            (same ? 1.3 : neutral ? 1 : !accent(anchor) ? 0.8 : -1) -
+            pairing.value +
+            (preference === false ? -3 : preference === true ? 1 : 0) -
             level * 0.65 -
             (item.pattern && anchor.pattern ? 2 : 0) +
             (wet && item.rain === 'yes' ? 4 : 0) +
@@ -146,15 +149,11 @@ export function matchGroups(v: Vault, anchor: Garment) {
                 ? 'Blocks wind'
                 : warm
                   ? 'Extra warmth'
-                  : same
-                    ? 'Tonal match'
-                    : neutral
-                      ? 'Neutral pairing'
-                      : !accent(anchor)
-                        ? 'Color accent'
-                        : level < 2
-                          ? 'Similar style'
-                          : 'Contrast'
+                  : preference === true
+                    ? 'You liked this pairing'
+                    : preference === false
+                      ? 'Less like this'
+                      : pairing.kind
           return [{ item, idea, points, reason }]
         })
         .sort((a, b) => b.points - a.points)

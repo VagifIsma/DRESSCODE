@@ -8,13 +8,51 @@ export type Period = {
   cut?: string
   votes?: number
   share?: number
+  pieces?: Record<string, number>
   mix?: Partial<Record<Color, number>>
 }
 export type Pulse = {
   region: string
   periods: Period[]
   season?: { quarter: number; color: Color; share: number }
+  signals?: Signal[]
   forecast?: { color: Color; share: number }
+}
+export type Signal = {
+  kind: 'color' | 'piece'
+  label: string
+  history: number[]
+  projected: number
+  error: number
+}
+export function outlook(periods: Period[]): Signal[] {
+  if (periods.length !== 4 || periods.some((x) => x.sample < 10)) return []
+  const result: Signal[] = []
+  for (const kind of ['color', 'piece'] as const) {
+    const windows = periods.map((p) => (kind === 'color' ? p.mix : p.pieces))
+    for (const key of Object.keys(windows[0] ?? {})) {
+      const points = windows.map((w) => (w as Record<string, number> | undefined)?.[key])
+      if (!points.every((x) => x !== undefined)) continue
+      // Hold out the latest window to check the direction before extrapolating.
+      const [now, b, c, d] = points
+      const error = Math.round(Math.abs(now - ((b + c + d) / 3 + b - d)))
+      const slope = (3 * now + b - c - 3 * d) / 10
+      if (error > 20 || Math.abs(now - b) > 30) continue
+      const step = Math.max(-15, Math.min(15, slope * (1 - error / 25)))
+      result.push({
+        kind,
+        label: kind === 'color' ? colors[key as Color][0] : key,
+        history: points,
+        projected: Math.min(100, Math.max(0, Math.round(now + step))),
+        error,
+      })
+    }
+  }
+  return result.sort(
+    (a, b) =>
+      Math.abs(b.projected - b.history[0]) - Math.abs(a.projected - a.history[0]) ||
+      b.history[0] - a.history[0],
+  )
 }
 const month = 30 * 86400000
 export function regionalPulse(rows: Observation[], now: number) {
@@ -44,9 +82,9 @@ export function regionalPulse(rows: Observation[], now: number) {
         cuts = new Map<string, number>()
       for (const r of g.values()) {
         for (const c of new Set(r.pieces.map((p) => p.color))) palette.set(c, (palette.get(c) ?? 0) + 1)
-        for (const p of r.pieces)
-          if (!['shoes', 'extra'].includes(byAsset[p.asset].slot))
-            cuts.set(p.asset, (cuts.get(p.asset) ?? 0) + 1)
+        for (const asset of new Set(r.pieces.map((p) => p.asset)))
+          if (!['shoes', 'extra'].includes(byAsset[asset].slot))
+            cuts.set(asset, (cuts.get(asset) ?? 0) + 1)
       }
       const top = [...palette].sort((a, b) => b[1] - a[1])[0],
         cut = [...cuts].sort((a, b) => b[1] - a[1])[0]
@@ -57,6 +95,11 @@ export function regionalPulse(rows: Observation[], now: number) {
         votes: top[1],
         share: Math.round((top[1] * 100) / g.size),
         cut: cut && cut[1] >= 3 ? byAsset[cut[0]].name : undefined,
+        pieces: Object.fromEntries(
+          [...cuts]
+            .filter(([, n]) => n >= 3)
+            .map(([a, n]) => [byAsset[a].name, Math.round((n * 100) / g.size)]),
+        ),
         mix: Object.fromEntries(
           [...palette].filter(([, n]) => n >= 3).map(([c, n]) => [c, Math.round((n * 100) / g.size)]),
         ),
@@ -78,11 +121,9 @@ export function regionalPulse(rows: Observation[], now: number) {
         .sort((a, b) => b.share - a.share)[0]
       if (baseline) pulse.season = baseline
     }
-    const points = periods.map((p) => p.mix?.[color])
-    if (points.every((x) => x !== undefined) && periods.every((p) => p.sample >= 10)) {
-      const slope = points.reduce((n, v, i) => n + (1.5 - i) * v, 0) / 5
-      pulse.forecast = { color, share: Math.max(0, Math.min(100, Math.round(points[0] + slope))) }
-    }
+    pulse.signals = outlook(periods)
+    const top = pulse.signals.find((s) => s.kind === 'color' && s.label === colors[color][0])
+    if (top) pulse.forecast = { color, share: top.projected }
     result.push(pulse)
   }
   return result

@@ -134,7 +134,20 @@ export const daySchema = z.object({
   rejected: z.array(z.string().max(650)).max(50),
 })
 export type Day = z.infer<typeof daySchema>
+const stylePiece = garmentSchema.pick({
+  asset: true,
+  slot: true,
+  color: true,
+  formal: true,
+  pattern: true,
+  warmth: true,
+  fit: true,
+})
 export const profileSchema = z.object({
+  pairReactions: z
+    .array(z.object({ a: stylePiece, b: stylePiece, occasion: enumOf(occasions), like: z.boolean() }))
+    .max(80)
+    .optional(),
   avatar: photo.max(160000).optional(),
   intro: z.string().trim().max(150).optional(),
   name: z.string().trim().max(48),

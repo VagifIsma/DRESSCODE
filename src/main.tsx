@@ -12,6 +12,9 @@ import { App } from './App'
 import { Recover } from './components/Recover'
 
 import './styles/refresh.css'
+import './styles/design.css'
+import { applyDesign } from './components/Design'
+applyDesign()
 let appearance = ''
 try {
   appearance = localStorage.getItem('dc-appearance') || ''
